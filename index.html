@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Handschrift-Schreiber</title>
-<meta name="claude:search" content="Ein Werkzeug, das die eigene Handschrift lernt: Man schreibt Buchstaben, häufige Wörter und kurze Sätze mit Stift, Finger oder Maus auf ein liniertes Feld; aus den Sätzen misst die Seite die eigenen Buchstaben- und Wortabstände. Danach lädt man einen Text hoch, und die Seite setzt ihn in dieser Handschrift als durchgehende Vektor-Striche auf liniertes, kariertes oder leeres Papier. Das Ergebnis wird auf liniertem, kariertem oder gepunktetem Papier, auch im GoodNotes-A5-Papier, als PDF oder als .goodnotes-Datei mit echten Stift-Strichen gespeichert. Auch bekannt als Handschrift-Generator oder Text-zu-Handschrift.">
+<meta name="claude:search" content="Ein Werkzeug, das die eigene Handschrift lernt: Man schreibt Buchstaben, häufige Wörter und kurze Sätze mit Stift, Finger oder Maus auf ein liniertes Feld; aus den Sätzen misst die Seite die eigenen Buchstaben- und Wortabstände. Danach wandelt man Texte in diese Handschrift um: Jeder Text wird ein Block aus durchgehenden Vektor-Strichen, den man wie in einem Editor auf der Seite verschiebt, breiter oder schmaler zieht und größer oder kleiner macht, mit Rückgängig, mehreren Seiten und Einrasten an den Linien. Das Ergebnis wird auf liniertem, kariertem oder gepunktetem Papier, auch im GoodNotes-A5-Papier, als PDF oder als .goodnotes-Datei mit echten Stift-Strichen gespeichert. Auch bekannt als Handschrift-Generator oder Text-zu-Handschrift.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -83,10 +83,17 @@ input[type=range]{width:100%;accent-color:var(--blue);min-height:32px}
 .sw label:has(input:focus-visible){outline:3px solid var(--blue)}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px}
 .chk input{width:22px;height:22px;accent-color:var(--blue)}
-#pages{display:grid;gap:18px;justify-items:center}
-#pages .pg{position:relative;width:100%;max-width:760px}
-#pages canvas{display:block;width:100%;background:#fff;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.1),0 10px 30px rgba(20,30,80,.14)}
-#pages .pg span{position:absolute;left:10px;bottom:8px;font-size:13px;color:#596079}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.bar .sp{flex:1}
+button.ic{min-width:44px;justify-content:center;padding:8px 12px;font-size:20px;line-height:1}
+#pNum{font-weight:600;min-width:6.5em;text-align:center;font-size:15px}
+.ed{display:flex;justify-content:center}
+#ed{display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#fff;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.1),0 10px 30px rgba(20,30,80,.14)}
+#ed:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.selp{background:var(--panel);border-radius:16px;padding:16px;margin-top:16px}
+#selTxt{min-height:96px}
+#txt{min-height:140px}
+.howto ul{padding-left:1.3em;margin:6px 0 12px}
 .miss{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .miss .chip{border-color:var(--hot)}
 .top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -100,7 +107,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 <header class="band">
  <div class="in">
   <h1>Handschrift-Schreiber</h1>
-  <p>Bring dem Werkzeug deine Schrift bei, lade einen Text hoch – es schreibt ihn mit durchgehenden Strichen als PDF oder .goodnotes-Datei für GoodNotes.</p>
+  <p>Bring dem Werkzeug deine Schrift bei, wandle Texte in deine Handschrift um, schieb und skaliere sie auf der Seite – und speichere alles mit durchgehenden Strichen als PDF oder .goodnotes-Datei für GoodNotes.</p>
   <nav class="tabs" role="tablist">
    <button id="tabTrain" role="tab" aria-selected="true" aria-controls="train"><span class="st">Schritt 1 · </span>Handschrift trainieren</button>
    <button id="tabWrite" role="tab" aria-selected="false" aria-controls="write"><span class="st">Schritt 2 · </span>Text schreiben</button>
@@ -149,15 +156,16 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
  <section id="write" role="tabpanel" aria-labelledby="tabWrite" hidden>
   <div class="grid">
    <div class="side">
-    <h2>Text</h2>
-    <div class="row" style="margin-top:4px">
-     <label class="b">Textdatei hochladen<input type="file" id="fText" accept=".txt,.md,.text,text/plain" hidden></label>
+    <h2>Neuer Text</h2>
+    <textarea id="txt" aria-label="Text, der in Handschrift umgewandelt werden soll" placeholder="Text hier eintippen oder einfügen …"></textarea>
+    <div class="row" style="margin-top:8px">
+     <button class="b p" id="bAdd">In Handschrift umwandeln</button>
+     <label class="b">Datei hochladen<input type="file" id="fText" accept=".txt,.md,.text,text/plain" hidden></label>
     </div>
-    <p class="small mute" id="sampleNote">Beispieltext – ersetze ihn durch deinen eigenen.</p>
-    <textarea id="txt" aria-label="Text, der geschrieben werden soll"></textarea>
+    <p class="small mute">Jeder Text kommt als eigener Block auf die aktuelle Seite. Dort kannst du ihn verschieben, breiter oder schmaler ziehen und größer oder kleiner machen.</p>
     <div id="missWrap" hidden>
      <h3>Noch nicht trainiert</h3>
-     <p class="small mute" style="margin:0">Diese Zeichen kommen im Text vor und bleiben leer. Tippe eins an, um es zu trainieren.</p>
+     <p class="small mute" style="margin:0">Diese Zeichen kommen in deinen Texten vor und sind auf der Seite rot markiert. Tippe eins an, um es zu trainieren.</p>
      <div class="miss" id="miss"></div>
     </div>
 
@@ -172,11 +180,13 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     </div>
     <div class="f"><label for="paper">Vorlage</label><select id="paper"><option value="ruled">Liniert</option><option value="grid">Kariert</option><option value="dots">Gepunktet</option><option value="blank">Blanko</option></select><span></span></div>
     <label class="chk" id="mlineRow"><input type="checkbox" id="mline" checked> Rote Randlinie</label>
+    <label class="chk"><input type="checkbox" id="snap" checked> Text an den Linien einrasten</label>
     <div class="f"><label for="lsp">Zeilenabstand</label><input type="range" id="lsp" min="5" max="14" step="0.1" value="8.5"><output for="lsp"></output></div>
     <div class="f"><label for="mt">Rand oben</label><input type="range" id="mt" min="5" max="60" step="1" value="25"><output for="mt"></output></div>
     <div class="f"><label for="ml">Rand links</label><input type="range" id="ml" min="5" max="50" step="1" value="25"><output for="ml"></output></div>
     <div class="f"><label for="mr">Rand rechts</label><input type="range" id="mr" min="5" max="40" step="1" value="15"><output for="mr"></output></div>
     <div class="f"><label for="mb">Rand unten</label><input type="range" id="mb" min="5" max="40" step="1" value="15"><output for="mb"></output></div>
+    <p class="small mute" style="margin:0">Die Ränder gelten für neue Texte; vorhandene Blöcke bleiben, wo du sie hingezogen hast.</p>
 
     <h3>Schrift</h3>
     <label class="chk"><input type="checkbox" id="meas" checked> Meine gemessenen Abstände nutzen</label>
@@ -188,37 +198,58 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     <div class="f"><label for="vary">Unregelmäßigkeit</label><input type="range" id="vary" min="0" max="100" step="5" value="50"><output for="vary"></output></div>
 
     <h3>Stift</h3>
+    <p class="small mute" id="penNote" style="margin:0 0 6px">Gilt für neue Texte.</p>
     <div class="sw" id="inks"></div>
-    <div class="f"><label for="pw">Strichstärke</label><input type="range" id="pw" min="0.3" max="2" step="0.05" value="0.8"><output for="pw"></output></div>
+    <div class="f"><label for="pw">Strichstärke</label><input type="range" id="pw" min="0.3" max="3" step="0.05" value="0.8"><output for="pw"></output></div>
    </div>
 
    <div>
     <div class="top">
-     <div><h2>Vorschau</h2><div class="small mute" id="pInfo"></div></div>
+     <div><h2>Seite</h2><div class="small mute" id="pInfo"></div></div>
      <div class="row" style="margin:0">
-      <button class="b" id="bShuffle">Neu mischen</button>
       <button class="b" id="bGn">Als .goodnotes speichern</button>
-      <button class="b p" id="bPdf">PDF für GoodNotes speichern</button>
+      <button class="b p" id="bPdf">PDF speichern</button>
      </div>
     </div>
     <div class="msg" id="wMsg" role="status"></div>
     <div class="row" id="gnPages" style="margin:0 0 12px"></div>
-    <div id="pages"></div>
+    <div class="bar" role="toolbar" aria-label="Seiten und Bearbeiten">
+     <button class="b ic" id="bPrevP" aria-label="Vorherige Seite">‹</button>
+     <span id="pNum">Seite 1 / 1</span>
+     <button class="b ic" id="bNextP" aria-label="Nächste Seite">›</button>
+     <button class="b" id="bAddP">+ Seite</button>
+     <button class="b" id="bDelP">Seite löschen</button>
+     <span class="sp"></span>
+     <button class="b ic" id="bEUndo" aria-label="Rückgängig" title="Rückgängig (Strg+Z)">↶</button>
+     <button class="b ic" id="bERedo" aria-label="Wiederholen" title="Wiederholen (Strg+Umschalt+Z)">↷</button>
+    </div>
+    <div class="ed" id="edWrap"><canvas id="ed" tabindex="0" aria-label="Seite: Texte antippen und ziehen zum Verschieben, Griffe ziehen für Breite und Größe"></canvas></div>
+    <div class="selp">
+     <div class="top" style="margin:0 0 8px"><h3 style="margin:0">Ausgewählter Text</h3><span class="small mute" id="selInfo"></span></div>
+     <textarea id="selTxt" aria-label="Text des ausgewählten Blocks" disabled></textarea>
+     <div class="f"><label for="bsize">Größe</label><input type="range" id="bsize" min="30" max="300" step="5" value="100" disabled><output for="bsize">100 %</output></div>
+     <div class="row">
+      <button class="b" id="bMix">Neu mischen</button>
+      <button class="b" id="bDup" disabled>Duplizieren</button>
+      <button class="b" id="bFit" disabled>Auf Randbreite</button>
+      <button class="b" id="bDel" disabled>Löschen</button>
+     </div>
+    </div>
     <div class="howto">
+     <b>So bearbeitest du die Seite</b>
+     <ul>
+      <li>Text antippen und ziehen: verschieben. Er rastet an den Linien ein.</li>
+      <li>Griff rechts ziehen: Zeilen breiter oder schmaler. Eckgriff unten rechts: ganzer Text größer oder kleiner.</li>
+      <li>Zweimal antippen: Text unten ändern. Neu mischen nimmt andere Varianten deiner Buchstaben.</li>
+      <li>Mit Tastatur: Pfeile verschieben, Entf löscht, Strg+Z macht rückgängig, Strg+D dupliziert.</li>
+     </ul>
      <b>So kommt es in GoodNotes</b>
      <ol>
-      <li>PDF speichern (auf dem iPad landet sie in „Dateien“).</li>
-      <li>In GoodNotes: <i>+ Neu → Importieren</i> und die PDF wählen – oder in „Dateien“ teilen → GoodNotes.</li>
-      <li>Für eine vorhandene Seite: in GoodNotes als PDF exportieren, oben bei Format „Eigene PDF“ hochladen, Ränder und Zeilenabstand an deine Linien anpassen.</li>
+      <li>PDF speichern (auf dem iPad landet sie in „Dateien“) und in GoodNotes über <i>+ Neu → Importieren</i> öffnen. Die Schrift ist dann Hintergrund: scharf bei jedem Zoom, aber nicht radierbar.</li>
+      <li>Oder als .goodnotes speichern: Format „GoodNotes A5 (gelb)“ mit Liniert, Kariert oder Gepunktet wählen – die Schrift liegt dann genau auf den Linien und besteht aus echten Stift-Strichen, die du radieren, verschieben und mit dem Lasso auswählen kannst.</li>
+      <li>Für anderes Papier: in GoodNotes eine leere Seite als PDF oder .goodnotes exportieren und oben bei Format als „Eigene PDF“ oder „Eigene GoodNotes-Vorlage“ wählen.</li>
      </ol>
-     <b>Als .goodnotes (Test)</b>
-     <ol>
-      <li>Format „GoodNotes A5 (gelb)“ und Vorlage Liniert, Kariert oder Gepunktet wählen – die Schrift liegt dann genau auf den Linien.</li>
-      <li>Für anderes Papier: in GoodNotes eine leere Seite als .goodnotes exportieren und bei Format „Eigene GoodNotes-Vorlage“ wählen.</li>
-      <li>„Als .goodnotes speichern“ und die Datei in GoodNotes importieren. Die Schrift sind dann echte Striche: radierbar, verschiebbar, mit dem Lasso auswählbar.</li>
-     </ol>
-     <span class="mute small">Das .goodnotes-Format ist nicht offiziell dokumentiert. Der Export ist aus einer echten Datei nachgebaut und kann mit GoodNotes-Updates aufhören zu funktionieren – die PDF ist der sichere Weg.</span><br>
-     <span class="mute small">Die Schrift besteht aus echten Vektor-Linien und bleibt bei jedem Zoom scharf. GoodNotes zeigt sie wie jede importierte PDF als Hintergrund – du kannst darüber weiterschreiben, die Striche selbst aber nicht radieren.</span>
+     <span class="mute small">Das .goodnotes-Format ist nicht offiziell dokumentiert. Der Export ist aus einer echten Datei nachgebaut und kann mit GoodNotes-Updates aufhören zu funktionieren – die PDF ist der sichere Weg.</span>
     </div>
    </div>
   </div>
@@ -255,7 +286,6 @@ fixM();
 let mode = 'c';
 const idx = { c: 0, w: 0, p: 0 };
 let strokes = [], live = null, penSeen = false;
-let seed = LS.get('hs.seed', 12345);
 let custom = null; // {bytes, sizes:[[w,h]], name}
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -577,13 +607,15 @@ for (const id of IDS) if (saved[id] != null && (id !== 'fmt' || (saved.fmt !== '
 if (saved.ink) { const r = [...document.querySelectorAll('[name=ink]')].find(r => r.value === saved.ink); if (r) r.checked = true }
 if (saved.mline === false) $('#mline').checked = false;
 if (saved.meas === false) $('#meas').checked = false;
-$('#txt').value = LS.get('hs.text.v1', SAMPLE_TEXT);
-$('#sampleNote').hidden = $('#txt').value !== SAMPLE_TEXT;
+if (saved.snap === false) $('#snap').checked = false;
+$('#txt').value = LS.get('hs.text.v1', '');
 
 function S() {
   const o = {}; for (const id of IDS) { const v = $('#' + id).value; o[id] = isNaN(+v) ? v : +v }
   o.ink = (document.querySelector('[name=ink]:checked') || {}).value || '#1b4fd8';
-  o.mline = $('#mline').checked; o.meas = $('#meas').checked;
+  o.mline = $('#mline').checked; o.meas = $('#meas').checked; o.snap = $('#snap').checked;
+  // alles, was die Form der Schrift ändert – wechselt es, wird neu gesetzt
+  o.key = JSON.stringify([o.fmt, o.paper, o.lsp, o.sz, o.gap, o.ws, o.slant, o.vary, o.meas, o.snap, o.mt, gn ? gn.size : 0]);
   return o;
 }
 function outs() {
@@ -592,7 +624,8 @@ function outs() {
   if (g) { const n = Math.max(1, Math.round($('#lsp').value * MM / g.step)); document.querySelector('output[for=lsp]').textContent = n === 1 ? (g.n ? '1 Linie' : '1 Raster') : `${n} ${g.n ? 'Linien' : 'Raster'}` }
   $('#mlineRow').hidden = $('#fmt').value === 'gn';
 }
-function persist() { LS.set('hs.settings.v1', S()) }
+let pen = null; // Stift für neue Texte (die Auswahl hat ihren eigenen)
+function persist() { const s = S(); delete s.key; if (pen) { s.ink = pen.ink; s.pw = pen.pw } LS.set('hs.settings.v1', s) }
 
 const SIZES = { a4: [595.28, 841.89], a4q: [841.89, 595.28], letter: [612, 792] };
 function pageSize(i, s) {
@@ -601,7 +634,8 @@ function pageSize(i, s) {
   if (s.fmt === 'custom' && custom && custom.sizes.length) return custom.sizes[Math.min(i, custom.sizes.length - 1)];
   return SIZES[s.fmt] || SIZES.a4;
 }
-const norm = t => t.replace(/\r/g, '').replace(/[„“”«»″]/g, '"').replace(/[‚‘’‹›´`′]/g, "'").replace(/[–—−]/g, '-').replace(/…/g, '...').replace(/\t/g, '    ').replace(/[   ]/g, ' ');
+const pageOf = (i, s) => { const [w, h] = pageSize(i, s); return { w, h, src: s.fmt === 'gnc' && gn ? -1 : s.fmt === 'custom' && custom && i < custom.sizes.length ? i : null } };
+const norm = t => t.replace(/\r/g, '').replace(/[„“”«»″]/g, '"').replace(/[‚‘’‹›´`′]/g, "'").replace(/[–—−]/g, '-').replace(/…/g, '...').replace(/\t/g, '    ').replace(/[   ]/g, ' ');
 function samplesFor(ch) {
   if (G[ch] && G[ch].length) return G[ch];
   const lo = ch.toLowerCase(), up = ch.toUpperCase();
@@ -611,31 +645,46 @@ function samplesFor(ch) {
 }
 const hasMeas = () => M.lg.length >= 3 && M.wg.length >= 2;
 
-function layout(s) {
-  const r = rng(seed), v = s.vary / 100;
-  const geo = gnGeo(s);
-  const lineH = geo ? geo.step * Math.max(1, Math.round(s.lsp * MM / geo.step)) : s.lsp * MM;
-  const em = lineH * s.sz / 100, sl = Math.tan(s.slant * Math.PI / 180);
-  const useM = s.meas && hasMeas();
+/* Grundzeilenhöhe; auf GoodNotes-Papier ein Vielfaches des Linienabstands. */
+function unitH(s) { const g = gnGeo(s); return g ? g.step * Math.max(1, Math.round(s.lsp * MM / g.step)) : s.lsp * MM }
+/* Linien, auf denen Grundlinien einrasten (null = frei). force: auch wenn Einrasten aus ist. */
+function snapGeo(s, force) {
+  if (!s.snap && !force) return null;
+  const g = gnGeo(s);
+  if (g) return { y0: g.y0, step: g.step, n: g.n || 0 };
+  const U = s.lsp * MM;
+  if (s.fmt === 'custom' || s.fmt === 'gnc' || s.paper === 'ruled') return { y0: s.mt * MM + U, step: U, n: 0, min: true };
+  if (s.paper === 'blank') return null;
+  const st = U / 2;
+  return { y0: (s.mt * MM + U) % st, step: st, n: 0 };
+}
+function snapBase(y, s, up, force) {
+  const g = snapGeo(s, force); if (!g) return y;
+  let k = (y - g.y0) / g.step; k = up ? Math.ceil(k - 1e-6) : Math.round(k);
+  if (g.n || g.min) k = Math.max(0, k);
+  if (g.n) k = Math.min(g.n - 1, k);
+  return g.y0 + k * g.step;
+}
+function bottomOf(pg, s) { let b = pg.h - s.mb * MM; const g = gnGeo(s); if (g && g.n) b = Math.min(b, g.y0 + (g.n - 1) * g.step + 0.5); return b }
+
+/* ---------- Textblöcke setzen ----------
+   Ein Block hat x (linke Kante), y (erste Grundlinie), w (Zeilenbreite) und size (Faktor).
+   Gesetzt wird relativ zu (x, y); verschieben braucht so kein neues Setzen. */
+const LCache = new Map(); let LKey = '';
+function blockLineH(b, s) { const U = unitH(s), g = snapGeo(s); return g ? g.step * Math.max(1, Math.round(U * b.size / g.step)) : U * b.size }
+function layoutBlock(b, s) {
+  if (s.key !== LKey) { LKey = s.key; LCache.clear() }
+  const ck = `${b.text}\u0001${Math.round(b.w * 10)}\u0001${b.size}\u0001${b.seed}`;
+  const hit = LCache.get(ck); if (hit) return hit;
+  const r = rng(b.seed), v = s.vary / 100, lineH = blockLineH(b, s);
+  const em = unitH(s) * s.sz / 100 * b.size, sl = Math.tan(s.slant * Math.PI / 180);
+  const useM = s.meas && hasMeas(), right = Math.max(b.w, em);
   const lgap = () => useM ? Math.max(-0.05, M.lg[Math.floor(r() * M.lg.length)] + (r() - 0.5) * 0.02 * v) * em : em * s.gap / 100;
   const wgap = () => useM ? Math.max(0.12, M.wg[Math.floor(r() * M.wg.length)]) * em : em * (0.34 + r() * 0.08) * s.ws / 100;
-  const pages = [], missing = new Set(), last = {};
-  let pg, x = 0, y = 0, lx0 = 0, slope = 0, left = 0, right = 0, bottom = 0, chars = 0, wordsUsed = 0;
-  const newLine = first => {
-    if (!first) { y += lineH; if (y > bottom) { newPage(); return } }
-    x = left + r() * em * 0.1 * v; lx0 = x; slope = (r() - 0.5) * 0.012 * v;
-  };
-  const newPage = () => {
-    const i = pages.length, [w, h] = pageSize(i, s);
-    pg = { w, h, d: '', st: [], dot: em * 0.03, src: s.fmt === 'gnc' && gn ? -1 : s.fmt === 'custom' && custom && i < custom.sizes.length ? i : null };
-    pages.push(pg);
-    left = s.ml * MM; right = w - s.mr * MM; bottom = h - s.mb * MM; y = s.mt * MM + lineH;
-    if (geo) { // Grundlinie genau auf die Linien bzw. Punkte des GoodNotes-Papiers legen
-      y = geo.y0 + geo.step * Math.max(0, Math.ceil((s.mt * MM + em * 0.9 - geo.y0) / geo.step - 1e-6));
-      if (geo.n) bottom = Math.min(bottom, geo.y0 + (geo.n - 1) * geo.step + 0.5);
-    }
-    newLine(true);
-  };
+  const st = [], miss = [], missing = new Set(), offs = [0], last = {};
+  let d = '', x = 0, y = 0, lx0 = 0, slope = 0, chars = 0, words = 0;
+  const startLine = () => { x = r() * em * 0.1 * v; lx0 = x; slope = (r() - 0.5) * 0.012 * v };
+  const newLine = off => { y += lineH; offs.push(off); startLine() };
   const choose = (key, list) => {
     if (!list || !list.length) return null;
     let k = Math.floor(r() * list.length);
@@ -645,17 +694,15 @@ function layout(s) {
   const place = (smp, ox, by) => {
     const rot = (r() - 0.5) * 0.07 * v, sc = 1 + (r() - 0.5) * 0.1 * v, dy = (r() - 0.5) * 0.05 * v * em;
     const ph = r() * 6.283, amp = 0.007 * v * em, c = Math.cos(rot), sn = Math.sin(rot);
-    let d = '';
-    for (const st of smp.s) {
+    for (const stk of smp.s) {
       let k = 0;
-      const pts = st.map(([px, py]) => {
+      const pts = stk.map(([px, py]) => {
         k++;
         let X = px * sc * em, Y = py * sc * em; X -= Y * sl;
         return [ox + X * c - Y * sn + amp * Math.sin(k * 0.7 + ph), by + X * sn + Y * c + dy + amp * Math.cos(k * 0.9 + ph)];
       });
-      d += strokeD(pts, em * 0.03); pg.st.push(pts);
+      d += strokeD(pts, em * 0.03); st.push(pts);
     }
-    pg.d += d;
     return smp.w * sc * em;
   };
   const glyphsOf = word => {
@@ -665,28 +712,38 @@ function layout(s) {
     const mid = ws ? [{ ch: core, s: ws, word: true }] : [...core].map(one);
     return [...[...m[1]].map(one), ...mid, ...[...m[3]].map(one)].map(g => ({ ...g, gap: lgap() }));
   };
-  newPage();
-  for (const para of norm(s.text).split('\n')) {
-    let first = true;
+  startLine();
+  const paras = norm(b.text).split('\n');
+  let pos = 0;
+  paras.forEach((para, pi) => {
+    let first = true, wpos = pos;
     for (const word of para.split(' ')) {
+      const here = wpos; wpos += word.length + 1;
       if (word === '') { x += wgap(); continue }
       const gl = glyphsOf(word);
       const ww = gl.reduce((a, g) => a + (g.s ? g.s.w * em : em * 0.5) + g.gap, 0) - (gl.length ? gl[gl.length - 1].gap : 0);
       const sp = first ? 0 : wgap();
-      if (!first && x + sp + ww > right) newLine(); else x += sp;
+      if (!first && x + sp + ww > right) newLine(here); else x += sp;
+      let cpos = here;
       gl.forEach((g, i) => {
         const gw = g.s ? g.s.w * em : em * 0.5;
-        if (x + gw > right && x > left + em) newLine();
-        if (!g.s) { missing.add(g.ch); x += gw; }
-        else { x += place(g.s, x, y + (x - lx0) * slope); chars += [...g.ch].length; if (g.word) wordsUsed++ }
+        if (x + gw > right && x > em) newLine(cpos);
+        if (!g.s) { missing.add(g.ch); miss.push([x, y + (x - lx0) * slope, gw]); x += gw }
+        else { x += place(g.s, x, y + (x - lx0) * slope); chars += [...g.ch].length; if (g.word) words++ }
+        cpos += g.ch.length;
         if (i < gl.length - 1) x += g.gap;
       });
       first = false;
     }
-    newLine();
-  }
-  while (pages.length > 1 && !pages[pages.length - 1].d) pages.pop();
-  return { pages, missing, lineH, chars, wordsUsed, useM, geo };
+    pos += para.length + 1;
+    if (pi < paras.length - 1) newLine(pos);
+  });
+  let top = -em * 0.75, bot = y + em * 0.3;
+  for (const p of st) for (const q of p) { if (q[1] < top) top = q[1]; if (q[1] > bot) bot = q[1] }
+  const L = { d, p2: d ? new Path2D(d) : null, st, miss, missing, offs, n: offs.length, lineH, em, top, bot, chars, words };
+  if (LCache.size > 400) LCache.clear();
+  LCache.set(ck, L);
+  return L;
 }
 
 /* GoodNotes-Papier „A5 gelb“, ausgemessen aus den Vorlagen (PDF 419,53 × 595,28 pt, in GoodNotes ×1,8333). */
@@ -733,62 +790,339 @@ function drawPaper(x, P, pg) {
 const LC = { b: [0.62, 0.74, 0.91], g: [0.78, 0.84, 0.93], d: [0.6, 0.66, 0.78], r: [0.93, 0.45, 0.45] };
 const css = c => `rgb(${c.map(v => Math.round(v * 255)).join(',')})`;
 
-let timer = 0;
-function schedule() { clearTimeout(timer); timer = setTimeout(render, 120) }
+/* ---------- Dokument: Seiten mit Textblöcken ---------- */
+const uid = () => Math.random().toString(36).slice(2, 10);
+const num = (v, d) => Number.isFinite(v) ? v : d;
+const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
+function cleanDoc(d) {
+  const pages = (d && Array.isArray(d.pages) ? d.pages : []).map(p => ({
+    blocks: (p && Array.isArray(p.blocks) ? p.blocks : []).filter(b => b && typeof b.text === 'string').map(b => ({
+      id: String(b.id || uid()), text: b.text, x: num(b.x, 70), y: num(b.y, 100), w: Math.max(20, num(b.w, 400)),
+      size: clampN(num(b.size, 1), 0.3, 4), ink: /^#[0-9a-f]{6}$/i.test(b.ink) ? b.ink : '#1b4fd8', pw: clampN(num(b.pw, 0.8), 0.2, 3), seed: num(b.seed, 1)
+    }))
+  }));
+  return { pages: pages.length ? pages : [{ blocks: [] }] };
+}
+const rawDoc = LS.get('hs.doc.v1', null);
+let doc = cleanDoc(rawDoc), cur = 0, sel = null, hist = [], hi = -1, ct = 0;
+function commit() {
+  clearTimeout(ct);
+  const j = JSON.stringify(doc);
+  if (hist[hi] === j) return;
+  hist = hist.slice(0, hi + 1); hist.push(j);
+  if (hist.length > 100) hist.shift();
+  hi = hist.length - 1;
+  if (!LS.set('hs.doc.v1', doc)) say('#wMsg', 'Der Browser-Speicher ist voll – die Seite wird nicht dauerhaft gesichert.', true);
+  req();
+}
+const later = () => { clearTimeout(ct); ct = setTimeout(commit, 600) };
+function restore(j) {
+  doc = JSON.parse(j); cur = Math.min(cur, doc.pages.length - 1);
+  if (!selB()) sel = null;
+  LS.set('hs.doc.v1', doc); syncSel(); req();
+}
+function undo() { commit(); if (hi > 0) restore(hist[--hi]) }
+function redo() { if (hi < hist.length - 1) restore(hist[++hi]) }
+const blocks = () => doc.pages[cur].blocks;
+const selB = () => sel ? blocks().find(b => b.id === sel) || null : null;
+const newSeed = () => Math.floor(Math.random() * 1e9);
+
+/* Platz für einen neuen Block auf Seite pi: unter den vorhandenen, mit einer Leerzeile Abstand. */
+function spotY(pi, s, em) {
+  const g = snapGeo(s, true);
+  let t = s.mt * MM + (g ? em * 0.9 : unitH(s));
+  for (const o of doc.pages[pi].blocks) { const L = layoutBlock(o, s); t = Math.max(t, o.y + L.bot + em * 0.9 + unitH(s) * 0.5) }
+  return snapBase(t, s, true, true);
+}
+/* Text als Block(e) auf die aktuelle Seite setzen; was nicht passt, kommt auf neue Seiten dahinter. */
+function addText(raw) {
+  const s = S();
+  let rest = norm(raw).replace(/\s+$/, '').replace(/^\n+/, '');
+  if (!rest.trim()) return null;
+  let pi = cur, first = -1, lastId = null, guard = 0;
+  while (rest && guard++ < 500) {
+    const pg = pageOf(pi, s), left = s.ml * MM, lim = bottomOf(pg, s);
+    const b = { id: uid(), text: rest, x: left, y: 0, w: Math.max(40, pg.w - left - s.mr * MM), size: 1, ink: pen.ink, pw: pen.pw, seed: newSeed() };
+    const L = layoutBlock(b, s);
+    b.y = spotY(pi, s, L.em);
+    let fit = Math.floor((lim - b.y - L.em * 0.3) / L.lineH + 1e-6) + 1;
+    if (fit < 1 && doc.pages[pi].blocks.length) { pi++; doc.pages.splice(pi, 0, { blocks: [] }); continue }
+    fit = Math.max(1, fit);
+    if (L.n > fit && L.offs[fit] > 0) {
+      const off = L.offs[fit];
+      b.text = rest.slice(0, off).replace(/\s+$/, '');
+      rest = rest.slice(off).replace(/^[ \n]+/, '');
+    } else rest = '';
+    doc.pages[pi].blocks.push(b); lastId = b.id; if (first < 0) first = pi;
+    if (rest) { pi++; doc.pages.splice(pi, 0, { blocks: [] }) }
+  }
+  cur = pi; sel = lastId;
+  commit(); syncSel();
+  return { from: first, to: pi };
+}
+function pageStrokes(i, s) {
+  const out = [];
+  for (const b of doc.pages[i].blocks) {
+    const L = layoutBlock(b, s);
+    for (const p of L.st) out.push({ pts: p.map(([x, y]) => [x + b.x, y + b.y]), ink: b.ink, pw: b.pw, dot: L.em * 0.03 });
+  }
+  return out;
+}
+const totalChars = s => doc.pages.reduce((a, p) => a + p.blocks.reduce((c, b) => c + layoutBlock(b, s).chars, 0), 0);
+
+/* ---------- Seite zeichnen ---------- */
+function drawPage(x, i, s, edit) {
+  const pg = pageOf(i, s);
+  drawPaper(x, paperItems(pg, s, unitH(s)), pg);
+  if (edit && pg.src != null) { x.fillStyle = '#eef1f8'; x.fillRect(0, 0, pg.w, 22); x.fillStyle = '#596079'; x.font = '11px Figtree, sans-serif'; x.fillText(pg.src < 0 ? 'Hintergrund: Papier deiner GoodNotes-Vorlage (hier nicht sichtbar)' : `Hintergrund: Seite ${pg.src + 1} deiner PDF (hier nicht sichtbar)`, 10, 15) }
+  x.lineCap = 'round'; x.lineJoin = 'round';
+  for (const b of doc.pages[i].blocks) {
+    const L = layoutBlock(b, s);
+    x.save(); x.translate(b.x, b.y);
+    if (L.p2) { x.strokeStyle = b.ink; x.lineWidth = b.pw; x.stroke(L.p2) }
+    if (edit) {
+      x.fillStyle = 'rgba(255,91,58,.22)';
+      for (const [mx, my, mw] of L.miss) x.fillRect(mx + mw * 0.08, my - L.em * 0.5, mw * 0.84, L.em * 0.5);
+      if (!b.text.trim()) { x.strokeStyle = 'rgba(39,71,201,.45)'; x.lineWidth = 1 / K; x.setLineDash([4 / K, 4 / K]); x.strokeRect(0, L.top, b.w, L.bot - L.top); x.setLineDash([]) }
+    }
+    x.restore();
+  }
+}
+const ed = $('#ed'), ex = ed.getContext('2d');
+let K = 1, raf = 0;
+function req() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render() }) }
+function schedule() { LCache.clear(); req() }
+let PW = 595, PH = 842; // aktuelle Seitengröße im Editor
+function boxOf(b, L) { // Auswahlrahmen, Griffe bleiben auf dem Blatt
+  const p = 6 / K, x0 = Math.max(b.x - p, 2 / K), y0 = Math.max(b.y + L.top - p, 2 / K);
+  const x1 = Math.min(b.x + b.w + p, PW - 10 / K), y1 = Math.min(b.y + L.bot + p, PH - 10 / K);
+  return { x: x0, y: y0, w: Math.max(x1 - x0, 8 / K), h: Math.max(y1 - y0, 56 / K) }; // hoch genug, dass beide Griffe greifbar sind
+}
 function render() {
   if ($('#write').hidden) return;
-  const s = S(); s.text = $('#txt').value;
-  const L = layout(s);
-  const box = $('#pages');
-  while (box.children.length > L.pages.length) box.lastChild.remove();
-  while (box.children.length < L.pages.length) { const d = document.createElement('div'); d.className = 'pg'; d.innerHTML = '<canvas></canvas><span></span>'; box.appendChild(d) }
-  const cw = Math.min(box.clientWidth || 600, 760), dpr = window.devicePixelRatio || 1;
-  L.pages.forEach((pg, i) => {
-    const wrap = box.children[i], c = wrap.firstChild, k = cw / pg.w;
-    c.width = Math.round(cw * dpr); c.height = Math.round(pg.h * k * dpr);
-    const x = c.getContext('2d');
-    x.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
-    drawPaper(x, paperItems(pg, s, L.lineH), pg);
-    if (pg.src != null) { x.fillStyle = '#eef1f8'; x.fillRect(0, 0, pg.w, 22); x.fillStyle = '#596079'; x.font = '11px Figtree, sans-serif'; x.fillText(pg.src < 0 ? 'Hintergrund: Papier deiner GoodNotes-Vorlage (in der Vorschau nicht sichtbar)' : `Hintergrund: Seite ${pg.src + 1} deiner PDF (in der Vorschau nicht sichtbar)`, 10, 15) }
-    x.strokeStyle = s.ink; x.lineWidth = s.pw; x.lineCap = 'round'; x.lineJoin = 'round';
-    if (pg.d) x.stroke(new Path2D(pg.d));
-    wrap.lastChild.textContent = `Seite ${i + 1} von ${L.pages.length}`;
-  });
-  const mw = $('#missWrap'), m = [...L.missing];
+  const s = S();
+  cur = clampN(cur, 0, doc.pages.length - 1);
+  const pg = pageOf(cur, s); PW = pg.w; PH = pg.h;
+  const cw = Math.max(240, Math.min($('#edWrap').clientWidth || 600, 900, (innerHeight - 24) * pg.w / pg.h));
+  K = cw / pg.w;
+  const dpr = window.devicePixelRatio || 1, W = Math.round(cw * dpr), H = Math.round(pg.h * K * dpr);
+  if (ed.width !== W || ed.height !== H) { ed.width = W; ed.height = H; ed.style.width = cw + 'px'; ed.style.height = pg.h * K + 'px' }
+  ex.setTransform(dpr * K, 0, 0, dpr * K, 0, 0);
+  drawPage(ex, cur, s, true);
+  const b = selB();
+  if (b) {
+    const r = boxOf(b, layoutBlock(b, s)), p = 1 / K;
+    ex.setLineDash([6 * p, 4 * p]); ex.strokeStyle = '#2747c9'; ex.lineWidth = 1.5 * p; ex.strokeRect(r.x, r.y, r.w, r.h); ex.setLineDash([]);
+    ex.fillStyle = '#fff'; ex.lineWidth = 2 * p;
+    const hx = r.x + r.w, hy = r.y + r.h / 2;
+    ex.fillRect(hx - 4 * p, hy - 13 * p, 8 * p, 26 * p); ex.strokeRect(hx - 4 * p, hy - 13 * p, 8 * p, 26 * p);
+    ex.beginPath(); ex.arc(hx, r.y + r.h, 8 * p, 0, 6.2832); ex.fillStyle = '#2747c9'; ex.fill();
+    ex.beginPath(); ex.arc(hx, r.y + r.h, 3 * p, 0, 6.2832); ex.fillStyle = '#fff'; ex.fill();
+  }
+  info(s);
+}
+function info(s) {
+  let chars = 0, words = 0, nb = 0; const missing = new Set();
+  for (const p of doc.pages) for (const b of p.blocks) { const L = layoutBlock(b, s); chars += L.chars; words += L.words; nb++; L.missing.forEach(c => missing.add(c)) }
+  const n = doc.pages.length;
+  $('#pNum').textContent = `Seite ${cur + 1} / ${n}`;
+  $('#bPrevP').disabled = cur === 0; $('#bNextP').disabled = cur >= n - 1;
+  $('#bDelP').disabled = n === 1 && !blocks().length;
+  $('#bEUndo').disabled = hi <= 0 && JSON.stringify(doc) === hist[hi]; $('#bERedo').disabled = hi >= hist.length - 1;
+  const mw = $('#missWrap'), m = [...missing];
   mw.hidden = !m.length;
   $('#miss').innerHTML = m.map(c => { const i = ALL.indexOf(c); return i < 0 ? `<button class="chip" disabled title="Dieses Zeichen kann nicht trainiert werden">${esc(c)}</button>` : `<button class="chip" data-i="${i}">${esc(c)}</button>` }).join('');
-  const any = Object.keys(G).length || Object.keys(Wd).length;
-  $('#pInfo').textContent = any ? `${L.pages.length} ${L.pages.length === 1 ? 'Seite' : 'Seiten'} · ${L.chars} Zeichen in deiner Schrift · ${L.wordsUsed} ganze Wörter übernommen${L.geo ? ` · ${L.lineH / L.geo.step < 1.5 ? (L.geo.n ? 'auf jeder Linie' : 'jede Zeile ein Raster') : `alle ${Math.round(L.lineH / L.geo.step)} ${L.geo.n ? 'Linien' : 'Raster'}`}` : ''}` : 'Noch keine Handschrift trainiert – fang in Schritt 1 an.';
+  const any = Object.keys(G).length || Object.keys(Wd).length, geo = gnGeo(s), U = unitH(s);
+  $('#pInfo').textContent = !any ? 'Noch keine Handschrift trainiert – fang in Schritt 1 an.' : `${nb} ${nb === 1 ? 'Text' : 'Texte'} · ${chars} Zeichen in deiner Schrift · ${words} ganze Wörter übernommen${geo ? ` · ${U / geo.step < 1.5 ? (geo.n ? 'auf jeder Linie' : 'jede Zeile ein Raster') : `alle ${Math.round(U / geo.step)} ${geo.n ? 'Linien' : 'Raster'}`}` : ''}`;
   const mt = measText();
   $('#measInfo').textContent = mt ? (s.meas ? 'Gemessen: ' : 'Verfügbar: ') + mt : 'Noch keine Messung – schreib in Schritt 1 unter „Sätze“ ein paar Sätze.';
   $('#meas').disabled = !mt;
-  $('#gap').disabled = $('#ws').disabled = L.useM;
+  $('#gap').disabled = $('#ws').disabled = s.meas && hasMeas();
 }
-$('#miss').addEventListener('click', e => { const b = e.target.closest('.chip[data-i]'); if (b) { tab('train'); pick(+b.dataset.i, 'c') } });
+function syncSel() {
+  const b = selB(), on = !!b;
+  for (const id of ['selTxt', 'bsize', 'bDup', 'bFit', 'bDel']) $('#' + id).disabled = !on;
+  if (document.activeElement !== $('#selTxt')) $('#selTxt').value = on ? b.text : '';
+  $('#bsize').value = on ? Math.round(b.size * 100) : 100;
+  document.querySelector('output[for=bsize]').textContent = $('#bsize').value + ' %';
+  $('#selInfo').textContent = on ? 'Ziehen: verschieben · rechter Griff: Breite · Ecke: Größe' : 'Tippe auf einen Text auf der Seite.';
+  $('#bMix').textContent = on ? 'Neu mischen' : 'Seite neu mischen';
+  $('#penNote').textContent = on ? 'Gilt für den ausgewählten Text.' : 'Gilt für neue Texte.';
+  const ink = on ? b.ink : pen.ink, r = [...document.querySelectorAll('[name=ink]')].find(r => r.value === ink);
+  document.querySelectorAll('[name=ink]').forEach(x => { x.checked = x === r });
+  $('#pw').value = on ? b.pw : pen.pw; outs();
+}
 
-$('#write').addEventListener('input', e => {
-  if (e.target.id === 'txt') { LS.set('hs.text.v1', e.target.value); $('#sampleNote').hidden = true }
-  $('#gnPages').textContent = '';
-  outs(); persist(); schedule();
+/* ---------- Ziehen, Breite, Größe ---------- */
+let drag = null, lastTap = { t: 0, id: null };
+const ptOf = e => { const r = ed.getBoundingClientRect(); return [(e.clientX - r.left) / K, (e.clientY - r.top) / K] };
+function handleAt(b, L, px, py) {
+  const r = boxOf(b, L), R = 22 / K, hx = r.x + r.w;
+  const dc = Math.hypot(px - hx, py - (r.y + r.h)), dw = Math.hypot(px - hx, py - (r.y + r.h / 2));
+  const inW = Math.abs(px - hx) < R * 0.7 && py > r.y && py < r.y + r.h;
+  if (dc < R && (!inW || dc < dw)) return 'scale';
+  return inW ? 'width' : null;
+}
+function blockAt(px, py, s) {
+  const bl = blocks();
+  for (let i = bl.length - 1; i >= 0; i--) { const r = boxOf(bl[i], layoutBlock(bl[i], s)); if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h) return bl[i] }
+  return null;
+}
+ed.addEventListener('pointerdown', e => {
+  if (e.button > 0) return;
+  const s = S(), [px, py] = ptOf(e);
+  let b = selB(), h = b && handleAt(b, layoutBlock(b, s), px, py);
+  if (!h) { b = blockAt(px, py, s); h = b ? 'move' : null }
+  const was = sel; sel = b ? b.id : null;
+  if (was !== sel) { commit(); syncSel() }
+  req();
+  if (!b) return;
+  const L = layoutBlock(b, s);
+  drag = { h, id: b.id, sx: px, sy: py, x: b.x, y: b.y, w: b.w, size: b.size, hh: L.bot - L.top, moved: false };
+  ed.setPointerCapture(e.pointerId); e.preventDefault();
 });
-$('#write').addEventListener('change', e => {
-  if (e.target.id === 'fmt') {
-    const v = e.target.value;
-    $('#customRow').hidden = v !== 'custom'; $('#gnRow').hidden = v !== 'gnc'; $('#gnPages').textContent = '';
-    if ((v === 'gn' || v === 'gnc') && +$('#pw').value < 1.5) $('#pw').value = 2; // GoodNotes-Seiten sind groß: dickerer Stift
-    if (v === 'gn' && $('#paper').value === 'blank') $('#paper').value = 'ruled';
+ed.addEventListener('pointermove', e => {
+  const s = S(), [px, py] = ptOf(e);
+  if (!drag) {
+    if (e.pointerType !== 'mouse') return;
+    const b = selB(), h = b && handleAt(b, layoutBlock(b, s), px, py);
+    ed.style.cursor = h === 'scale' ? 'nwse-resize' : h === 'width' ? 'ew-resize' : blockAt(px, py, s) ? 'move' : 'default';
+    return;
   }
-  outs();
-  persist(); schedule();
+  const b = selB(); if (!b) return;
+  const dx = px - drag.sx, dy = py - drag.sy;
+  if (!drag.moved && Math.hypot(dx, dy) * K < 4) return;
+  drag.moved = true;
+  const em1 = unitH(s) * s.sz / 100, room = Math.max(40, PW - b.x);
+  if (drag.h === 'move') { // auf dem Blatt halten
+    const L = layoutBlock(b, s);
+    b.x = clampN(drag.x + dx, Math.min(0, PW - b.w), Math.max(0, PW - b.w));
+    b.y = snapBase(clampN(drag.y + dy, -L.top, Math.max(-L.top, PH - L.bot)), s);
+  }
+  else if (drag.h === 'width') b.w = Math.max(em1 * b.size * 2, Math.min(room, drag.w + dx));
+  else {
+    const f = 1 + (dx * drag.w + dy * drag.hh) / (drag.w * drag.w + drag.hh * drag.hh);
+    b.size = Math.round(clampN(drag.size * f, 0.3, 4) * 100) / 100;
+    b.w = Math.max(em1 * b.size * 2, Math.min(room, drag.w * b.size / drag.size));
+    $('#bsize').value = Math.round(b.size * 100); document.querySelector('output[for=bsize]').textContent = $('#bsize').value + ' %';
+  }
+  req();
 });
+function endDrag() {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.moved) { commit(); return }
+  if (d.h !== 'move') return;
+  const now = performance.now();
+  if (lastTap.id === d.id && now - lastTap.t < 450) { lastTap = { t: 0, id: null }; const t = $('#selTxt'); t.focus(); t.setSelectionRange(t.value.length, t.value.length) }
+  else lastTap = { t: now, id: d.id };
+}
+ed.addEventListener('pointerup', endDrag);
+ed.addEventListener('pointercancel', endDrag);
+
+/* ---------- Bedienelemente ---------- */
+$('#bAdd').onclick = () => {
+  const r = addText($('#txt').value);
+  if (!r) { say('#wMsg', 'Schreib zuerst links einen Text.', true); return }
+  $('#txt').value = ''; LS.set('hs.text.v1', '');
+  say('#wMsg', r.to > r.from ? `Text auf die Seiten ${r.from + 1}–${r.to + 1} verteilt. Tippe ihn an, um ihn zu verschieben oder zu skalieren.` : `Text auf Seite ${r.to + 1} gesetzt. Tippe ihn an, um ihn zu verschieben oder zu skalieren.`);
+  const t = ed.getBoundingClientRect().top;
+  if (t > innerHeight * 0.6 || t < -innerHeight * 0.5) $('#edWrap').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+};
 $('#fText').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
-    $('#txt').value = await f.text(); LS.set('hs.text.v1', $('#txt').value); $('#sampleNote').hidden = true;
-    say('#wMsg', `„${f.name}“ geladen.`); schedule();
+    const r = addText(await f.text());
+    say('#wMsg', r ? `„${f.name}“ ${r.to > r.from ? `auf die Seiten ${r.from + 1}–${r.to + 1}` : `auf Seite ${r.to + 1}`} gesetzt.` : `„${f.name}“ ist leer.`, !r);
   } catch (er) { say('#wMsg', 'Die Datei konnte nicht gelesen werden.', true) }
 };
-$('#bShuffle').onclick = () => { seed = Math.floor(Math.random() * 1e9); LS.set('hs.seed', seed); render() };
+const goPage = i => { commit(); cur = clampN(i, 0, doc.pages.length - 1); sel = null; syncSel(); $('#gnPages').textContent = ''; req() };
+$('#bPrevP').onclick = () => goPage(cur - 1);
+$('#bNextP').onclick = () => goPage(cur + 1);
+$('#bAddP').onclick = () => { doc.pages.splice(cur + 1, 0, { blocks: [] }); goPage(cur + 1); commit() };
+$('#bDelP').onclick = () => {
+  if (doc.pages.length > 1) doc.pages.splice(cur, 1); else doc.pages[0].blocks = [];
+  cur = Math.min(cur, doc.pages.length - 1); sel = null; commit(); syncSel(); $('#gnPages').textContent = '';
+  say('#wMsg', 'Seite gelöscht. ↶ holt sie zurück.');
+};
+$('#bEUndo').onclick = undo;
+$('#bERedo').onclick = redo;
+$('#bMix').onclick = () => { const b = selB(); for (const o of b ? [b] : blocks()) o.seed = newSeed(); commit() };
+function dup() {
+  const b = selB(); if (!b) return;
+  const s = S(), c = { ...b, id: uid(), x: b.x + 14, y: snapBase(b.y + blockLineH(b, s), s), seed: newSeed() };
+  blocks().push(c); sel = c.id; commit(); syncSel();
+}
+function delSel() { const bl = blocks(), i = bl.findIndex(b => b.id === sel); if (i < 0) return; bl.splice(i, 1); sel = null; commit(); syncSel(); say('#wMsg', 'Text gelöscht. ↶ holt ihn zurück.') }
+$('#bDup').onclick = dup;
+$('#bDel').onclick = delSel;
+$('#bFit').onclick = () => { const b = selB(); if (!b) return; const s = S(), pg = pageOf(cur, s); b.x = s.ml * MM; b.w = Math.max(40, pg.w - b.x - s.mr * MM); commit() };
+$('#selTxt').addEventListener('input', e => { const b = selB(); if (!b) return; b.text = e.target.value; req(); later() });
+$('#bsize').addEventListener('input', e => {
+  const b = selB(); if (!b) return;
+  const ns = +e.target.value / 100; b.w = Math.max(20, b.w * ns / b.size); b.size = ns;
+  document.querySelector('output[for=bsize]').textContent = e.target.value + ' %'; req(); later();
+});
+document.addEventListener('keydown', e => {
+  if ($('#write').hidden || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return }
+  if (mod && k === 'y') { e.preventDefault(); redo(); return }
+  const b = selB(); if (!b) return;
+  if (k === 'delete' || k === 'backspace') { e.preventDefault(); delSel() }
+  else if (mod && k === 'd') { e.preventDefault(); dup() }
+  else if (k === 'escape') { sel = null; syncSel(); req() }
+  else if (k.startsWith('arrow')) {
+    e.preventDefault();
+    const s = S(), g = snapGeo(s), st = e.shiftKey ? 10 : 1;
+    if (k === 'arrowleft') b.x -= st; else if (k === 'arrowright') b.x += st;
+    else { const dir = k === 'arrowup' ? -1 : 1; b.y = g ? snapBase(b.y + dir * g.step, s) : b.y + dir * st }
+    req(); later();
+  }
+});
+$('#miss').addEventListener('click', e => { const b = e.target.closest('.chip[data-i]'); if (b) { tab('train'); pick(+b.dataset.i, 'c') } });
+
+/* Format gewechselt: Blöcke an die neue Seitengröße anpassen, Stift für GoodNotes-Seiten dicker. */
+let fmtSize = null, fmtPrev = null;
+function refit() {
+  const s = S(), nw = pageSize(0, s), isG = f => f === 'gn' || f === 'gnc';
+  if (fmtSize && (nw[0] !== fmtSize[0] || nw[1] !== fmtSize[1])) {
+    const rx = nw[0] / fmtSize[0], ry = nw[1] / fmtSize[1];
+    for (const p of doc.pages) for (const b of p.blocks) { b.x *= rx; b.w *= rx; b.y = snapBase(b.y * ry, s) }
+  }
+  if (isG(s.fmt) && !isG(fmtPrev)) for (const p of doc.pages) for (const b of p.blocks) if (b.pw < 1.5) b.pw = 2;
+  if (!isG(s.fmt) && isG(fmtPrev)) for (const p of doc.pages) for (const b of p.blocks) if (b.pw === 2) b.pw = 0.8;
+  fmtSize = nw; fmtPrev = s.fmt;
+  syncSel(); commit(); req();
+}
+const LOCAL = new Set(['txt', 'selTxt', 'bsize']);
+$('#write').addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'txt') { LS.set('hs.text.v1', t.value); return }
+  if (LOCAL.has(t.id) || t.type === 'file') return;
+  const b = selB(), o = b || pen;
+  if (t.id === 'pw') o.pw = +t.value;
+  if (t.name === 'ink') o.ink = t.value;
+  $('#gnPages').textContent = '';
+  outs(); persist(); req();
+});
+$('#write').addEventListener('change', e => {
+  const t = e.target;
+  if (LOCAL.has(t.id)) { if (t.id !== 'txt') commit(); return }
+  if (t.type === 'file') return;
+  if (t.id === 'fmt') {
+    const v = t.value;
+    $('#customRow').hidden = v !== 'custom'; $('#gnRow').hidden = v !== 'gnc'; $('#gnPages').textContent = '';
+    if ((v === 'gn' || v === 'gnc') && pen.pw < 1.5) pen.pw = 2; // GoodNotes-Seiten sind groß: dickerer Stift
+    if (v === 'gn' && $('#paper').value === 'blank') $('#paper').value = 'ruled';
+    if (v !== 'gn' && v !== 'gnc' && pen.pw === 2) pen.pw = 0.8;
+    outs(); persist(); refit(); return;
+  }
+  const b = selB();
+  if (t.name === 'ink') (b || pen).ink = t.value;
+  if (b && (t.id === 'pw' || t.name === 'ink')) commit();
+  outs(); persist(); req();
+});
 
 let libP = null;
 function loadLib() {
@@ -813,36 +1147,39 @@ $('#fPdf').onchange = async e => {
     $('#pdfName').textContent = `${f.name} · ${sizes.length} ${sizes.length === 1 ? 'Seite' : 'Seiten'}`;
     $('#paper').value = 'blank';
     say('#wMsg', 'PDF geladen. Passe Rand oben und Zeilenabstand an die Linien deiner Seite an.');
-    render();
+    refit();
   } catch (er) {
     say('#wMsg', er && er.message === 'lib' ? 'Die PDF-Bibliothek lädt nur mit Internetverbindung.' : 'Diese PDF konnte nicht geöffnet werden.', true);
   }
 };
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 $('#bPdf').onclick = async () => {
-  const s = S(); s.text = $('#txt').value;
+  commit();
+  const s = S();
   if (s.fmt === 'custom' && !custom) { say('#wMsg', 'Bitte zuerst eine PDF wählen – oder ein anderes Format.', true); return }
-  const L = layout(s);
-  if (!L.chars) { say('#wMsg', 'Es gibt noch nichts zu schreiben: trainiere zuerst die Zeichen deines Textes.', true); return }
+  if (!totalChars(s)) { say('#wMsg', 'Es gibt noch nichts zu schreiben: trainiere zuerst die Zeichen deiner Texte.', true); return }
   const btn = $('#bPdf'); btn.disabled = true; say('#wMsg', 'PDF wird erstellt …');
   try {
     const P = await loadLib();
-    const doc = s.fmt === 'custom' ? await P.PDFDocument.load(custom.bytes, { ignoreEncryption: true }) : await P.PDFDocument.create();
-    const ink = P.rgb(...hex(s.ink));
-    L.pages.forEach(pg => {
-      const page = pg.src != null && pg.src >= 0 ? doc.getPage(pg.src) : doc.addPage([pg.w, pg.h]);
-      const pp = paperItems(pg, s, L.lineH);
+    const pdf = s.fmt === 'custom' ? await P.PDFDocument.load(custom.bytes, { ignoreEncryption: true }) : await P.PDFDocument.create();
+    const cap = P.LineCapStyle ? P.LineCapStyle.Round : undefined;
+    doc.pages.forEach((p, i) => {
+      const pg = pageOf(i, s), page = pg.src != null && pg.src >= 0 ? pdf.getPage(pg.src) : pdf.addPage([pg.w, pg.h]);
+      const pp = paperItems(pg, s, unitH(s));
       if (pp.bg) page.drawRectangle({ x: 0, y: 0, width: pg.w, height: pg.h, color: P.rgb(...pp.bg) });
       for (const [x1, y1, x2, y2, c, lw] of pp.lines) page.drawLine({ start: { x: x1, y: pg.h - y1 }, end: { x: x2, y: pg.h - y2 }, thickness: lw, color: P.rgb(...c) });
       for (const [cx, cy, r, c] of pp.dots) page.drawCircle({ x: cx, y: pg.h - cy, size: r, color: P.rgb(...c) });
-      if (!pg.d) return;
       if (P.setLineJoin && P.LineJoinStyle) page.pushOperators(P.setLineJoin(P.LineJoinStyle.Round));
-      page.drawSvgPath(pg.d, { x: 0, y: pg.h, borderColor: ink, borderWidth: s.pw, borderLineCap: P.LineCapStyle ? P.LineCapStyle.Round : undefined });
+      for (const b of p.blocks) {
+        const L = layoutBlock(b, s);
+        if (L.d) page.drawSvgPath(L.d, { x: b.x, y: pg.h - b.y, borderColor: P.rgb(...hex(b.ink)), borderWidth: b.pw, borderLineCap: cap });
+      }
     });
-    doc.setTitle('Handschrift'); doc.setCreator('Handschrift-Schreiber');
-    const bytes = await doc.save();
+    pdf.setTitle('Handschrift'); pdf.setCreator('Handschrift-Schreiber');
+    const bytes = await pdf.save();
+    const n = doc.pages.length;
     const ok = await saveFile('handschrift.pdf', new Blob([bytes], { type: 'application/pdf' }));
-    say('#wMsg', ok ? `PDF mit ${L.pages.length} ${L.pages.length === 1 ? 'Seite' : 'Seiten'} gespeichert. Jetzt in GoodNotes importieren.` : 'Speichern abgebrochen.');
+    say('#wMsg', ok ? `PDF mit ${n} ${n === 1 ? 'Seite' : 'Seiten'} gespeichert. Jetzt in GoodNotes importieren.` : 'Speichern abgebrochen.');
   } catch (er) {
     say('#wMsg', er && er.message === 'lib' ? 'Die PDF-Bibliothek lädt nur mit Internetverbindung. Bitte online versuchen.' : 'Die PDF konnte nicht erstellt werden.', true);
   }
@@ -987,7 +1324,7 @@ function readDevice(b) { // Feld 8 (64-Bit) als Dezimal-String
   }
   return null;
 }
-function buildGoodnotes(T, pg, s, keep) {
+function buildGoodnotes(T, items, keep) {
   const files = {}, enc = new TextEncoder();
   // Alle Dokument-, Seiten-, Notiz- und Anhang-IDs neu vergeben (erste 34 Zeichen, damit
   // abgeleitete IDs wie ...CF00 / ...CFFF zusammen bleiben).
@@ -1009,17 +1346,17 @@ function buildGoodnotes(T, pg, s, keep) {
     return b;
   };
   const remapName = n => { let t = n; for (const [a, c] of map) t = t.split(new TextDecoder().decode(a)).join(new TextDecoder().decode(c)); return t };
-  // neue Striche
+  // neue Striche, je Block in seiner Farbe
   const recs = keep ? [T.files[T.page]] : [];
-  const col = hex(s.ink), color = [];
-  col.forEach((v, i) => { if (v > 0) color.push([i + 1, 'f32', v]) }); color.push([4, 'f32', 1]);
+  const colors = {};
+  const colorOf = ink => colors[ink] || (colors[ink] = (() => { const c = []; hex(ink).forEach((v, i) => { if (v > 0) c.push([i + 1, 'f32', v]) }); c.push([4, 'f32', 1]); return c })());
   const dev = T.device || '4328356643956234811';
   let seq = (T.seq || 2500000) + 1, z = (T.z || 0) + 1;
-  for (const pts of pg.st) {
+  for (const it of items) {
     const id = uuid(), r = rand32(), ver = [[1, 'v', 2], [2, 'v', r]];
     recs.push(PB.rec(PB.enc([[1, 's', id], [2, 'm', ver], [8, 'big', dev], [9, 'v', seq++], [14, 'v', 5381], [16, 'v', 24]])));
     recs.push(PB.rec(PB.enc([[7, 'm', [
-      [1, 's', id], [2, 'b', bv41(strokeBody(pts, s.pw, pg.dot))], [4, 'm', color], [6, 'b', new Uint8Array(0)],
+      [1, 's', id], [2, 'b', bv41(strokeBody(it.pts, it.pw, it.dot))], [4, 'm', colorOf(it.ink)], [6, 'b', new Uint8Array(0)],
       [7, 'm', [[1, 'm', [[1, 'v', z++], [2, 'v', rand32()]]]]], [9, 'b', new Uint8Array(0)], [15, 'm', ver],
       [20, 'b', new Uint8Array(0)], [21, 'v', 24]]]])));
   }
@@ -1034,13 +1371,12 @@ function buildGoodnotes(T, pg, s, keep) {
   }
   return { files, order: T.order.filter(n => !drop(n)).map(remapName) };
 }
-function thumbJpeg(pg, s, lineH) {
+function thumbJpeg(i, s) {
   return new Promise(ok => {
-    const c = document.createElement('canvas'), k = 500 / pg.w;
+    const c = document.createElement('canvas'), pg = pageOf(i, s), k = 500 / pg.w;
     c.width = 500; c.height = Math.round(pg.h * k);
     const x = c.getContext('2d');
-    x.scale(k, k); drawPaper(x, paperItems(pg, s, lineH), pg); x.strokeStyle = s.ink; x.lineWidth = s.pw; x.lineCap = 'round'; x.lineJoin = 'round';
-    if (pg.d) x.stroke(new Path2D(pg.d));
+    x.scale(k, k); drawPage(x, i, s, false);
     c.toBlob(b => b ? b.arrayBuffer().then(a => ok(new Uint8Array(a))) : ok(null), 'image/jpeg', 0.85);
   });
 }
@@ -1051,10 +1387,10 @@ $('#fGn').onchange = async e => {
     gn = await readGoodnotes(f);
     $('#gnName').textContent = `${f.name} · Seite ${Math.round(gn.size[0])} × ${Math.round(gn.size[1])} pt · ${gn.strokes} vorhandene Striche`;
     $('#fmt').value = 'gnc'; $('#customRow').hidden = true; $('#gnRow').hidden = false;
-    if (+$('#pw').value < 1.5) $('#pw').value = 2;
+    if (pen.pw < 1.5) pen.pw = 2;
     outs();
     say('#wMsg', 'Vorlage geladen. Passe Rand oben und Zeilenabstand an die Linien deines Papiers an.');
-    persist(); render();
+    persist(); refit();
   } catch (er) {
     gn = null;
     say('#wMsg', er && er.message === 'lib' ? 'Die ZIP-Bibliothek lädt nur mit Internetverbindung.' : 'Das ist keine lesbare .goodnotes-Datei (eine Seite, aus GoodNotes exportiert).', true);
@@ -1068,28 +1404,28 @@ async function builtinTpl(name) {
   const buf = await r.arrayBuffer();
   return (tplCache[name] = await readGoodnotes({ name: name + '.goodnotes', arrayBuffer: async () => buf }));
 }
-async function gnFile(T, L, s, i, Z) {
-  const pg = L.pages[i], out = buildGoodnotes(T, pg, s, s.fmt === 'gnc' && $('#gnKeep').checked && i === 0);
-  const th = await thumbJpeg(pg, s, L.lineH);
+async function gnFile(T, s, i, Z) {
+  const out = buildGoodnotes(T, pageStrokes(i, s), s.fmt === 'gnc' && $('#gnKeep').checked && i === 0);
+  const th = await thumbJpeg(i, s);
   const zip = new Z();
   for (const name of out.order) zip.file(name, name === 'thumbnail.jpg' && th ? th : out.files[name], { createFolders: false });
   return zip.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: 'application/zip' });
 }
 async function gnSave(i) {
-  const s = S(); s.text = $('#txt').value;
-  const L = layout(s);
-  if (!L.chars) { say('#wMsg', 'Es gibt noch nichts zu schreiben: trainiere zuerst die Zeichen deines Textes.', true); return }
-  const n = L.pages.length;
+  commit();
+  const s = S();
+  if (!totalChars(s)) { say('#wMsg', 'Es gibt noch nichts zu schreiben: trainiere zuerst die Zeichen deiner Texte.', true); return }
+  const n = doc.pages.length;
   if (i == null && n > 1) {
-    $('#gnPages').innerHTML = L.pages.map((p, k) => `<button class="b" data-p="${k}">Seite ${k + 1} als .goodnotes</button>`).join('');
-    say('#wMsg', `Der Text braucht ${n} Seiten. Jede Seite wird eine eigene .goodnotes-Datei – speichere sie einzeln.`);
+    $('#gnPages').innerHTML = doc.pages.map((p, k) => `<button class="b" data-p="${k}">Seite ${k + 1} als .goodnotes</button>`).join('');
+    say('#wMsg', `Dein Dokument hat ${n} Seiten. Jede Seite wird eine eigene .goodnotes-Datei – speichere sie einzeln.`);
     return;
   }
   i = i || 0;
   say('#wMsg', '.goodnotes wird erstellt …');
   try {
     const Z = await loadZip(), T = s.fmt === 'gnc' ? gn : await builtinTpl(gnGeo(s).file);
-    const blob = await gnFile(T, L, s, i, Z);
+    const blob = await gnFile(T, s, i, Z);
     const ok = await saveFile(n > 1 ? `handschrift-${i + 1}.goodnotes` : 'handschrift.goodnotes', blob);
     say('#wMsg', ok ? `${n > 1 ? `Seite ${i + 1}` : '.goodnotes-Datei'} gespeichert. In GoodNotes über „Importieren“ öffnen.` : 'Speichern abgebrochen.');
   } catch (er) {
@@ -1101,9 +1437,9 @@ $('#bGn').onclick = () => {
   if (f === 'gnc' && !gn) { say('#wMsg', 'Wähle zuerst deine GoodNotes-Vorlage: eine Seite mit deinem Papier, in GoodNotes als .goodnotes exportiert.', true); return }
   if (f !== 'gn' && f !== 'gnc') {
     $('#fmt').value = 'gn'; if ($('#paper').value === 'blank') $('#paper').value = 'ruled';
-    if (+$('#pw').value < 1.5) $('#pw').value = 2;
-    $('#customRow').hidden = $('#gnRow').hidden = true; outs(); persist(); render();
-    say('#wMsg', 'Format auf „GoodNotes A5 (gelb)“ umgestellt, damit die Schrift auf dem GoodNotes-Papier sitzt. Prüfe die Vorschau und tippe nochmal.');
+    if (pen.pw < 1.5) pen.pw = 2;
+    $('#customRow').hidden = $('#gnRow').hidden = true; outs(); persist(); refit();
+    say('#wMsg', 'Format auf „GoodNotes A5 (gelb)“ umgestellt, damit die Schrift auf dem GoodNotes-Papier sitzt. Prüfe die Seite und tippe nochmal.');
     return;
   }
   gnSave(null);
@@ -1111,13 +1447,23 @@ $('#bGn').onclick = () => {
 $('#gnPages').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) gnSave(+b.dataset.p) });
 
 /* ---------- start ---------- */
+pen = { ink: S().ink, pw: S().pw };
 outs();
 $('#customRow').hidden = $('#fmt').value !== 'custom';
 $('#gnRow').hidden = $('#fmt').value !== 'gnc';
+if (!rawDoc) { // erster Start mit Editor: bisherigen Text als Block übernehmen
+  const t = LS.get('hs.text.v1', SAMPLE_TEXT);
+  if (typeof t === 'string' && t.trim()) addText(t);
+  $('#txt').value = ''; LS.set('hs.text.v1', ''); sel = null; cur = 0;
+}
+hist = [JSON.stringify(doc)]; hi = 0;
+fmtSize = pageSize(0, S()); fmtPrev = $('#fmt').value;
+syncSel();
 const firstOpen = nextNeeded(ALL.length - 1);
 idx.c = firstOpen === -1 ? 0 : firstOpen;
-const ro = new ResizeObserver(() => { if (!$('#train').hidden) sizeTC(); else schedule() });
+const ro = new ResizeObserver(() => { if (!$('#train').hidden) sizeTC(); else req() });
 ro.observe(document.body);
+addEventListener('resize', () => { if ($('#train').hidden) req() });
 refreshTrain();
 tab(location.hash === '#schreiben' ? 'write' : 'train');
 if (document.fonts) document.fonts.ready.then(() => { drawTC() });

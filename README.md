@@ -3,7 +3,7 @@
 Eine einzelne HTML-Seite, die deine Handschrift lernt und Text damit als Vektor-PDF schreibt, zum Import in GoodNotes.
 
 1. **Trainieren:** Buchstaben, häufige Wörter und kurze Sätze mit Stift, Finger oder Maus schreiben. Aus den Sätzen misst die Seite deine Buchstaben- und Wortabstände.
-2. **Schreiben:** Text eintippen oder als `.txt` hochladen, Papier und Stift einstellen, PDF speichern.
+2. **Schreiben:** Text eintippen oder als `.txt` hochladen und in Handschrift umwandeln. Jeder Text wird ein Block auf der Seite, den man wie in einem Editor verschiebt, breiter oder schmaler zieht und größer oder kleiner macht (rastet an den Linien ein, mit Rückgängig, Farbe je Block und mehreren Seiten). Dann als PDF oder `.goodnotes` speichern.
 
 Die trainierte Schrift bleibt nur im Browser gespeichert (localStorage). Für ein anderes Gerät: „Handschrift exportieren“ und dort importieren.
 
