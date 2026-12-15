@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Handschrift-Schreiber</title>
-<meta name="claude:search" content="Ein Werkzeug, das die eigene Handschrift lernt: Man schreibt Buchstaben, häufige Wörter und kurze Sätze mit Stift, Finger oder Maus auf ein liniertes Feld; aus den Sätzen misst die Seite die eigenen Buchstaben- und Wortabstände. Danach wandelt man Texte in diese Handschrift um: Jeder Text wird ein Block aus durchgehenden Vektor-Strichen, den man wie in einem Editor auf der Seite verschiebt, breiter oder schmaler zieht und größer oder kleiner macht, mit Rückgängig, mehreren Seiten und Einrasten an den Linien. Das Ergebnis wird auf liniertem, kariertem oder gepunktetem Papier, auch im GoodNotes-A5-Papier, als PDF oder als .goodnotes-Datei mit echten Stift-Strichen gespeichert. Auch bekannt als Handschrift-Generator oder Text-zu-Handschrift.">
+<meta name="claude:search" content="Ein Werkzeug, das die eigene Handschrift lernt: Man schreibt Buchstaben, häufige Wörter und kurze Sätze mit Stift, Finger oder Maus auf ein liniertes Feld; aus den Sätzen misst die Seite die eigenen Buchstaben- und Wortabstände. Danach wandelt man Texte in diese Handschrift um: Jeder Text wird ein Block aus durchgehenden Vektor-Strichen, den man wie in einem Editor auf der Seite verschiebt, breiter oder schmaler zieht und größer oder kleiner macht, mit Rückgängig, mehreren Seiten und Einrasten an den Linien. Außerdem zeichnet es hochgeladene Bilder, Skizzen oder Fotos mit Linien nach, leicht zittrig wie von Hand gezeichnet. Das Ergebnis wird auf liniertem, kariertem oder gepunktetem Papier, auch im GoodNotes-A5-Papier, als PDF oder als .goodnotes-Datei mit echten Stift-Strichen gespeichert. Auch bekannt als Handschrift-Generator oder Text-zu-Handschrift.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -93,6 +93,7 @@ button.ic{min-width:44px;justify-content:center;padding:8px 12px;font-size:20px;
 .selp{background:var(--panel);border-radius:16px;padding:16px;margin-top:16px}
 #selTxt{min-height:96px}
 #txt{min-height:140px}
+#imgPrev{display:block;width:100%;margin:10px 0 4px;border-radius:8px;border:1px solid var(--line);background:#fff}
 .howto ul{padding-left:1.3em;margin:6px 0 12px}
 .miss{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .miss .chip{border-color:var(--hot)}
@@ -163,6 +164,18 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
      <label class="b">Datei hochladen<input type="file" id="fText" accept=".txt,.md,.text,text/plain" hidden></label>
     </div>
     <p class="small mute">Jeder Text kommt als eigener Block auf die aktuelle Seite. Dort kannst du ihn verschieben, breiter oder schmaler ziehen und größer oder kleiner machen.</p>
+
+    <h2 style="margin-top:26px">Bild nachzeichnen</h2>
+    <p class="small mute" style="margin:0 0 4px">Lade eine Skizze, Zeichnung oder ein Foto hoch. Die Seite zieht die Linien mit dem Stift nach – leicht zittrig, wie von Hand gezeichnet.</p>
+    <div class="row" style="margin-top:6px"><label class="b">Bild wählen<input type="file" id="fImg" accept="image/*" hidden></label></div>
+    <div id="imgBox" hidden>
+     <canvas id="imgPrev" aria-label="Vorschau der nachgezeichneten Linien"></canvas>
+     <div class="f"><label for="imode">Bild ist</label><select id="imode"><option value="line">Zeichnung / Skizze</option><option value="photo">Foto (Umrisse)</option></select><span></span></div>
+     <div class="f"><label for="idet">Details</label><input type="range" id="idet" min="1" max="100" step="1" value="50"><output for="idet">50 %</output></div>
+     <div class="f"><label for="iwob">Zittern</label><input type="range" id="iwob" min="0" max="100" step="5" value="40"><output for="iwob">40 %</output></div>
+     <p class="small mute" id="imgInfo" style="margin:0 0 6px"></p>
+     <button class="b p" id="bImg">Auf die Seite setzen</button>
+    </div>
     <div id="missWrap" hidden>
      <h3>Noch nicht trainiert</h3>
      <p class="small mute" style="margin:0">Diese Zeichen kommen in deinen Texten vor und sind auf der Seite rot markiert. Tippe eins an, um es zu trainieren.</p>
@@ -228,6 +241,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
      <div class="top" style="margin:0 0 8px"><h3 style="margin:0">Ausgewählter Text</h3><span class="small mute" id="selInfo"></span></div>
      <textarea id="selTxt" aria-label="Text des ausgewählten Blocks" disabled></textarea>
      <div class="f"><label for="bsize">Größe</label><input type="range" id="bsize" min="30" max="300" step="5" value="100" disabled><output for="bsize">100 %</output></div>
+     <div class="f" id="bwobRow" hidden><label for="bwob">Zittern</label><input type="range" id="bwob" min="0" max="100" step="5" value="40"><output for="bwob">40 %</output></div>
      <div class="row">
       <button class="b" id="bMix">Neu mischen</button>
       <button class="b" id="bDup" disabled>Duplizieren</button>
@@ -674,6 +688,11 @@ const LCache = new Map(); let LKey = '';
 function blockLineH(b, s) { const U = unitH(s), g = snapGeo(s); return g ? g.step * Math.max(1, Math.round(U * b.size / g.step)) : U * b.size }
 function layoutBlock(b, s) {
   if (s.key !== LKey) { LKey = s.key; LCache.clear() }
+  if (b.kind === 'img') {
+    const ik = `\u0002${b.id}\u0001${Math.round(b.w * 10)}\u0001${b.wob}\u0001${b.seed}`;
+    let IL = LCache.get(ik); if (!IL) { if (LCache.size > 400) LCache.clear(); LCache.set(ik, IL = layoutImg(b)) }
+    return IL;
+  }
   const ck = `${b.text}\u0001${Math.round(b.w * 10)}\u0001${b.size}\u0001${b.seed}`;
   const hit = LCache.get(ck); if (hit) return hit;
   const r = rng(b.seed), v = s.vary / 100, lineH = blockLineH(b, s);
@@ -746,6 +765,199 @@ function layoutBlock(b, s) {
   return L;
 }
 
+/* ---------- Bilder nachzeichnen ----------
+   Bild → Graustufen → Linien finden (Skizze: dunkle Striche, Foto: Kanten) → auf 1 Pixel
+   verdünnen → zu Strichen verfolgen. Beim Zeichnen bekommen die Striche ein Zittern,
+   kleine Über- und Unterschwünge und abgesetzte Teilstriche, wie von Hand. */
+function boxBlur(g, W, H, r) {
+  const W1 = W + 1, I = new Float64Array(W1 * (H + 1));
+  for (let y = 0; y < H; y++) { let s = 0; for (let x = 0; x < W; x++) { s += g[y * W + x]; I[(y + 1) * W1 + x + 1] = I[y * W1 + x + 1] + s } }
+  const o = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) {
+    const y0 = Math.max(0, y - r), y1 = Math.min(H, y + r + 1);
+    for (let x = 0; x < W; x++) {
+      const x0 = Math.max(0, x - r), x1 = Math.min(W, x + r + 1);
+      o[y * W + x] = (I[y1 * W1 + x1] - I[y0 * W1 + x1] - I[y1 * W1 + x0] + I[y0 * W1 + x0]) / ((x1 - x0) * (y1 - y0));
+    }
+  }
+  return o;
+}
+function grayOf(im, maxS) {
+  const k = Math.min(1, maxS / Math.max(im.naturalWidth, im.naturalHeight));
+  const W = Math.max(16, Math.round(im.naturalWidth * k)), H = Math.max(16, Math.round(im.naturalHeight * k));
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(im, 0, 0, W, H);
+  const d = x.getImageData(0, 0, W, H).data, g = new Float32Array(W * H), ch = [0, 1, 2].map(() => new Float32Array(W * H));
+  for (let i = 0; i < W * H; i++) { g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]; for (let c = 0; c < 3; c++) ch[c][i] = d[i * 4 + c] }
+  return { g, ch, W, H };
+}
+function sketchMask(g, W, H, det) { // dunkle Striche auf hellem Papier, auch bei ungleichmäßigem Licht
+  const bg = boxBlur(g, W, H, Math.max(4, Math.round(Math.max(W, H) / 25))), sm = boxBlur(g, W, H, 1);
+  const c = 5 + (100 - det) * 0.4, b = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) b[i] = sm[i] < bg[i] - c && sm[i] < 235 ? 1 : 0;
+  return b;
+}
+function edgeMask(chs, W, H, det) { // Umrisse eines Fotos: Sobel je Farbkanal, dünne Kanten, zwei Schwellen
+  const mag = new Float32Array(W * H), dir = new Uint8Array(W * H);
+  for (const c of chs) {
+    const s = boxBlur(boxBlur(c, W, H, 1), W, H, 1);
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x;
+      const gx = s[i - W + 1] + 2 * s[i + 1] + s[i + W + 1] - s[i - W - 1] - 2 * s[i - 1] - s[i + W - 1];
+      const gy = s[i + W - 1] + 2 * s[i + W] + s[i + W + 1] - s[i - W - 1] - 2 * s[i - W] - s[i - W + 1];
+      const m = Math.hypot(gx, gy);
+      if (m <= mag[i]) continue;
+      mag[i] = m;
+      const a = (Math.atan2(gy, gx) * 180 / Math.PI + 180) % 180;
+      dir[i] = a < 22.5 || a >= 157.5 ? 0 : a < 67.5 ? 1 : a < 112.5 ? 2 : 3;
+    }
+  }
+  const floor = 6 + (100 - det) * 0.3;
+  const nm = new Float32Array(W * H), vals = [];
+  const OFF = [[1, 0], [1, 1], [0, 1], [-1, 1]];
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    const i = y * W + x, m = mag[i]; if (m < floor) continue;
+    const [dx, dy] = OFF[dir[i]], j = (y + dy) * W + x + dx, k = (y - dy) * W + x - dx;
+    if (m >= mag[j] && m >= mag[k]) { nm[i] = m; vals.push(m) }
+  }
+  const b = new Uint8Array(W * H);
+  if (!vals.length) return b;
+  vals.sort((p, q) => p - q);
+  const hi = Math.max(floor * 1.5, vals[Math.min(vals.length - 1, Math.floor(vals.length * (1 - (0.12 + det * 0.006))))]), lo = Math.max(floor, hi * 0.4);
+  const st = [];
+  for (let i = 0; i < W * H; i++) if (nm[i] >= hi) { b[i] = 1; st.push(i) }
+  while (st.length) {
+    const i = st.pop(), x = i % W, y = (i / W) | 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+      const j = Y * W + X; if (!b[j] && nm[j] >= lo) { b[j] = 1; st.push(j) }
+    }
+  }
+  return b;
+}
+function thin(b, W, H) { // Zhang-Suen: Linien auf 1 Pixel Breite
+  for (let x = 0; x < W; x++) { b[x] = 0; b[(H - 1) * W + x] = 0 }
+  for (let y = 0; y < H; y++) { b[y * W] = 0; b[y * W + W - 1] = 0 }
+  const del = [];
+  for (let changed = true, it = 0; changed && it < 60; it++) {
+    changed = false;
+    for (let pass = 0; pass < 2; pass++) {
+      del.length = 0;
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+        const i = y * W + x; if (!b[i]) continue;
+        const p2 = b[i - W], p3 = b[i - W + 1], p4 = b[i + 1], p5 = b[i + W + 1], p6 = b[i + W], p7 = b[i + W - 1], p8 = b[i - 1], p9 = b[i - W - 1];
+        const B = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9; if (B < 2 || B > 6) continue;
+        const A = (!p2 && p3 ? 1 : 0) + (!p3 && p4 ? 1 : 0) + (!p4 && p5 ? 1 : 0) + (!p5 && p6 ? 1 : 0) + (!p6 && p7 ? 1 : 0) + (!p7 && p8 ? 1 : 0) + (!p8 && p9 ? 1 : 0) + (!p9 && p2 ? 1 : 0);
+        if (A !== 1) continue;
+        if (pass === 0 ? (p2 * p4 * p6 === 0 && p4 * p6 * p8 === 0) : (p2 * p4 * p8 === 0 && p2 * p6 * p8 === 0)) del.push(i);
+      }
+      for (const i of del) b[i] = 0;
+      if (del.length) changed = true;
+    }
+  }
+}
+const N8 = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]];
+function traceMask(b, W, H, minLen) {
+  const vis = new Uint8Array(W * H), chains = [];
+  const nb = (i, f) => { const x = i % W, y = (i / W) | 0; for (const [dx, dy] of N8) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < W && Y < H) { const j = Y * W + X; if (b[j]) f(j, dx, dy) } } };
+  const udeg = i => { let n = 0; nb(i, j => { if (!vis[j]) n++ }); return n };
+  const walk = s => {
+    const pts = [s]; vis[s] = 1;
+    let cur = s, pdx = 0, pdy = 0;
+    for (;;) {
+      let best = -1, bs = -9, bdx = 0, bdy = 0;
+      nb(cur, (j, dx, dy) => { if (vis[j]) return; const sc = dx * pdx + dy * pdy - (dx && dy ? 0.3 : 0); if (sc > bs) { bs = sc; best = j; bdx = dx; bdy = dy } });
+      if (best < 0) break;
+      vis[best] = 1; pts.push(best); cur = best; pdx = bdx; pdy = bdy;
+    }
+    // an Kreuzungen wieder anschließen, damit keine Lücke bleibt
+    const link = p => { const l = p[p.length - 1], q = p[p.length - 2]; let hit = -1; nb(l, j => { if (hit < 0 && vis[j] && j !== q && !p.slice(-4).includes(j)) hit = j }); if (hit >= 0) p.push(hit) };
+    link(pts); pts.reverse(); link(pts);
+    return pts;
+  };
+  for (let i = 0; i < W * H; i++) if (b[i] && !vis[i] && udeg(i) <= 1) chains.push(walk(i));
+  for (let i = 0; i < W * H; i++) if (b[i] && !vis[i]) chains.push(walk(i));
+  let out = chains.map(c => c.map(i => [i % W + 0.5, ((i / W) | 0) + 0.5]))
+    .map(p => p.length > 2 ? rdp(smooth(smooth(p)), 0.6) : p)
+    .filter(p => { let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return l >= minLen });
+  // Enden, die sich fast berühren, zu einem Strich verbinden
+  for (let again = true; again;) {
+    again = false;
+    for (let a = 0; a < out.length && !again; a++) for (let c = a + 1; c < out.length && !again; c++) {
+      const A = out[a], C = out[c], d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), r = 2.2;
+      if (d(A[A.length - 1], C[0]) < r) out[a] = A.concat(C.slice(1));
+      else if (d(A[A.length - 1], C[C.length - 1]) < r) out[a] = A.concat(C.slice(0, -1).reverse());
+      else if (d(A[0], C[C.length - 1]) < r) out[a] = C.concat(A.slice(1));
+      else if (d(A[0], C[0]) < r) out[a] = C.slice().reverse().concat(A.slice(1));
+      else continue;
+      out.splice(c, 1); again = true;
+    }
+  }
+  out.sort((p, q) => q.length - p.length);
+  const keep = []; let n = 0;
+  for (const p of out) { if (n + p.length > 14000) break; keep.push(p); n += p.length }
+  return keep;
+}
+function traceImage(im, mode, det) {
+  const { g, ch, W, H } = grayOf(im, 440);
+  const b = mode === 'photo' ? edgeMask(ch, W, H, det) : sketchMask(g, W, H, det);
+  thin(b, W, H);
+  const minLen = 3 + (100 - det) * 0.12 + (mode === 'photo' ? 4 : 0);
+  const r4 = v => Math.round(v / W * 1e4) / 1e4;
+  return { strokes: traceMask(b, W, H, minLen).map(p => p.map(([x, y]) => [r4(x), r4(y)])), ar: H / W };
+}
+/* Striche wie von Hand: Zittern quer zur Linie, leichter Versatz, Über-/Unterschwung, ab und zu abgesetzt oder doppelt. */
+function resample(p, sp) {
+  const o = [p[0]]; let carry = 0;
+  for (let i = 1; i < p.length; i++) {
+    const [x0, y0] = p[i - 1], [x1, y1] = p[i], L = Math.hypot(x1 - x0, y1 - y0);
+    let t = sp - carry;
+    while (t <= L) { o.push([x0 + (x1 - x0) * t / L, y0 + (y1 - y0) * t / L]); t += sp }
+    carry = L - (t - sp);
+  }
+  const l = p[p.length - 1], q = o[o.length - 1];
+  if (Math.hypot(l[0] - q[0], l[1] - q[1]) > sp * 0.3) o.push(l);
+  return o;
+}
+function handLine(p, r, A, sp) {
+  const n = p.length, ph1 = r() * 6.283, ph2 = r() * 6.283, l1 = 14 + r() * 26, l2 = 2.5 + r() * 2.5;
+  const ox = (r() - 0.5) * A * 0.9, oy = (r() - 0.5) * A * 0.9, out = [];
+  for (let i = 0; i < n; i++) {
+    const a = p[Math.max(0, i - 1)], c = p[Math.min(n - 1, i + 1)];
+    let tx = c[0] - a[0], ty = c[1] - a[1]; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+    const t = i * sp, off = A * (0.7 * Math.sin(t / l1 + ph1) + 0.3 * Math.sin(t / l2 + ph2)) + A * 0.22 * (r() - 0.5);
+    out.push([p[i][0] - ty * off + ox, p[i][1] + tx * off + oy]);
+  }
+  const ext = (rev, e) => { // Ende verlängern (e > 0) oder kürzen (e < 0)
+    if (out.length < 3) return;
+    if (rev) out.reverse();
+    const l = out[out.length - 1], q = out[out.length - 3], dx = l[0] - q[0], dy = l[1] - q[1], dl = Math.hypot(dx, dy) || 1;
+    if (e > 0) out.push([l[0] + dx / dl * e, l[1] + dy / dl * e]);
+    else { let cut = -e; while (out.length > 3 && cut > 0) { out.pop(); cut -= sp } }
+    if (rev) out.reverse();
+  };
+  ext(false, (r() * 1.7 - 0.5) * A); ext(true, (r() * 1.2 - 0.5) * A);
+  return out;
+}
+function layoutImg(b) {
+  const r = rng(b.seed), w = b.w, v = clampN(b.wob, 0, 100) / 100, A = v * Math.max(0.5, Math.sqrt(w / 300)) * 1.6;
+  const sp = Math.max(1, w * 0.005), dot = Math.max(0.4, w * 0.003), st = [];
+  let d = '';
+  const add = pts => { st.push(pts); d += strokeD(pts, dot) };
+  for (const s0 of b.strokes) {
+    const pts = resample(s0.map(([x, y]) => [x * w, y * w]), sp);
+    if (pts.length < 2 || !v) { add(pts.length < 2 ? [pts[0]] : pts); continue }
+    const len = (pts.length - 1) * sp, parts = [];
+    if (len > 70 && r() < 0.55 * v) { const k = Math.floor(pts.length * (0.35 + r() * 0.3)); parts.push(pts.slice(0, k + 2), pts.slice(k)) }
+    else parts.push(pts);
+    for (const p of parts) {
+      add(rdp(handLine(p, r, A, sp), 0.08));
+      if (v > 0.55 && len > 15 && r() < (v - 0.55) * 1.3) add(rdp(handLine(p, r, A * 1.1, sp), 0.08));
+    }
+  }
+  return { d, p2: d ? new Path2D(d) : null, st, miss: [], missing: new Set(), offs: [0], n: 1, lineH: w * b.ar, em: dot / 0.03, top: 0, bot: w * b.ar, chars: 0, words: 0, img: true };
+}
+
 /* GoodNotes-Papier „A5 gelb“, ausgemessen aus den Vorlagen (PDF 419,53 × 595,28 pt, in GoodNotes ×1,8333). */
 const GK = 769.1383056640625 / 419.53;
 const GNP = {
@@ -796,10 +1008,18 @@ const num = (v, d) => Number.isFinite(v) ? v : d;
 const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
 function cleanDoc(d) {
   const pages = (d && Array.isArray(d.pages) ? d.pages : []).map(p => ({
-    blocks: (p && Array.isArray(p.blocks) ? p.blocks : []).filter(b => b && typeof b.text === 'string').map(b => ({
-      id: String(b.id || uid()), text: b.text, x: num(b.x, 70), y: num(b.y, 100), w: Math.max(20, num(b.w, 400)),
-      size: clampN(num(b.size, 1), 0.3, 4), ink: /^#[0-9a-f]{6}$/i.test(b.ink) ? b.ink : '#1b4fd8', pw: clampN(num(b.pw, 0.8), 0.2, 3), seed: num(b.seed, 1)
-    }))
+    blocks: (p && Array.isArray(p.blocks) ? p.blocks : []).filter(b => b && (typeof b.text === 'string' || b.kind === 'img')).map(b => {
+      const o = {
+        id: String(b.id || uid()), text: typeof b.text === 'string' ? b.text : '', x: num(b.x, 70), y: num(b.y, 100), w: Math.max(20, num(b.w, 400)),
+        size: clampN(num(b.size, 1), 0.3, 4), ink: /^#[0-9a-f]{6}$/i.test(b.ink) ? b.ink : '#1b4fd8', pw: clampN(num(b.pw, 0.8), 0.2, 3), seed: num(b.seed, 1)
+      };
+      if (b.kind === 'img') { // nachgezeichnetes Bild: Striche in Bildbreite = 1
+        Object.assign(o, { kind: 'img', text: '', ar: clampN(num(b.ar, 1), 0.05, 20), w0: Math.max(10, num(b.w0, o.w)), wob: clampN(num(b.wob, 40), 0, 100) });
+        o.strokes = Array.isArray(b.strokes) ? b.strokes.filter(st => Array.isArray(st) && st.length && st.every(q => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite))) : [];
+        o.size = o.w / o.w0;
+      }
+      return o;
+    })
   }));
   return { pages: pages.length ? pages : [{ blocks: [] }] };
 }
@@ -868,7 +1088,7 @@ function pageStrokes(i, s) {
   }
   return out;
 }
-const totalChars = s => doc.pages.reduce((a, p) => a + p.blocks.reduce((c, b) => c + layoutBlock(b, s).chars, 0), 0);
+const totalStrokes = s => doc.pages.reduce((a, p) => a + p.blocks.reduce((c, b) => c + layoutBlock(b, s).st.length, 0), 0);
 
 /* ---------- Seite zeichnen ---------- */
 function drawPage(x, i, s, edit) {
@@ -883,7 +1103,7 @@ function drawPage(x, i, s, edit) {
     if (edit) {
       x.fillStyle = 'rgba(255,91,58,.22)';
       for (const [mx, my, mw] of L.miss) x.fillRect(mx + mw * 0.08, my - L.em * 0.5, mw * 0.84, L.em * 0.5);
-      if (!b.text.trim()) { x.strokeStyle = 'rgba(39,71,201,.45)'; x.lineWidth = 1 / K; x.setLineDash([4 / K, 4 / K]); x.strokeRect(0, L.top, b.w, L.bot - L.top); x.setLineDash([]) }
+      if (b.kind !== 'img' && !b.text.trim()) { x.strokeStyle = 'rgba(39,71,201,.45)'; x.lineWidth = 1 / K; x.setLineDash([4 / K, 4 / K]); x.strokeRect(0, L.top, b.w, L.bot - L.top); x.setLineDash([]) }
     }
     x.restore();
   }
@@ -922,8 +1142,8 @@ function render() {
   info(s);
 }
 function info(s) {
-  let chars = 0, words = 0, nb = 0; const missing = new Set();
-  for (const p of doc.pages) for (const b of p.blocks) { const L = layoutBlock(b, s); chars += L.chars; words += L.words; nb++; L.missing.forEach(c => missing.add(c)) }
+  let chars = 0, words = 0, nb = 0, ni = 0; const missing = new Set();
+  for (const p of doc.pages) for (const b of p.blocks) { if (b.kind === 'img') { ni++; continue } const L = layoutBlock(b, s); chars += L.chars; words += L.words; nb++; L.missing.forEach(c => missing.add(c)) }
   const n = doc.pages.length;
   $('#pNum').textContent = `Seite ${cur + 1} / ${n}`;
   $('#bPrevP').disabled = cur === 0; $('#bNextP').disabled = cur >= n - 1;
@@ -933,7 +1153,11 @@ function info(s) {
   mw.hidden = !m.length;
   $('#miss').innerHTML = m.map(c => { const i = ALL.indexOf(c); return i < 0 ? `<button class="chip" disabled title="Dieses Zeichen kann nicht trainiert werden">${esc(c)}</button>` : `<button class="chip" data-i="${i}">${esc(c)}</button>` }).join('');
   const any = Object.keys(G).length || Object.keys(Wd).length, geo = gnGeo(s), U = unitH(s);
-  $('#pInfo').textContent = !any ? 'Noch keine Handschrift trainiert – fang in Schritt 1 an.' : `${nb} ${nb === 1 ? 'Text' : 'Texte'} · ${chars} Zeichen in deiner Schrift · ${words} ganze Wörter übernommen${geo ? ` · ${U / geo.step < 1.5 ? (geo.n ? 'auf jeder Linie' : 'jede Zeile ein Raster') : `alle ${Math.round(U / geo.step)} ${geo.n ? 'Linien' : 'Raster'}`}` : ''}`;
+  const parts = [];
+  if (nb) parts.push(`${nb} ${nb === 1 ? 'Text' : 'Texte'}`, `${chars} Zeichen in deiner Schrift`, `${words} ganze Wörter übernommen`);
+  if (ni) parts.push(`${ni} ${ni === 1 ? 'Zeichnung' : 'Zeichnungen'}`);
+  if (geo && parts.length) parts.push(U / geo.step < 1.5 ? (geo.n ? 'auf jeder Linie' : 'jede Zeile ein Raster') : `alle ${Math.round(U / geo.step)} ${geo.n ? 'Linien' : 'Raster'}`);
+  $('#pInfo').textContent = !any && !ni ? 'Noch keine Handschrift trainiert – fang in Schritt 1 an.' : parts.length ? parts.join(' · ') : 'Die Seite ist leer – wandle links einen Text um oder zeichne ein Bild nach.';
   const mt = measText();
   $('#measInfo').textContent = mt ? (s.meas ? 'Gemessen: ' : 'Verfügbar: ') + mt : 'Noch keine Messung – schreib in Schritt 1 unter „Sätze“ ein paar Sätze.';
   $('#meas').disabled = !mt;
@@ -941,11 +1165,16 @@ function info(s) {
 }
 function syncSel() {
   const b = selB(), on = !!b;
+  const im = on && b.kind === 'img';
   for (const id of ['selTxt', 'bsize', 'bDup', 'bFit', 'bDel']) $('#' + id).disabled = !on;
+  $('#selTxt').disabled = !on || im;
+  $('#selTxt').placeholder = im ? 'Eine Zeichnung hat keinen Text.' : '';
   if (document.activeElement !== $('#selTxt')) $('#selTxt').value = on ? b.text : '';
+  $('#bwobRow').hidden = !im;
+  if (im) { $('#bwob').value = b.wob; document.querySelector('output[for=bwob]').textContent = b.wob + ' %' }
   $('#bsize').value = on ? Math.round(b.size * 100) : 100;
   document.querySelector('output[for=bsize]').textContent = $('#bsize').value + ' %';
-  $('#selInfo').textContent = on ? 'Ziehen: verschieben · rechter Griff: Breite · Ecke: Größe' : 'Tippe auf einen Text auf der Seite.';
+  $('#selInfo').textContent = im ? 'Ziehen: verschieben · Griffe: Größe' : on ? 'Ziehen: verschieben · rechter Griff: Breite · Ecke: Größe' : 'Tippe auf einen Text oder eine Zeichnung auf der Seite.';
   $('#bMix').textContent = on ? 'Neu mischen' : 'Seite neu mischen';
   $('#penNote').textContent = on ? 'Gilt für den ausgewählten Text.' : 'Gilt für neue Texte.';
   const ink = on ? b.ink : pen.ink, r = [...document.querySelectorAll('[name=ink]')].find(r => r.value === ink);
@@ -997,7 +1226,14 @@ ed.addEventListener('pointermove', e => {
   if (drag.h === 'move') { // auf dem Blatt halten
     const L = layoutBlock(b, s);
     b.x = clampN(drag.x + dx, Math.min(0, PW - b.w), Math.max(0, PW - b.w));
-    b.y = snapBase(clampN(drag.y + dy, -L.top, Math.max(-L.top, PH - L.bot)), s);
+    const ny = clampN(drag.y + dy, -L.top, Math.max(-L.top, PH - L.bot));
+    b.y = b.kind === 'img' ? ny : snapBase(ny, s);
+  }
+  else if (b.kind === 'img') { // Bild: immer proportional
+    const f = drag.h === 'width' ? (drag.w + dx) / drag.w : 1 + (dx * drag.w + dy * drag.hh) / (drag.w * drag.w + drag.hh * drag.hh);
+    b.w = clampN(drag.w * f, 20, Math.max(drag.w, Math.min(PW - b.x, (PH - b.y) / b.ar)));
+    b.size = b.w / b.w0;
+    $('#bsize').value = Math.round(b.size * 100); document.querySelector('output[for=bsize]').textContent = $('#bsize').value + ' %';
   }
   else if (drag.h === 'width') b.w = Math.max(em1 * b.size * 2, Math.min(room, drag.w + dx));
   else {
@@ -1050,17 +1286,20 @@ $('#bERedo').onclick = redo;
 $('#bMix').onclick = () => { const b = selB(); for (const o of b ? [b] : blocks()) o.seed = newSeed(); commit() };
 function dup() {
   const b = selB(); if (!b) return;
-  const s = S(), c = { ...b, id: uid(), x: b.x + 14, y: snapBase(b.y + blockLineH(b, s), s), seed: newSeed() };
+  const s = S(), c = { ...b, id: uid(), x: b.x + 14, y: b.kind === 'img' ? b.y + 14 : snapBase(b.y + blockLineH(b, s), s), seed: newSeed() };
   blocks().push(c); sel = c.id; commit(); syncSel();
 }
-function delSel() { const bl = blocks(), i = bl.findIndex(b => b.id === sel); if (i < 0) return; bl.splice(i, 1); sel = null; commit(); syncSel(); say('#wMsg', 'Text gelöscht. ↶ holt ihn zurück.') }
+function delSel() { const bl = blocks(), i = bl.findIndex(b => b.id === sel); if (i < 0) return; const img = bl[i].kind === 'img'; bl.splice(i, 1); sel = null; commit(); syncSel(); say('#wMsg', img ? 'Zeichnung gelöscht. ↶ holt sie zurück.' : 'Text gelöscht. ↶ holt ihn zurück.') }
 $('#bDup').onclick = dup;
 $('#bDel').onclick = delSel;
-$('#bFit').onclick = () => { const b = selB(); if (!b) return; const s = S(), pg = pageOf(cur, s); b.x = s.ml * MM; b.w = Math.max(40, pg.w - b.x - s.mr * MM); commit() };
-$('#selTxt').addEventListener('input', e => { const b = selB(); if (!b) return; b.text = e.target.value; req(); later() });
+$('#bFit').onclick = () => { const b = selB(); if (!b) return; const s = S(), pg = pageOf(cur, s); b.x = s.ml * MM; b.w = Math.max(40, pg.w - b.x - s.mr * MM); if (b.kind === 'img') b.size = b.w / b.w0; syncSel(); commit() };
+$('#bwob').addEventListener('input', e => { const b = selB(); if (!b || b.kind !== 'img') return; b.wob = +e.target.value; document.querySelector('output[for=bwob]').textContent = e.target.value + ' %'; req(); later() });
+$('#selTxt').addEventListener('input', e => { const b = selB(); if (!b || b.kind === 'img') return; b.text = e.target.value; req(); later() });
 $('#bsize').addEventListener('input', e => {
   const b = selB(); if (!b) return;
-  const ns = +e.target.value / 100; b.w = Math.max(20, b.w * ns / b.size); b.size = ns;
+  const ns = +e.target.value / 100;
+  if (b.kind === 'img') b.w = b.w0 * ns; else b.w = Math.max(20, b.w * ns / b.size);
+  b.size = ns;
   document.querySelector('output[for=bsize]').textContent = e.target.value + ' %'; req(); later();
 });
 document.addEventListener('keydown', e => {
@@ -1076,7 +1315,7 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     const s = S(), g = snapGeo(s), st = e.shiftKey ? 10 : 1;
     if (k === 'arrowleft') b.x -= st; else if (k === 'arrowright') b.x += st;
-    else { const dir = k === 'arrowup' ? -1 : 1; b.y = g ? snapBase(b.y + dir * g.step, s) : b.y + dir * st }
+    else { const dir = k === 'arrowup' ? -1 : 1; b.y = g && b.kind !== 'img' ? snapBase(b.y + dir * g.step, s) : b.y + dir * st }
     req(); later();
   }
 });
@@ -1095,7 +1334,49 @@ function refit() {
   fmtSize = nw; fmtPrev = s.fmt;
   syncSel(); commit(); req();
 }
-const LOCAL = new Set(['txt', 'selTxt', 'bsize']);
+/* Bild wählen → Vorschau → auf die Seite */
+let imgSrc = null, imgTr = null, imgSeed = 1, imgT = 0;
+function drawImgPrev() {
+  if (!imgTr) return;
+  const c = $('#imgPrev'), cw = Math.max(200, Math.min(c.parentElement.clientWidth || 320, 460)), dpr = window.devicePixelRatio || 1, h = cw * imgTr.ar;
+  c.width = Math.round(cw * dpr); c.height = Math.round(h * dpr); c.style.height = h + 'px';
+  const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = '#fff'; x.fillRect(0, 0, cw, h);
+  const L = layoutImg({ strokes: imgTr.strokes, w: cw, ar: imgTr.ar, wob: +$('#iwob').value, seed: imgSeed });
+  x.strokeStyle = pen.ink; x.lineWidth = 1.1; x.lineCap = 'round'; x.lineJoin = 'round'; if (L.p2) x.stroke(L.p2);
+  $('#imgInfo').textContent = imgTr.strokes.length ? `${imgTr.strokes.length} Linien erkannt.` : 'Keine Linien gefunden – stell Details höher oder wähle die andere Bildart.';
+}
+function retrace() { if (!imgSrc) return; imgTr = traceImage(imgSrc, $('#imode').value, +$('#idet').value); drawImgPrev() }
+$('#fImg').onchange = e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const u = URL.createObjectURL(f), im = new Image();
+  im.onload = () => { URL.revokeObjectURL(u); imgSrc = im; imgSeed = newSeed(); $('#imgBox').hidden = false; retrace(); say('#wMsg', `„${f.name}“ geladen. Stell Details und Zittern ein und setz die Zeichnung auf die Seite.`) };
+  im.onerror = () => { URL.revokeObjectURL(u); say('#wMsg', 'Dieses Bild kann der Browser nicht öffnen. Versuch ein JPG oder PNG.', true) };
+  im.src = u;
+};
+$('#imode').onchange = retrace;
+$('#idet').oninput = e => { document.querySelector('output[for=idet]').textContent = e.target.value + ' %'; clearTimeout(imgT); imgT = setTimeout(retrace, 150) };
+$('#iwob').oninput = e => { document.querySelector('output[for=iwob]').textContent = e.target.value + ' %'; drawImgPrev() };
+$('#bImg').onclick = () => {
+  if (!imgTr || !imgTr.strokes.length) { say('#wMsg', 'Es wurden keine Linien erkannt.', true); return }
+  const s = S(), U = unitH(s), ar = imgTr.ar;
+  let pi = cur, pg = pageOf(pi, s);
+  const left = s.ml * MM, cw = Math.max(40, pg.w - left - s.mr * MM);
+  let top = s.mt * MM;
+  for (const o of doc.pages[pi].blocks) { const L = layoutBlock(o, s); top = Math.max(top, o.y + L.bot + U * 0.5) }
+  let w = Math.min(cw * 0.7, (bottomOf(pg, s) - s.mt * MM) * 0.8 / ar), lim = bottomOf(pg, s);
+  if (top + w * ar > lim) {
+    if (lim - top >= w * ar * 0.5) w = (lim - top) / ar;
+    else { pi = cur + 1; doc.pages.splice(pi, 0, { blocks: [] }); pg = pageOf(pi, s); top = s.mt * MM }
+  }
+  const b = { id: uid(), kind: 'img', text: '', strokes: imgTr.strokes, ar, w, w0: w, size: 1, x: left + (cw - w) / 2, y: top, ink: pen.ink, pw: pen.pw, wob: +$('#iwob').value, seed: imgSeed };
+  doc.pages[pi].blocks.push(b); cur = pi; sel = b.id;
+  commit(); syncSel();
+  say('#wMsg', `Zeichnung auf Seite ${pi + 1} gesetzt. Zieh sie an die richtige Stelle, Ecke ziehen ändert die Größe.`);
+  const t = ed.getBoundingClientRect().top;
+  if (t > innerHeight * 0.6 || t < -innerHeight * 0.5) $('#edWrap').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+};
+
+const LOCAL = new Set(['txt', 'selTxt', 'bsize', 'bwob', 'imode', 'idet', 'iwob']);
 $('#write').addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'txt') { LS.set('hs.text.v1', t.value); return }
@@ -1103,6 +1384,7 @@ $('#write').addEventListener('input', e => {
   const b = selB(), o = b || pen;
   if (t.id === 'pw') o.pw = +t.value;
   if (t.name === 'ink') o.ink = t.value;
+  if (!b) drawImgPrev();
   $('#gnPages').textContent = '';
   outs(); persist(); req();
 });
@@ -1157,7 +1439,7 @@ $('#bPdf').onclick = async () => {
   commit();
   const s = S();
   if (s.fmt === 'custom' && !custom) { say('#wMsg', 'Bitte zuerst eine PDF wählen – oder ein anderes Format.', true); return }
-  if (!totalChars(s)) { say('#wMsg', 'Es gibt noch nichts zu schreiben: trainiere zuerst die Zeichen deiner Texte.', true); return }
+  if (!totalStrokes(s)) { say('#wMsg', 'Es gibt noch nichts zu speichern: trainiere zuerst die Zeichen deiner Texte oder setze ein Bild auf die Seite.', true); return }
   const btn = $('#bPdf'); btn.disabled = true; say('#wMsg', 'PDF wird erstellt …');
   try {
     const P = await loadLib();
@@ -1414,7 +1696,7 @@ async function gnFile(T, s, i, Z) {
 async function gnSave(i) {
   commit();
   const s = S();
-  if (!totalChars(s)) { say('#wMsg', 'Es gibt noch nichts zu schreiben: trainiere zuerst die Zeichen deiner Texte.', true); return }
+  if (!totalStrokes(s)) { say('#wMsg', 'Es gibt noch nichts zu speichern: trainiere zuerst die Zeichen deiner Texte oder setze ein Bild auf die Seite.', true); return }
   const n = doc.pages.length;
   if (i == null && n > 1) {
     $('#gnPages').innerHTML = doc.pages.map((p, k) => `<button class="b" data-p="${k}">Seite ${k + 1} als .goodnotes</button>`).join('');
