@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handschrift-Schreiber</title>
+<meta name="claude:search" content="Ein Werkzeug, das die eigene Handschrift lernt: Man schreibt Buchstaben, häufige Wörter und kurze Sätze mit Stift, Finger oder Maus auf ein liniertes Feld; aus den Sätzen misst die Seite die eigenen Buchstaben- und Wortabstände. Danach lädt man einen Text hoch, und die Seite setzt ihn in dieser Handschrift als durchgehende Vektor-Striche auf liniertes, kariertes oder leeres Papier. Das Ergebnis wird als PDF zum Import in GoodNotes oder andere Notiz-Apps gespeichert. Auch bekannt als Handschrift-Generator oder Text-zu-Handschrift.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1220);--ink:light-dark(#141a2e,#edf0f8);--mute:light-dark(#596079,#a6adc4);--line:light-dark(#dde1ec,#2b3149);--panel:light-dark(#f4f5f9,#161b2d);--band:light-dark(#2747c9,#17266f);--blue:light-dark(#2747c9,#8da2ff);--hot:#ff5b3a;--paper:#ffffff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+header{background:var(--band);color:#fff;padding-top:clamp(20px,3vw,36px)}
+header .in,.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(40px,6vw,56px)/1.05 Caveat,"Segoe Print",cursive;margin:0}
+header p{margin:6px 0 18px;max-width:62ch;color:#dfe5ff}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font:600 16px Figtree,sans-serif;border:0;border-radius:12px 12px 0 0;padding:12px 20px;min-height:48px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
+.tabs{flex-wrap:nowrap}@media(max-width:560px){.tabs .st{display:none}.tabs button{flex:1;padding:12px 10px}}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs button:focus-visible{outline:3px solid #ffd2c8;outline-offset:2px}
+main{padding-block:clamp(20px,3vw,36px)}
+section[hidden]{display:none}
+.grid{display:grid;gap:clamp(18px,3vw,36px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){#train .grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}#write .grid{grid-template-columns:minmax(0,380px) minmax(0,1fr)}}
+h2{font-size:22px;line-height:1.2;margin:0 0 6px}
+h3{font-size:16px;margin:18px 0 8px}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.pad{background:var(--paper);border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 30px rgba(20,30,80,.12);overflow:hidden;touch-action:none;position:relative}
+#tc{display:block;touch-action:none;cursor:crosshair;width:100%}
+.ask{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.ask b{font:700 56px/1 Caveat,cursive;color:var(--blue);min-width:1ch}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button.b,label.b{font:600 16px Figtree,sans-serif;min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button.b:hover,label.b:hover{border-color:var(--blue)}
+button.p{background:var(--hot);border-color:var(--hot);color:#fff}
+button.p:hover{background:#ec4728;border-color:#ec4728}
+button.b:focus-visible,label.b:focus-within,.chip:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.samples{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;min-height:72px}
+.smp{position:relative;width:72px;height:72px;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+.smp canvas{width:100%;height:100%;display:block}
+.smp button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:700 16px/1 Figtree,sans-serif;cursor:pointer}
+.empty{width:72px;height:72px;border:2px dashed var(--line);border-radius:10px}
+.prog{height:10px;background:var(--panel);border-radius:6px;overflow:hidden;margin:6px 0 4px}
+.prog i{display:block;height:100%;background:var(--blue);border-radius:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{width:46px;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 19px Figtree,sans-serif;cursor:pointer;position:relative;padding:0}
+.chip sub{position:absolute;right:4px;bottom:2px;font-size:11px;font-weight:600;color:var(--mute)}
+.chip.s1{background:light-dark(#e6ebff,#1f2a5c)}
+.chip.s3{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0e1220)}
+.chip.s3 sub{color:inherit;opacity:.8}
+.chip.wide{width:auto;padding:0 14px;font-size:17px}
+.seg{display:inline-flex;background:var(--panel);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px;flex-wrap:wrap}
+.seg button{font:600 16px Figtree,sans-serif;min-height:44px;padding:8px 16px;border:0;border-radius:9px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:light-dark(#fff,#0e1220)}
+.seg button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ask b.long{font-size:clamp(32px,5vw,44px)}
+.stat{display:flex;gap:24px;flex-wrap:wrap;margin-top:6px}
+.stat div{font-size:14px;color:var(--mute)}
+.stat b{display:block;font-size:28px;color:var(--ink);line-height:1.2}
+.chip.on{outline:3px solid var(--hot);outline-offset:1px}
+.side{background:var(--panel);border-radius:16px;padding:clamp(16px,2vw,24px)}
+.msg{min-height:1.5em;font-size:15px;margin-top:8px}
+.msg.err{color:light-dark(#b3261e,#ff8a80)}
+textarea{width:100%;min-height:170px;font:16px/1.5 Figtree,sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.f{display:grid;grid-template-columns:9em minmax(0,1fr) 3.6em;gap:8px;align-items:center;margin:6px 0}
+.f output{font-size:14px;text-align:right;color:var(--mute)}
+select,input[type=number]{font:16px Figtree,sans-serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input[type=range]{width:100%;accent-color:var(--blue);min-height:32px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw label{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;display:grid;place-items:center}
+.sw input{position:absolute;opacity:0;pointer-events:none}
+.sw span{width:30px;height:30px;border-radius:50%;display:block}
+.sw label:has(input:checked){border-color:var(--ink)}
+.sw label:has(input:focus-visible){outline:3px solid var(--blue)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--blue)}
+#pages{display:grid;gap:18px;justify-items:center}
+#pages .pg{position:relative;width:100%;max-width:760px}
+#pages canvas{display:block;width:100%;background:#fff;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.1),0 10px 30px rgba(20,30,80,.14)}
+#pages .pg span{position:absolute;left:10px;bottom:8px;font-size:13px;color:#596079}
+.miss{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.miss .chip{border-color:var(--hot)}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.howto{margin-top:20px;font-size:15px}
+.howto ol{padding-left:1.3em;margin:6px 0}
+@media(prefers-reduced-motion:no-preference){.prog i{transition:width .3s}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="in">
+  <h1>Handschrift-Schreiber</h1>
+  <p>Bring dem Werkzeug deine Schrift bei, lade einen Text hoch – es schreibt ihn mit durchgehenden Strichen auf ein PDF, das du in GoodNotes importierst.</p>
+  <nav class="tabs" role="tablist">
+   <button id="tabTrain" role="tab" aria-selected="true" aria-controls="train"><span class="st">Schritt 1 · </span>Handschrift trainieren</button>
+   <button id="tabWrite" role="tab" aria-selected="false" aria-controls="write"><span class="st">Schritt 2 · </span>Text schreiben</button>
+  </nav>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap">
+ <section id="train" role="tabpanel" aria-labelledby="tabTrain">
+  <div class="grid">
+   <div>
+    <div class="seg" role="group" aria-label="Was trainieren">
+     <button id="mc" aria-pressed="true">Buchstaben</button><button id="mw" aria-pressed="false">Wörter</button><button id="mp" aria-pressed="false">Sätze</button>
+    </div>
+    <div class="ask"><span class="mute">Schreibe</span><b id="tChar">a</b><span id="tInfo" class="mute">Probe 1 von 3</span></div>
+    <div class="pad" id="padWrap"><canvas id="tc" aria-label="Zeichenfläche für den aktuellen Buchstaben"></canvas></div>
+    <div class="row">
+     <button class="b p" id="bSave" title="Enter">Speichern &amp; weiter</button>
+     <button class="b" id="bUndo" title="Strg+Z">Strich zurück</button>
+     <button class="b" id="bClear">Leeren</button>
+     <button class="b" id="bPrev" aria-label="Vorheriges Zeichen">←</button>
+     <button class="b" id="bNext" aria-label="Nächstes Zeichen">→</button>
+    </div>
+    <div class="msg" id="tMsg" role="status"></div>
+    <h3 id="sampTitle">Gespeicherte Proben</h3>
+    <div class="samples" id="samples"></div>
+    <p class="small mute" id="tTip">Schreib zwischen den Linien wie in einem Heft: kleine Buchstaben bis zur gestrichelten Mittellinie, große bis zur oberen Linie, g, j, p, q, y nach unten. Mehrere Proben pro Zeichen machen das Ergebnis natürlicher, weil jedes Mal eine andere Variante benutzt wird.</p>
+   </div>
+   <aside class="side">
+    <h2 id="sideTitle">Zeichen</h2>
+    <div class="prog"><i id="progBar" style="width:0"></i></div>
+    <div class="small mute" id="progTxt"></div>
+    <div id="chipSets"></div>
+    <h3>Sichern</h3>
+    <div class="row">
+     <button class="b" id="bExport">Handschrift exportieren</button>
+     <label class="b">Importieren<input type="file" id="fImport" accept=".json,application/json" hidden></label>
+     <button class="b" id="bReset">Alles löschen</button>
+    </div>
+    <p class="small mute">Deine Schrift wird nur in diesem Browser gespeichert. Exportiere sie als Datei, um sie auf einem anderen Gerät zu nutzen.</p>
+   </aside>
+  </div>
+ </section>
+
+ <section id="write" role="tabpanel" aria-labelledby="tabWrite" hidden>
+  <div class="grid">
+   <div class="side">
+    <h2>Text</h2>
+    <div class="row" style="margin-top:4px">
+     <label class="b">Textdatei hochladen<input type="file" id="fText" accept=".txt,.md,.text,text/plain" hidden></label>
+    </div>
+    <p class="small mute" id="sampleNote">Beispieltext – ersetze ihn durch deinen eigenen.</p>
+    <textarea id="txt" aria-label="Text, der geschrieben werden soll"></textarea>
+    <div id="missWrap" hidden>
+     <h3>Noch nicht trainiert</h3>
+     <p class="small mute" style="margin:0">Diese Zeichen kommen im Text vor und bleiben leer. Tippe eins an, um es zu trainieren.</p>
+     <div class="miss" id="miss"></div>
+    </div>
+
+    <h3>Papier</h3>
+    <div class="f"><label for="fmt">Format</label><select id="fmt"><option value="a4">A4 hoch</option><option value="a4q">A4 quer</option><option value="letter">US Letter</option><option value="custom">Eigene PDF …</option></select><span></span></div>
+    <div id="customRow" hidden>
+     <div class="row" style="margin-top:4px"><label class="b">PDF wählen<input type="file" id="fPdf" accept="application/pdf,.pdf" hidden></label><span class="small mute" id="pdfName">Exportiere die Seite in GoodNotes als PDF und lade sie hier hoch.</span></div>
+    </div>
+    <div class="f"><label for="paper">Vorlage</label><select id="paper"><option value="ruled">Liniert</option><option value="grid">Kariert</option><option value="blank">Blanko</option></select><span></span></div>
+    <label class="chk"><input type="checkbox" id="mline" checked> Rote Randlinie</label>
+    <div class="f"><label for="lsp">Zeilenabstand</label><input type="range" id="lsp" min="5" max="14" step="0.1" value="8.5"><output for="lsp"></output></div>
+    <div class="f"><label for="mt">Rand oben</label><input type="range" id="mt" min="5" max="60" step="1" value="25"><output for="mt"></output></div>
+    <div class="f"><label for="ml">Rand links</label><input type="range" id="ml" min="5" max="50" step="1" value="25"><output for="ml"></output></div>
+    <div class="f"><label for="mr">Rand rechts</label><input type="range" id="mr" min="5" max="40" step="1" value="15"><output for="mr"></output></div>
+    <div class="f"><label for="mb">Rand unten</label><input type="range" id="mb" min="5" max="40" step="1" value="15"><output for="mb"></output></div>
+
+    <h3>Schrift</h3>
+    <label class="chk"><input type="checkbox" id="meas" checked> Meine gemessenen Abstände nutzen</label>
+    <p class="small mute" id="measInfo" style="margin:0 0 6px"></p>
+    <div class="f"><label for="sz">Größe</label><input type="range" id="sz" min="35" max="100" step="1" value="66"><output for="sz"></output></div>
+    <div class="f"><label for="gap">Buchstabenabstand</label><input type="range" id="gap" min="-10" max="40" step="1" value="8"><output for="gap"></output></div>
+    <div class="f"><label for="ws">Wortabstand</label><input type="range" id="ws" min="50" max="200" step="5" value="100"><output for="ws"></output></div>
+    <div class="f"><label for="slant">Neigung</label><input type="range" id="slant" min="-20" max="20" step="1" value="0"><output for="slant"></output></div>
+    <div class="f"><label for="vary">Unregelmäßigkeit</label><input type="range" id="vary" min="0" max="100" step="5" value="50"><output for="vary"></output></div>
+
+    <h3>Stift</h3>
+    <div class="sw" id="inks"></div>
+    <div class="f"><label for="pw">Strichstärke</label><input type="range" id="pw" min="0.3" max="2" step="0.05" value="0.8"><output for="pw"></output></div>
+   </div>
+
+   <div>
+    <div class="top">
+     <div><h2>Vorschau</h2><div class="small mute" id="pInfo"></div></div>
+     <div class="row" style="margin:0">
+      <button class="b" id="bShuffle">Neu mischen</button>
+      <button class="b p" id="bPdf">PDF für GoodNotes speichern</button>
+     </div>
+    </div>
+    <div class="msg" id="wMsg" role="status"></div>
+    <div id="pages"></div>
+    <div class="howto">
+     <b>So kommt es in GoodNotes</b>
+     <ol>
+      <li>PDF speichern (auf dem iPad landet sie in „Dateien“).</li>
+      <li>In GoodNotes: <i>+ Neu → Importieren</i> und die PDF wählen – oder in „Dateien“ teilen → GoodNotes.</li>
+      <li>Für eine vorhandene Seite: in GoodNotes als PDF exportieren, oben bei Format „Eigene PDF“ hochladen, Ränder und Zeilenabstand an deine Linien anpassen.</li>
+     </ol>
+     <span class="mute small">Die Schrift besteht aus echten Vektor-Linien und bleibt bei jedem Zoom scharf. GoodNotes zeigt sie wie jede importierte PDF als Hintergrund – du kannst darüber weiterschreiben, die Striche selbst aber nicht radieren.</span>
+    </div>
+   </div>
+  </div>
+ </section>
+ </div>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch (e) { return d } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch (e) { return false } }
+};
+const SETS = [['Kleinbuchstaben', 'abcdefghijklmnopqrstuvwxyzäöüß'], ['Großbuchstaben', 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ'], ['Zahlen', '0123456789'], ['Satzzeichen', '.,!?:;-\'"()/&+=%€@#*']];
+const ALL = [...SETS.map(s => s[1]).join('')];
+const WORDS = ['und', 'der', 'die', 'das', 'ich', 'ist', 'nicht', 'ein', 'eine', 'es', 'mit', 'auf', 'sie', 'du', 'wir', 'zu', 'in', 'den', 'von', 'auch', 'so', 'wie', 'aber', 'dass', 'für', 'im', 'mein', 'hat', 'war', 'sind'];
+const PHRASES = ['das ist gut', 'ich bin da', 'wir sind so', 'und du auch', 'es war nicht', 'die Zeit ist', 'mit dir im', 'aber wie oft', 'ein guter Tag', 'der Hund bellt', 'sie hat Zeit', 'auf dem Weg'];
+const MODES = {
+  c: { items: ALL, target: 3, k: 3.5, side: 'Zeichen', title: 'Gespeicherte Proben für dieses Zeichen', tip: 'Schreib zwischen den Linien wie in einem Heft: kleine Buchstaben bis zur gestrichelten Mittellinie, große bis zur oberen Linie, g, j, p, q, y nach unten. Mehrere Proben pro Zeichen machen das Ergebnis natürlicher, weil jedes Mal eine andere Variante benutzt wird.' },
+  w: { items: WORDS, target: 2, k: 5.5, side: 'Häufige Wörter', title: 'Gespeicherte Proben für dieses Wort', tip: 'Schreib das Wort so, wie du es immer schreibst. Trainierte Wörter werden beim Schreiben 1:1 übernommen, mit deinen echten Abständen zwischen den Buchstaben. Optional – Sätze liefern auch Wörter.' },
+  p: { items: PHRASES, target: 1, k: 9, side: 'Sätze', title: 'Deine gemessenen Abstände', tip: 'Schreib den Satz in einer Zeile mit deinen normalen Abständen. Die Seite misst daraus, wie weit du Buchstaben und Wörter auseinander schreibst, und übernimmt die Wörter und Buchstaben gleich mit als Proben.' }
+};
+const MM = 72 / 25.4;
+const INKS = [['Schwarz', '#1c1c1e'], ['Blau', '#1b4fd8'], ['Königsblau', '#24308f'], ['Rot', '#d0312d'], ['Grün', '#1f8a4c'], ['Lila', '#7a3fc4']];
+const SAMPLE_TEXT = 'Hallo!\nDas hier ist meine eigene Handschrift, automatisch geschrieben. Man kann jeden Text hochladen, und er wird Zeile für Zeile auf liniertes Papier gesetzt.\n\nViel Spaß beim Ausprobieren!';
+
+const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+let G = obj(LS.get('hs.glyphs.v1', {}));
+let Wd = obj(LS.get('hs.words.v1', {}));
+let M = obj(LS.get('hs.metrics.v1', {}));
+const fixM = () => { M.lg = Array.isArray(M.lg) ? M.lg : []; M.wg = Array.isArray(M.wg) ? M.wg : []; M.n = obj(M.n) };
+fixM();
+let mode = 'c';
+const idx = { c: 0, w: 0, p: 0 };
+let strokes = [], live = null, penSeen = false;
+let seed = LS.get('hs.seed', 12345);
+let custom = null; // {bytes, sizes:[[w,h]], name}
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function saveAll() {
+  const ok = LS.set('hs.glyphs.v1', G) & LS.set('hs.words.v1', Wd) & LS.set('hs.metrics.v1', M);
+  if (!ok) say('#tMsg', 'Speichern im Browser nicht möglich – exportiere deine Handschrift als Datei.', true);
+}
+function say(sel, t, err) { const m = $(sel); m.textContent = t; m.classList.toggle('err', !!err) }
+const item = () => MODES[mode].items[idx[mode]];
+const count = (m, it) => m === 'p' ? (M.n[it] || 0) : ((m === 'c' ? G : Wd)[it] || []).length;
+const avg = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+
+/* ---------- geometry helpers ---------- */
+function smooth(p) {
+  if (p.length < 3) return p;
+  const o = [p[0]];
+  for (let i = 1; i < p.length - 1; i++) o.push([(p[i - 1][0] + 2 * p[i][0] + p[i + 1][0]) / 4, (p[i - 1][1] + 2 * p[i][1] + p[i + 1][1]) / 4]);
+  o.push(p[p.length - 1]);
+  return o;
+}
+function rdp(p, e) {
+  if (p.length < 3) return p;
+  const a = p[0], b = p[p.length - 1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+  let md = 0, mi = 0;
+  for (let i = 1; i < p.length - 1; i++) {
+    const d = L < 1e-6 ? Math.hypot(p[i][0] - a[0], p[i][1] - a[1]) : Math.abs(dy * p[i][0] - dx * p[i][1] + b[0] * a[1] - b[1] * a[0]) / L;
+    if (d > md) { md = d; mi = i }
+  }
+  if (md > e) { const l = rdp(p.slice(0, mi + 1), e), r = rdp(p.slice(mi), e); return l.slice(0, -1).concat(r) }
+  return [a, b];
+}
+const f2 = v => (Math.round(v * 100) / 100).toString();
+function strokeD(pts, dot) {
+  if (!pts.length) return '';
+  const [x0, y0] = pts[0];
+  if (pts.length === 1) return `M${f2(x0)} ${f2(y0)}L${f2(x0 + dot)} ${f2(y0 - dot * 0.4)}`;
+  let d = `M${f2(x0)} ${f2(y0)}`;
+  if (pts.length === 2) return d + `L${f2(pts[1][0])} ${f2(pts[1][1])}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+    d += `Q${f2(pts[i][0])} ${f2(pts[i][1])} ${f2(mx)} ${f2(my)}`;
+  }
+  const l = pts[pts.length - 1];
+  return d + `L${f2(l[0])} ${f2(l[1])}`;
+}
+function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
+
+/* ---------- training canvas ---------- */
+const tc = $('#tc'), tx = tc.getContext('2d');
+let W = 0, H = 0, EM = 0, B = 0;
+function sizeTC() {
+  W = Math.min($('#padWrap').clientWidth, 900);
+  EM = W / MODES[mode].k; H = Math.round(EM / 0.46); B = H * 0.64;
+  const d = window.devicePixelRatio || 1;
+  tc.width = Math.round(W * d); tc.height = Math.round(H * d); tc.style.height = H + 'px';
+  tx.setTransform(d, 0, 0, d, 0, 0);
+  drawTC();
+}
+const toPx = p => [p[0] * EM, B + p[1] * EM];
+function guide(y, dash, col, w) { tx.beginPath(); tx.setLineDash(dash); tx.strokeStyle = col; tx.lineWidth = w; tx.moveTo(0, y); tx.lineTo(W, y); tx.stroke() }
+function drawTC() {
+  tx.setLineDash([]);
+  tx.fillStyle = '#fff'; tx.fillRect(0, 0, W, H);
+  if (mode === 'c') {
+    tx.font = `500 ${EM * 1.36}px Figtree, sans-serif`; tx.fillStyle = 'rgba(39,71,201,0.07)'; tx.textBaseline = 'alphabetic';
+    tx.fillText(item(), EM * 0.25, B);
+  }
+  guide(B - EM, [6, 6], '#b9c3e6', 1);
+  guide(B - EM * 0.5, [3, 6], '#c9d0ea', 1);
+  guide(B, [], '#2747c9', 1.6);
+  guide(B + EM * 0.42, [6, 6], '#b9c3e6', 1);
+  tx.setLineDash([]);
+  tx.font = '12px Figtree, sans-serif'; tx.fillStyle = '#8a93b3'; tx.textBaseline = 'alphabetic';
+  tx.fillText('Grundlinie', W - 74, B - 6);
+  tx.lineCap = 'round'; tx.lineJoin = 'round'; tx.strokeStyle = '#1b2a6b'; tx.lineWidth = Math.max(2.2, EM * 0.045);
+  const all = live ? strokes.concat([live]) : strokes;
+  for (const st of all) { tx.stroke(new Path2D(strokeD(st.map(toPx), EM * 0.02))) }
+}
+function evPt(e) { const r = tc.getBoundingClientRect(); return [(e.clientX - r.left) / EM, (e.clientY - r.top - B) / EM] }
+tc.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'pen') penSeen = true;
+  else if (e.pointerType === 'touch' && penSeen) return; // Handballen ignorieren, wenn ein Stift benutzt wird
+  e.preventDefault();
+  try { tc.setPointerCapture(e.pointerId) } catch (er) { }
+  live = [evPt(e)]; drawTC();
+});
+tc.addEventListener('pointermove', e => {
+  if (!live) return;
+  e.preventDefault();
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  for (const ev of (evs.length ? evs : [e])) {
+    const p = evPt(ev), l = live[live.length - 1];
+    if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 0.004) live.push(p);
+  }
+  drawTC();
+});
+const endStroke = () => { if (!live) return; strokes.push(live); live = null; drawTC() };
+tc.addEventListener('pointerup', endStroke);
+tc.addEventListener('pointercancel', endStroke);
+tc.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+
+function makeSample(raw) {
+  const s = raw.map(st => rdp(smooth(st), 0.0025));
+  let minX = Infinity, maxX = -Infinity;
+  for (const st of s) for (const p of st) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]) }
+  return { s: s.map(st => st.map(p => [+(p[0] - minX).toFixed(4), +p[1].toFixed(4)])), w: +Math.max(maxX - minX, 0.05).toFixed(4) };
+}
+const push = (store, key, v) => (store[key] = store[key] || []).push(v);
+const keepLast = (a, n) => { if (a.length > n) a.splice(0, a.length - n) };
+
+/* Satz zerlegen: Striche nach x-Bereich zu Buchstaben-Gruppen zusammenfassen,
+   die größten Lücken sind die Wortabstände. */
+function analysePhrase(ph, raw) {
+  const words = ph.split(' ');
+  const st = raw.map(s => ({ s, a: Math.min(...s.map(p => p[0])), b: Math.max(...s.map(p => p[0])) })).sort((x, y) => x.a - y.a);
+  const cl = [];
+  for (const o of st) {
+    const c = cl[cl.length - 1];
+    if (c && o.a <= c.b + 0.03) { c.s.push(o.s); c.b = Math.max(c.b, o.b) } else cl.push({ s: [o.s], a: o.a, b: o.b });
+  }
+  if (cl.length < words.length) return { err: 'Zu wenig erkannt – schreib den ganzen Satz mit Lücken zwischen den Wörtern.' };
+  const gaps = cl.slice(1).map((c, i) => ({ g: c.a - cl[i].b, i }));
+  const sorted = [...gaps].sort((x, y) => y.g - x.g), nW = words.length - 1;
+  const wgs = sorted.slice(0, nW), rest = sorted.slice(nW);
+  if (nW && rest.length && Math.min(...wgs.map(x => x.g)) < 1.25 * Math.max(...rest.map(x => x.g)))
+    return { err: 'Die Wortlücken sind nicht eindeutig größer als die Lücken zwischen Buchstaben. Lass zwischen den Wörtern etwas mehr Platz.' };
+  const cut = new Set(wgs.map(x => x.i));
+  const groups = [[]];
+  cl.forEach((c, i) => { groups[groups.length - 1].push(c); if (cut.has(i)) groups.push([]) });
+  const lg = [];
+  let letters = 0;
+  const wordSamples = [], charSamples = [];
+  words.forEach((w, i) => {
+    const g = groups[i];
+    wordSamples.push([w, makeSample(g.flatMap(c => c.s))]);
+    const ch = [...w];
+    if (ch.length === g.length) {
+      ch.forEach((c, j) => { charSamples.push([c, makeSample(g[j].s)]); if (j) lg.push(g[j].a - g[j - 1].b) });
+      letters += ch.length;
+    }
+  });
+  return { wg: wgs.map(x => x.g), lg, wordSamples, charSamples, letters };
+}
+
+function saveSample() {
+  if (!strokes.length) { say('#tMsg', 'Erst etwas schreiben, dann speichern.', true); return }
+  const it = item();
+  if (mode === 'p') {
+    const r = analysePhrase(it, strokes);
+    if (r.err) { say('#tMsg', r.err, true); return }
+    for (const [w, s] of r.wordSamples) push(Wd, w, s);
+    for (const [c, s] of r.charSamples) push(G, c, s);
+    M.wg.push(...r.wg.map(v => +v.toFixed(4))); M.lg.push(...r.lg.map(v => +v.toFixed(4)));
+    keepLast(M.wg, 300); keepLast(M.lg, 600);
+    M.n[it] = (M.n[it] || 0) + 1;
+    saveAll(); strokes = [];
+    const nx = nextNeeded(idx.p);
+    if (nx !== -1) idx.p = nx;
+    say('#tMsg', `Übernommen: ${r.wordSamples.length} Wörter, ${r.letters} Buchstaben, ${r.lg.length + r.wg.length} Abstände.` + (nx === -1 ? ' Alle Sätze geschafft – mehr Sätze machen die Messung genauer.' : ''));
+    refreshTrain(); return;
+  }
+  push(mode === 'c' ? G : Wd, it, makeSample(strokes));
+  saveAll(); strokes = [];
+  const n = count(mode, it), T = MODES[mode].target;
+  if (n >= T) {
+    const nx = nextNeeded(idx[mode]);
+    say('#tMsg', nx === -1 ? 'Alles hat genug Proben. Weiter mit Schritt 2!' : `„${it}“ fertig.`);
+    if (nx !== -1) idx[mode] = nx;
+  } else say('#tMsg', `„${it}“ gespeichert – noch ${T - n} für mehr Abwechslung.`);
+  refreshTrain();
+}
+function nextNeeded(from) {
+  const L = MODES[mode].items, T = MODES[mode].target;
+  for (let k = 1; k <= L.length; k++) { const i = (from + k) % L.length; if (count(mode, L[i]) < T) return i }
+  return -1;
+}
+function pick(i, m) {
+  if (m && m !== mode) setMode(m);
+  const L = MODES[mode].items;
+  idx[mode] = (i + L.length) % L.length; strokes = []; live = null; say('#tMsg', ''); refreshTrain();
+  const r = tc.getBoundingClientRect();
+  if (r.top < 0 || r.bottom > innerHeight) $('#train').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+function setMode(m) {
+  mode = m; strokes = []; live = null;
+  for (const k of 'cwp') $('#m' + k).setAttribute('aria-pressed', k === m);
+  sizeTC(); refreshTrain(); say('#tMsg', '');
+}
+for (const k of 'cwp') $('#m' + k).onclick = () => setMode(k);
+
+function thumb(sample, wide) {
+  const c = document.createElement('canvas'), d = window.devicePixelRatio || 1, Hh = 72;
+  const em = wide ? 30 : 36, Ww = wide ? Math.min(Math.max(72, sample.w * em + 20), 240) : 72;
+  c.width = Ww * d; c.height = Hh * d; c.style.width = Ww + 'px';
+  const x = c.getContext('2d'); x.scale(d, d);
+  const sc = Math.min(1, (Ww - 12) / (sample.w * em)), e2 = em * sc, ox = (Ww - sample.w * e2) / 2, by = Hh * 0.68;
+  x.strokeStyle = '#dfe3f1'; x.beginPath(); x.moveTo(0, by); x.lineTo(Ww, by); x.stroke();
+  x.strokeStyle = '#1b2a6b'; x.lineWidth = 2; x.lineCap = 'round'; x.lineJoin = 'round';
+  for (const st of sample.s) x.stroke(new Path2D(strokeD(st.map(p => [ox + p[0] * e2, by + p[1] * e2]), 1)));
+  return c;
+}
+function measText() {
+  return M.lg.length >= 3 && M.wg.length >= 2 ? `Buchstabenabstand ${avg(M.lg).toFixed(2)} em, Wortabstand ${avg(M.wg).toFixed(2)} em (aus ${M.lg.length + M.wg.length} Messungen)` : '';
+}
+function refreshTrain() {
+  const md = MODES[mode], it = item(), n = count(mode, it), T = md.target;
+  $('#tChar').textContent = it; $('#tChar').classList.toggle('long', mode !== 'c');
+  $('#tInfo').textContent = mode === 'p' ? (n ? `schon ${n}× geschrieben` : 'in einer Zeile') : n >= T ? `${n} Proben – du kannst weitere hinzufügen` : `Probe ${n + 1} von ${T}`;
+  $('#sampTitle').textContent = md.title; $('#tTip').textContent = md.tip; $('#sideTitle').textContent = md.side;
+  tc.setAttribute('aria-label', `Zeichenfläche für „${it}“`);
+  const box = $('#samples'); box.textContent = '';
+  if (mode === 'p') {
+    const st = document.createElement('div'); st.className = 'stat';
+    if (M.lg.length + M.wg.length) {
+      st.innerHTML = `<div><b>${avg(M.lg).toFixed(2)} em</b>zwischen Buchstaben</div><div><b>${avg(M.wg).toFixed(2)} em</b>zwischen Wörtern</div><div><b>${M.lg.length + M.wg.length}</b>Messungen</div>`;
+      const b = document.createElement('button'); b.className = 'b'; b.textContent = 'Messungen zurücksetzen';
+      b.onclick = () => { M.lg = []; M.wg = []; M.n = {}; saveAll(); refreshTrain() };
+      box.append(st, b);
+    } else { st.innerHTML = '<div class="small">Noch keine Messung. Schreib den Satz oben und speichere ihn.</div>'; box.append(st) }
+  } else {
+    const store = mode === 'c' ? G : Wd, list = store[it] || [];
+    list.forEach((s, i) => {
+      const d = document.createElement('div'); d.className = 'smp'; d.style.width = 'auto'; d.appendChild(thumb(s, mode === 'w'));
+      const b = document.createElement('button'); b.textContent = '×'; b.setAttribute('aria-label', `Probe ${i + 1} löschen`);
+      b.onclick = () => { list.splice(i, 1); if (!list.length) delete store[it]; saveAll(); refreshTrain() };
+      d.appendChild(b); box.appendChild(d);
+    });
+    for (let i = list.length; i < T; i++) { const e = document.createElement('div'); e.className = 'empty'; box.appendChild(e) }
+  }
+  const chip = (m, c, i, wide) => {
+    const k = count(m, c), t = MODES[m].target;
+    return `<button class="chip${wide ? ' wide' : ''}${k >= t ? ' s3' : k ? ' s1' : ''}${i === idx[m] ? ' on' : ''}" data-i="${i}" aria-label="${esc(c)}, ${k}×">${esc(c)}${k && !wide ? `<sub>${k}</sub>` : ''}${k && wide ? ` · ${k}` : ''}</button>`;
+  };
+  if (mode === 'c') $('#chipSets').innerHTML = SETS.map(([name, chars]) => `<h3>${name}</h3><div class="chips">${[...chars].map(c => chip('c', c, ALL.indexOf(c))).join('')}</div>`).join('');
+  else $('#chipSets').innerHTML = `<div class="chips" style="margin-top:12px">${md.items.map((c, i) => chip(mode, c, i, true)).join('')}</div>`;
+  const done = md.items.filter(c => count(mode, c)).length;
+  $('#progBar').style.width = (done / md.items.length * 100) + '%';
+  $('#progTxt').textContent = mode === 'c' ? `${done} von ${ALL.length} Zeichen trainiert · Ziel: ${T} Proben pro Zeichen`
+    : mode === 'w' ? `${done} von ${WORDS.length} Wörtern · ${Object.keys(Wd).length} Wörter insgesamt gespeichert (auch aus Sätzen)`
+    : `${done} von ${PHRASES.length} Sätzen geschrieben`;
+  drawTC();
+}
+$('#chipSets').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) pick(+b.dataset.i) });
+$('#bSave').onclick = saveSample;
+$('#bUndo').onclick = () => { strokes.pop(); drawTC() };
+$('#bClear').onclick = () => { strokes = []; drawTC() };
+$('#bPrev').onclick = () => pick(idx[mode] - 1);
+$('#bNext').onclick = () => pick(idx[mode] + 1);
+document.addEventListener('keydown', e => {
+  if ($('#train').hidden || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (e.key === 'Enter') { e.preventDefault(); saveSample() }
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' || e.key === 'Backspace') { e.preventDefault(); strokes.pop(); drawTC() }
+  else if (e.key === 'ArrowRight') pick(idx[mode] + 1);
+  else if (e.key === 'ArrowLeft') pick(idx[mode] - 1);
+});
+
+/* ---------- backup ---------- */
+let DL = null;
+try { if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { DL = d }).catch(() => { }) } catch (e) { }
+async function saveFile(name, blob) {
+  if (DL) {
+    try { await DL.save({ filename: name, data: blob }); return true }
+    catch (e) { if (e && e.code === 'declined') return false }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 5000);
+  return true;
+}
+$('#bExport').onclick = async () => {
+  if (!Object.keys(G).length && !Object.keys(Wd).length) { say('#tMsg', 'Noch nichts trainiert.', true); return }
+  await saveFile('meine-handschrift.json', new Blob([JSON.stringify({ app: 'handschrift', v: 2, glyphs: G, words: Wd, metrics: M })], { type: 'application/json' }));
+};
+const validS = s => s && Array.isArray(s.s) && typeof s.w === 'number' && s.s.every(st => Array.isArray(st) && st.every(p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)));
+function merge(into, src) {
+  let n = 0;
+  for (const [k, list] of Object.entries(obj(src))) if (Array.isArray(list)) for (const s of list) if (validS(s)) { push(into, k, { s: s.s, w: s.w }); n++ }
+  return n;
+}
+$('#fImport').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    let n = merge(G, j.glyphs || (j.v ? {} : j)) + merge(Wd, j.words);
+    const m = obj(j.metrics);
+    if (Array.isArray(m.lg)) M.lg.push(...m.lg.filter(Number.isFinite));
+    if (Array.isArray(m.wg)) M.wg.push(...m.wg.filter(Number.isFinite));
+    for (const [k, v] of Object.entries(obj(m.n))) if (Number.isFinite(v)) M.n[k] = (M.n[k] || 0) + v;
+    saveAll(); refreshTrain();
+    say('#tMsg', n ? `${n} Proben importiert und zu deiner Schrift hinzugefügt.` : 'In der Datei waren keine Proben.', !n);
+  } catch (er) { say('#tMsg', 'Die Datei konnte nicht gelesen werden.', true) }
+};
+let resetArm = 0;
+$('#bReset').onclick = () => {
+  const b = $('#bReset');
+  if (Date.now() - resetArm < 4000) { G = {}; Wd = {}; M = {}; fixM(); saveAll(); b.textContent = 'Alles löschen'; resetArm = 0; idx.c = idx.w = idx.p = 0; pick(0); say('#tMsg', 'Alles gelöscht.'); return }
+  resetArm = Date.now(); b.textContent = 'Wirklich alles löschen?';
+  setTimeout(() => { if (Date.now() - resetArm >= 3900) b.textContent = 'Alles löschen' }, 4100);
+};
+
+/* ---------- tabs ---------- */
+function tab(w) {
+  const t = w === 'write';
+  $('#train').hidden = t; $('#write').hidden = !t;
+  $('#tabTrain').setAttribute('aria-selected', !t); $('#tabWrite').setAttribute('aria-selected', t);
+  if (location.hash !== (t ? '#schreiben' : '#trainieren')) history.replaceState(null, '', t ? '#schreiben' : '#trainieren');
+  if (t) schedule(); else sizeTC();
+}
+$('#tabTrain').onclick = () => tab('train');
+$('#tabWrite').onclick = () => tab('write');
+addEventListener('hashchange', () => tab(location.hash === '#schreiben' ? 'write' : 'train'));
+
+/* ---------- writing settings ---------- */
+const IDS = ['fmt', 'paper', 'lsp', 'mt', 'ml', 'mr', 'mb', 'sz', 'gap', 'ws', 'slant', 'vary', 'pw'];
+const UNITS = { lsp: ' mm', mt: ' mm', ml: ' mm', mr: ' mm', mb: ' mm', sz: ' %', gap: ' %', ws: ' %', slant: '°', vary: ' %', pw: ' pt' };
+$('#inks').innerHTML = INKS.map(([n, c], i) => `<label title="${n}"><input type="radio" name="ink" value="${c}" id="ink${i}"${i === 1 ? ' checked' : ''} aria-label="${n}"><span style="background:${c}"></span></label>`).join('');
+const saved = obj(LS.get('hs.settings.v1', {}));
+for (const id of IDS) if (saved[id] != null && (id !== 'fmt' || saved.fmt !== 'custom')) $('#' + id).value = saved[id];
+if (saved.ink) { const r = [...document.querySelectorAll('[name=ink]')].find(r => r.value === saved.ink); if (r) r.checked = true }
+if (saved.mline === false) $('#mline').checked = false;
+if (saved.meas === false) $('#meas').checked = false;
+$('#txt').value = LS.get('hs.text.v1', SAMPLE_TEXT);
+$('#sampleNote').hidden = $('#txt').value !== SAMPLE_TEXT;
+
+function S() {
+  const o = {}; for (const id of IDS) { const v = $('#' + id).value; o[id] = isNaN(+v) ? v : +v }
+  o.ink = (document.querySelector('[name=ink]:checked') || {}).value || '#1b4fd8';
+  o.mline = $('#mline').checked; o.meas = $('#meas').checked;
+  return o;
+}
+function outs() { for (const id of IDS) { const o = document.querySelector(`output[for=${id}]`); if (o) o.textContent = $('#' + id).value + UNITS[id] } }
+function persist() { LS.set('hs.settings.v1', S()) }
+
+const SIZES = { a4: [595.28, 841.89], a4q: [841.89, 595.28], letter: [612, 792] };
+function pageSize(i, s) {
+  if (s.fmt === 'custom' && custom && custom.sizes.length) return custom.sizes[Math.min(i, custom.sizes.length - 1)];
+  return SIZES[s.fmt] || SIZES.a4;
+}
+const norm = t => t.replace(/\r/g, '').replace(/[„“”«»″]/g, '"').replace(/[‚‘’‹›´`′]/g, "'").replace(/[–—−]/g, '-').replace(/…/g, '...').replace(/\t/g, '    ').replace(/[   ]/g, ' ');
+function samplesFor(ch) {
+  if (G[ch] && G[ch].length) return G[ch];
+  const lo = ch.toLowerCase(), up = ch.toUpperCase();
+  if (G[lo] && G[lo].length) return G[lo];
+  if (G[up] && G[up].length) return G[up];
+  return null;
+}
+const hasMeas = () => M.lg.length >= 3 && M.wg.length >= 2;
+
+function layout(s) {
+  const r = rng(seed), v = s.vary / 100;
+  const lineH = s.lsp * MM, em = lineH * s.sz / 100, sl = Math.tan(s.slant * Math.PI / 180);
+  const useM = s.meas && hasMeas();
+  const lgap = () => useM ? Math.max(-0.05, M.lg[Math.floor(r() * M.lg.length)] + (r() - 0.5) * 0.02 * v) * em : em * s.gap / 100;
+  const wgap = () => useM ? Math.max(0.12, M.wg[Math.floor(r() * M.wg.length)]) * em : em * (0.34 + r() * 0.08) * s.ws / 100;
+  const pages = [], missing = new Set(), last = {};
+  let pg, x = 0, y = 0, lx0 = 0, slope = 0, left = 0, right = 0, bottom = 0, chars = 0, wordsUsed = 0;
+  const newLine = first => {
+    if (!first) { y += lineH; if (y > bottom) { newPage(); return } }
+    x = left + r() * em * 0.1 * v; lx0 = x; slope = (r() - 0.5) * 0.012 * v;
+  };
+  const newPage = () => {
+    const i = pages.length, [w, h] = pageSize(i, s);
+    pg = { w, h, d: '', src: s.fmt === 'custom' && custom && i < custom.sizes.length ? i : null };
+    pages.push(pg);
+    left = s.ml * MM; right = w - s.mr * MM; bottom = h - s.mb * MM; y = s.mt * MM + lineH;
+    newLine(true);
+  };
+  const choose = (key, list) => {
+    if (!list || !list.length) return null;
+    let k = Math.floor(r() * list.length);
+    if (list.length > 1 && k === last[key]) k = (k + 1) % list.length;
+    last[key] = k; return list[k];
+  };
+  const place = (smp, ox, by) => {
+    const rot = (r() - 0.5) * 0.07 * v, sc = 1 + (r() - 0.5) * 0.1 * v, dy = (r() - 0.5) * 0.05 * v * em;
+    const ph = r() * 6.283, amp = 0.007 * v * em, c = Math.cos(rot), sn = Math.sin(rot);
+    let d = '';
+    for (const st of smp.s) {
+      let k = 0;
+      const pts = st.map(([px, py]) => {
+        k++;
+        let X = px * sc * em, Y = py * sc * em; X -= Y * sl;
+        return [ox + X * c - Y * sn + amp * Math.sin(k * 0.7 + ph), by + X * sn + Y * c + dy + amp * Math.cos(k * 0.9 + ph)];
+      });
+      d += strokeD(pts, em * 0.03);
+    }
+    pg.d += d;
+    return smp.w * sc * em;
+  };
+  const glyphsOf = word => {
+    const m = word.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u) || ['', '', word, ''];
+    const core = m[2], ws = core && Wd[core] && Wd[core].length ? choose('w:' + core, Wd[core]) : null;
+    const one = ch => ({ ch, s: choose(ch, samplesFor(ch)) });
+    const mid = ws ? [{ ch: core, s: ws, word: true }] : [...core].map(one);
+    return [...[...m[1]].map(one), ...mid, ...[...m[3]].map(one)].map(g => ({ ...g, gap: lgap() }));
+  };
+  newPage();
+  for (const para of norm(s.text).split('\n')) {
+    let first = true;
+    for (const word of para.split(' ')) {
+      if (word === '') { x += wgap(); continue }
+      const gl = glyphsOf(word);
+      const ww = gl.reduce((a, g) => a + (g.s ? g.s.w * em : em * 0.5) + g.gap, 0) - (gl.length ? gl[gl.length - 1].gap : 0);
+      const sp = first ? 0 : wgap();
+      if (!first && x + sp + ww > right) newLine(); else x += sp;
+      gl.forEach((g, i) => {
+        const gw = g.s ? g.s.w * em : em * 0.5;
+        if (x + gw > right && x > left + em) newLine();
+        if (!g.s) { missing.add(g.ch); x += gw; }
+        else { x += place(g.s, x, y + (x - lx0) * slope); chars += [...g.ch].length; if (g.word) wordsUsed++ }
+        if (i < gl.length - 1) x += g.gap;
+      });
+      first = false;
+    }
+    newLine();
+  }
+  while (pages.length > 1 && !pages[pages.length - 1].d) pages.pop();
+  return { pages, missing, lineH, chars, wordsUsed, useM };
+}
+
+function templateLines(pg, s, lineH) {
+  const L = [];
+  if (pg.src != null) return L;
+  if (s.paper === 'ruled') {
+    for (let y = s.mt * MM + lineH; y <= pg.h - 6 * MM; y += lineH) L.push([0, y, pg.w, y, 'b']);
+  } else if (s.paper === 'grid') {
+    const st = lineH / 2, oy = (s.mt * MM + lineH) % st;
+    for (let y = oy; y <= pg.h; y += st) L.push([0, y, pg.w, y, 'g']);
+    for (let x = (s.ml * MM) % st; x <= pg.w; x += st) L.push([x, 0, x, pg.h, 'g']);
+  }
+  if (s.mline && s.paper !== 'blank') { const x = s.ml * MM - 3 * MM; L.push([x, 0, x, pg.h, 'r']) }
+  return L;
+}
+const LC = { b: [0.62, 0.74, 0.91], g: [0.78, 0.84, 0.93], r: [0.93, 0.45, 0.45] };
+const css = c => `rgb(${c.map(v => Math.round(v * 255)).join(',')})`;
+
+let timer = 0;
+function schedule() { clearTimeout(timer); timer = setTimeout(render, 120) }
+function render() {
+  if ($('#write').hidden) return;
+  const s = S(); s.text = $('#txt').value;
+  const L = layout(s);
+  const box = $('#pages');
+  while (box.children.length > L.pages.length) box.lastChild.remove();
+  while (box.children.length < L.pages.length) { const d = document.createElement('div'); d.className = 'pg'; d.innerHTML = '<canvas></canvas><span></span>'; box.appendChild(d) }
+  const cw = Math.min(box.clientWidth || 600, 760), dpr = window.devicePixelRatio || 1;
+  L.pages.forEach((pg, i) => {
+    const wrap = box.children[i], c = wrap.firstChild, k = cw / pg.w;
+    c.width = Math.round(cw * dpr); c.height = Math.round(pg.h * k * dpr);
+    const x = c.getContext('2d');
+    x.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+    x.fillStyle = '#fff'; x.fillRect(0, 0, pg.w, pg.h);
+    for (const [x1, y1, x2, y2, t] of templateLines(pg, s, L.lineH)) { x.strokeStyle = css(LC[t]); x.lineWidth = 0.5; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke() }
+    if (pg.src != null) { x.fillStyle = '#eef1f8'; x.fillRect(0, 0, pg.w, 22); x.fillStyle = '#596079'; x.font = '11px Figtree, sans-serif'; x.fillText(`Hintergrund: Seite ${pg.src + 1} deiner PDF (in der Vorschau nicht sichtbar)`, 10, 15) }
+    x.strokeStyle = s.ink; x.lineWidth = s.pw; x.lineCap = 'round'; x.lineJoin = 'round';
+    if (pg.d) x.stroke(new Path2D(pg.d));
+    wrap.lastChild.textContent = `Seite ${i + 1} von ${L.pages.length}`;
+  });
+  const mw = $('#missWrap'), m = [...L.missing];
+  mw.hidden = !m.length;
+  $('#miss').innerHTML = m.map(c => { const i = ALL.indexOf(c); return i < 0 ? `<button class="chip" disabled title="Dieses Zeichen kann nicht trainiert werden">${esc(c)}</button>` : `<button class="chip" data-i="${i}">${esc(c)}</button>` }).join('');
+  const any = Object.keys(G).length || Object.keys(Wd).length;
+  $('#pInfo').textContent = any ? `${L.pages.length} ${L.pages.length === 1 ? 'Seite' : 'Seiten'} · ${L.chars} Zeichen in deiner Schrift · ${L.wordsUsed} ganze Wörter übernommen` : 'Noch keine Handschrift trainiert – fang in Schritt 1 an.';
+  const mt = measText();
+  $('#measInfo').textContent = mt ? (s.meas ? 'Gemessen: ' : 'Verfügbar: ') + mt : 'Noch keine Messung – schreib in Schritt 1 unter „Sätze“ ein paar Sätze.';
+  $('#meas').disabled = !mt;
+  $('#gap').disabled = $('#ws').disabled = L.useM;
+}
+$('#miss').addEventListener('click', e => { const b = e.target.closest('.chip[data-i]'); if (b) { tab('train'); pick(+b.dataset.i, 'c') } });
+
+$('#write').addEventListener('input', e => {
+  if (e.target.id === 'txt') { LS.set('hs.text.v1', e.target.value); $('#sampleNote').hidden = true }
+  outs(); persist(); schedule();
+});
+$('#write').addEventListener('change', e => {
+  if (e.target.id === 'fmt') { $('#customRow').hidden = e.target.value !== 'custom' }
+  persist(); schedule();
+});
+$('#fText').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    $('#txt').value = await f.text(); LS.set('hs.text.v1', $('#txt').value); $('#sampleNote').hidden = true;
+    say('#wMsg', `„${f.name}“ geladen.`); schedule();
+  } catch (er) { say('#wMsg', 'Die Datei konnte nicht gelesen werden.', true) }
+};
+$('#bShuffle').onclick = () => { seed = Math.floor(Math.random() * 1e9); LS.set('hs.seed', seed); render() };
+
+let libP = null;
+function loadLib() {
+  if (window.PDFLib) return Promise.resolve(window.PDFLib);
+  return libP || (libP = new Promise((ok, no) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
+    sc.onload = () => ok(window.PDFLib);
+    sc.onerror = () => { libP = null; no(new Error('lib')) };
+    document.head.appendChild(sc);
+  }));
+}
+$('#fPdf').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  say('#wMsg', 'PDF wird gelesen …');
+  try {
+    const P = await loadLib(), bytes = new Uint8Array(await f.arrayBuffer());
+    const doc = await P.PDFDocument.load(bytes, { ignoreEncryption: true });
+    const sizes = doc.getPages().map(p => { const { width, height } = p.getSize(); return [width, height] });
+    if (!sizes.length) throw new Error('leer');
+    custom = { bytes, sizes, name: f.name };
+    $('#pdfName').textContent = `${f.name} · ${sizes.length} ${sizes.length === 1 ? 'Seite' : 'Seiten'}`;
+    $('#paper').value = 'blank';
+    say('#wMsg', 'PDF geladen. Passe Rand oben und Zeilenabstand an die Linien deiner Seite an.');
+    render();
+  } catch (er) {
+    say('#wMsg', er && er.message === 'lib' ? 'Die PDF-Bibliothek lädt nur mit Internetverbindung.' : 'Diese PDF konnte nicht geöffnet werden.', true);
+  }
+};
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+$('#bPdf').onclick = async () => {
+  const s = S(); s.text = $('#txt').value;
+  if (s.fmt === 'custom' && !custom) { say('#wMsg', 'Bitte zuerst eine PDF wählen – oder ein anderes Format.', true); return }
+  const L = layout(s);
+  if (!L.chars) { say('#wMsg', 'Es gibt noch nichts zu schreiben: trainiere zuerst die Zeichen deines Textes.', true); return }
+  const btn = $('#bPdf'); btn.disabled = true; say('#wMsg', 'PDF wird erstellt …');
+  try {
+    const P = await loadLib();
+    const doc = s.fmt === 'custom' ? await P.PDFDocument.load(custom.bytes, { ignoreEncryption: true }) : await P.PDFDocument.create();
+    const ink = P.rgb(...hex(s.ink));
+    L.pages.forEach(pg => {
+      const page = pg.src != null ? doc.getPage(pg.src) : doc.addPage([pg.w, pg.h]);
+      for (const [x1, y1, x2, y2, t] of templateLines(pg, s, L.lineH)) page.drawLine({ start: { x: x1, y: pg.h - y1 }, end: { x: x2, y: pg.h - y2 }, thickness: 0.5, color: P.rgb(...LC[t]) });
+      if (!pg.d) return;
+      if (P.setLineJoin && P.LineJoinStyle) page.pushOperators(P.setLineJoin(P.LineJoinStyle.Round));
+      page.drawSvgPath(pg.d, { x: 0, y: pg.h, borderColor: ink, borderWidth: s.pw, borderLineCap: P.LineCapStyle ? P.LineCapStyle.Round : undefined });
+    });
+    doc.setTitle('Handschrift'); doc.setCreator('Handschrift-Schreiber');
+    const bytes = await doc.save();
+    const ok = await saveFile('handschrift.pdf', new Blob([bytes], { type: 'application/pdf' }));
+    say('#wMsg', ok ? `PDF mit ${L.pages.length} ${L.pages.length === 1 ? 'Seite' : 'Seiten'} gespeichert. Jetzt in GoodNotes importieren.` : 'Speichern abgebrochen.');
+  } catch (er) {
+    say('#wMsg', er && er.message === 'lib' ? 'Die PDF-Bibliothek lädt nur mit Internetverbindung. Bitte online versuchen.' : 'Die PDF konnte nicht erstellt werden.', true);
+  }
+  btn.disabled = false;
+};
+
+/* ---------- start ---------- */
+outs();
+$('#customRow').hidden = $('#fmt').value !== 'custom';
+const firstOpen = nextNeeded(ALL.length - 1);
+idx.c = firstOpen === -1 ? 0 : firstOpen;
+const ro = new ResizeObserver(() => { if (!$('#train').hidden) sizeTC(); else schedule() });
+ro.observe(document.body);
+refreshTrain();
+tab(location.hash === '#schreiben' ? 'write' : 'train');
+if (document.fonts) document.fonts.ready.then(() => { drawTC() });
+}
+</script>
+</body>
+</html>
