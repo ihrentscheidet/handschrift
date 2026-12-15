@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Handschrift-Schreiber</title>
-<meta name="claude:search" content="Ein Werkzeug, das die eigene Handschrift lernt: Man schreibt Buchstaben, häufige Wörter und kurze Sätze mit Stift, Finger oder Maus auf ein liniertes Feld; aus den Sätzen misst die Seite die eigenen Buchstaben- und Wortabstände. Danach lädt man einen Text hoch, und die Seite setzt ihn in dieser Handschrift als durchgehende Vektor-Striche auf liniertes, kariertes oder leeres Papier. Das Ergebnis wird als PDF zum Import in GoodNotes oder andere Notiz-Apps gespeichert. Auch bekannt als Handschrift-Generator oder Text-zu-Handschrift.">
+<meta name="claude:search" content="Ein Werkzeug, das die eigene Handschrift lernt: Man schreibt Buchstaben, häufige Wörter und kurze Sätze mit Stift, Finger oder Maus auf ein liniertes Feld; aus den Sätzen misst die Seite die eigenen Buchstaben- und Wortabstände. Danach lädt man einen Text hoch, und die Seite setzt ihn in dieser Handschrift als durchgehende Vektor-Striche auf liniertes, kariertes oder leeres Papier. Das Ergebnis wird als PDF oder als .goodnotes-Datei mit echten Stift-Strichen zum Import in GoodNotes gespeichert. Auch bekannt als Handschrift-Generator oder Text-zu-Handschrift.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -99,7 +99,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 <header class="band">
  <div class="in">
   <h1>Handschrift-Schreiber</h1>
-  <p>Bring dem Werkzeug deine Schrift bei, lade einen Text hoch – es schreibt ihn mit durchgehenden Strichen auf ein PDF, das du in GoodNotes importierst.</p>
+  <p>Bring dem Werkzeug deine Schrift bei, lade einen Text hoch – es schreibt ihn mit durchgehenden Strichen als PDF oder .goodnotes-Datei für GoodNotes.</p>
   <nav class="tabs" role="tablist">
    <button id="tabTrain" role="tab" aria-selected="true" aria-controls="train"><span class="st">Schritt 1 · </span>Handschrift trainieren</button>
    <button id="tabWrite" role="tab" aria-selected="false" aria-controls="write"><span class="st">Schritt 2 · </span>Text schreiben</button>
@@ -161,9 +161,13 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     </div>
 
     <h3>Papier</h3>
-    <div class="f"><label for="fmt">Format</label><select id="fmt"><option value="a4">A4 hoch</option><option value="a4q">A4 quer</option><option value="letter">US Letter</option><option value="custom">Eigene PDF …</option></select><span></span></div>
+    <div class="f"><label for="fmt">Format</label><select id="fmt"><option value="a4">A4 hoch</option><option value="a4q">A4 quer</option><option value="letter">US Letter</option><option value="custom">Eigene PDF …</option><option value="gn">GoodNotes-Vorlage …</option></select><span></span></div>
     <div id="customRow" hidden>
      <div class="row" style="margin-top:4px"><label class="b">PDF wählen<input type="file" id="fPdf" accept="application/pdf,.pdf" hidden></label><span class="small mute" id="pdfName">Exportiere die Seite in GoodNotes als PDF und lade sie hier hoch.</span></div>
+    </div>
+    <div id="gnRow" hidden>
+     <div class="row" style="margin-top:4px"><label class="b">.goodnotes wählen<input type="file" id="fGn" accept=".goodnotes,application/zip" hidden></label><span class="small mute" id="gnName">Lege in GoodNotes ein Notizbuch mit einer leeren Seite in deinem Papier an, exportiere es als .goodnotes und lade es hier hoch.</span></div>
+     <label class="chk"><input type="checkbox" id="gnKeep"> Vorhandene Schrift auf der Seite behalten</label>
     </div>
     <div class="f"><label for="paper">Vorlage</label><select id="paper"><option value="ruled">Liniert</option><option value="grid">Kariert</option><option value="blank">Blanko</option></select><span></span></div>
     <label class="chk"><input type="checkbox" id="mline" checked> Rote Randlinie</label>
@@ -192,10 +196,12 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
      <div><h2>Vorschau</h2><div class="small mute" id="pInfo"></div></div>
      <div class="row" style="margin:0">
       <button class="b" id="bShuffle">Neu mischen</button>
+      <button class="b" id="bGn">Als .goodnotes speichern</button>
       <button class="b p" id="bPdf">PDF für GoodNotes speichern</button>
      </div>
     </div>
     <div class="msg" id="wMsg" role="status"></div>
+    <div class="row" id="gnPages" style="margin:0 0 12px"></div>
     <div id="pages"></div>
     <div class="howto">
      <b>So kommt es in GoodNotes</b>
@@ -204,6 +210,13 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
       <li>In GoodNotes: <i>+ Neu → Importieren</i> und die PDF wählen – oder in „Dateien“ teilen → GoodNotes.</li>
       <li>Für eine vorhandene Seite: in GoodNotes als PDF exportieren, oben bei Format „Eigene PDF“ hochladen, Ränder und Zeilenabstand an deine Linien anpassen.</li>
      </ol>
+     <b>Als .goodnotes (Test)</b>
+     <ol>
+      <li>In GoodNotes ein Notizbuch mit einer Seite in deinem Papier anlegen und als .goodnotes exportieren.</li>
+      <li>Oben bei Format „GoodNotes-Vorlage“ diese Datei wählen.</li>
+      <li>„Als .goodnotes speichern“ und die Datei in GoodNotes importieren. Die Schrift sind dann echte Striche: radierbar, verschiebbar, mit dem Lasso auswählbar.</li>
+     </ol>
+     <span class="mute small">Das .goodnotes-Format ist nicht offiziell dokumentiert. Der Export ist aus einer echten Datei nachgebaut und kann mit GoodNotes-Updates aufhören zu funktionieren – die PDF ist der sichere Weg.</span><br>
      <span class="mute small">Die Schrift besteht aus echten Vektor-Linien und bleibt bei jedem Zoom scharf. GoodNotes zeigt sie wie jede importierte PDF als Hintergrund – du kannst darüber weiterschreiben, die Striche selbst aber nicht radieren.</span>
     </div>
    </div>
@@ -559,7 +572,7 @@ const IDS = ['fmt', 'paper', 'lsp', 'mt', 'ml', 'mr', 'mb', 'sz', 'gap', 'ws', '
 const UNITS = { lsp: ' mm', mt: ' mm', ml: ' mm', mr: ' mm', mb: ' mm', sz: ' %', gap: ' %', ws: ' %', slant: '°', vary: ' %', pw: ' pt' };
 $('#inks').innerHTML = INKS.map(([n, c], i) => `<label title="${n}"><input type="radio" name="ink" value="${c}" id="ink${i}"${i === 1 ? ' checked' : ''} aria-label="${n}"><span style="background:${c}"></span></label>`).join('');
 const saved = obj(LS.get('hs.settings.v1', {}));
-for (const id of IDS) if (saved[id] != null && (id !== 'fmt' || saved.fmt !== 'custom')) $('#' + id).value = saved[id];
+for (const id of IDS) if (saved[id] != null && (id !== 'fmt' || (saved.fmt !== 'custom' && saved.fmt !== 'gn'))) $('#' + id).value = saved[id];
 if (saved.ink) { const r = [...document.querySelectorAll('[name=ink]')].find(r => r.value === saved.ink); if (r) r.checked = true }
 if (saved.mline === false) $('#mline').checked = false;
 if (saved.meas === false) $('#meas').checked = false;
@@ -577,6 +590,7 @@ function persist() { LS.set('hs.settings.v1', S()) }
 
 const SIZES = { a4: [595.28, 841.89], a4q: [841.89, 595.28], letter: [612, 792] };
 function pageSize(i, s) {
+  if (s.fmt === 'gn' && gn) return gn.size;
   if (s.fmt === 'custom' && custom && custom.sizes.length) return custom.sizes[Math.min(i, custom.sizes.length - 1)];
   return SIZES[s.fmt] || SIZES.a4;
 }
@@ -604,7 +618,7 @@ function layout(s) {
   };
   const newPage = () => {
     const i = pages.length, [w, h] = pageSize(i, s);
-    pg = { w, h, d: '', src: s.fmt === 'custom' && custom && i < custom.sizes.length ? i : null };
+    pg = { w, h, d: '', st: [], dot: em * 0.03, src: s.fmt === 'gn' && gn ? -1 : s.fmt === 'custom' && custom && i < custom.sizes.length ? i : null };
     pages.push(pg);
     left = s.ml * MM; right = w - s.mr * MM; bottom = h - s.mb * MM; y = s.mt * MM + lineH;
     newLine(true);
@@ -626,7 +640,7 @@ function layout(s) {
         let X = px * sc * em, Y = py * sc * em; X -= Y * sl;
         return [ox + X * c - Y * sn + amp * Math.sin(k * 0.7 + ph), by + X * sn + Y * c + dy + amp * Math.cos(k * 0.9 + ph)];
       });
-      d += strokeD(pts, em * 0.03);
+      d += strokeD(pts, em * 0.03); pg.st.push(pts);
     }
     pg.d += d;
     return smp.w * sc * em;
@@ -695,7 +709,7 @@ function render() {
     x.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
     x.fillStyle = '#fff'; x.fillRect(0, 0, pg.w, pg.h);
     for (const [x1, y1, x2, y2, t] of templateLines(pg, s, L.lineH)) { x.strokeStyle = css(LC[t]); x.lineWidth = 0.5; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke() }
-    if (pg.src != null) { x.fillStyle = '#eef1f8'; x.fillRect(0, 0, pg.w, 22); x.fillStyle = '#596079'; x.font = '11px Figtree, sans-serif'; x.fillText(`Hintergrund: Seite ${pg.src + 1} deiner PDF (in der Vorschau nicht sichtbar)`, 10, 15) }
+    if (pg.src != null) { x.fillStyle = '#eef1f8'; x.fillRect(0, 0, pg.w, 22); x.fillStyle = '#596079'; x.font = '11px Figtree, sans-serif'; x.fillText(pg.src < 0 ? 'Hintergrund: Papier deiner GoodNotes-Vorlage (in der Vorschau nicht sichtbar)' : `Hintergrund: Seite ${pg.src + 1} deiner PDF (in der Vorschau nicht sichtbar)`, 10, 15) }
     x.strokeStyle = s.ink; x.lineWidth = s.pw; x.lineCap = 'round'; x.lineJoin = 'round';
     if (pg.d) x.stroke(new Path2D(pg.d));
     wrap.lastChild.textContent = `Seite ${i + 1} von ${L.pages.length}`;
@@ -714,10 +728,11 @@ $('#miss').addEventListener('click', e => { const b = e.target.closest('.chip[da
 
 $('#write').addEventListener('input', e => {
   if (e.target.id === 'txt') { LS.set('hs.text.v1', e.target.value); $('#sampleNote').hidden = true }
+  $('#gnPages').textContent = '';
   outs(); persist(); schedule();
 });
 $('#write').addEventListener('change', e => {
-  if (e.target.id === 'fmt') { $('#customRow').hidden = e.target.value !== 'custom' }
+  if (e.target.id === 'fmt') { $('#customRow').hidden = e.target.value !== 'custom'; $('#gnRow').hidden = e.target.value !== 'gn'; $('#gnPages').textContent = '' }
   persist(); schedule();
 });
 $('#fText').onchange = async e => {
@@ -769,7 +784,7 @@ $('#bPdf').onclick = async () => {
     const doc = s.fmt === 'custom' ? await P.PDFDocument.load(custom.bytes, { ignoreEncryption: true }) : await P.PDFDocument.create();
     const ink = P.rgb(...hex(s.ink));
     L.pages.forEach(pg => {
-      const page = pg.src != null ? doc.getPage(pg.src) : doc.addPage([pg.w, pg.h]);
+      const page = pg.src != null && pg.src >= 0 ? doc.getPage(pg.src) : doc.addPage([pg.w, pg.h]);
       for (const [x1, y1, x2, y2, t] of templateLines(pg, s, L.lineH)) page.drawLine({ start: { x: x1, y: pg.h - y1 }, end: { x: x2, y: pg.h - y2 }, thickness: 0.5, color: P.rgb(...LC[t]) });
       if (!pg.d) return;
       if (P.setLineJoin && P.LineJoinStyle) page.pushOperators(P.setLineJoin(P.LineJoinStyle.Round));
@@ -785,9 +800,252 @@ $('#bPdf').onclick = async () => {
   btn.disabled = false;
 };
 
+/* ---------- GoodNotes (.goodnotes) ----------
+   Eine .goodnotes-Datei ist ein ZIP. Die Striche einer Seite liegen in notes/<id> als
+   Folge längenpräfixierter Protobuf-Datensätze: je ein Metadaten-Satz und ein Strich-Satz.
+   Die Strich-Geometrie ist mit Apples LZ4-Format ("bv41") gepackt und enthält ein kleines
+   Binärformat: Vorlage "vuA(v)A(S(uu))A(S(uuuu))vA(f)" = Version, Breite, Segment-Typen,
+   Startpunkt, quadratische Kurven (Kontrollpunkt, Endpunkt), Version, leere Liste.
+   Das Format ist nicht offiziell dokumentiert und aus einer echten Datei abgeleitet. */
+let gn = null; // {files: {name: Uint8Array}, order: [names], size: [w,h], name}
+let zipP = null;
+function loadZip() {
+  if (window.JSZip) return Promise.resolve(window.JSZip);
+  return zipP || (zipP = new Promise((ok, no) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+    sc.onload = () => ok(window.JSZip);
+    sc.onerror = () => { zipP = null; no(new Error('lib')) };
+    document.head.appendChild(sc);
+  }));
+}
+const PB = {
+  varint(b, i) { let r = 0, m = 1, c; do { c = b[i++]; r += (c & 127) * m; m *= 128 } while (c & 128); return [r, i] },
+  parse(b) {
+    const out = []; let i = 0;
+    while (i < b.length) {
+      let k; [k, i] = PB.varint(b, i);
+      const f = Math.floor(k / 8), wt = k & 7; let v;
+      if (wt === 0) [v, i] = PB.varint(b, i);
+      else if (wt === 1) { v = b.subarray(i, i + 8); i += 8 }
+      else if (wt === 5) { v = b.subarray(i, i + 4); i += 4 }
+      else if (wt === 2) { let n; [n, i] = PB.varint(b, i); v = b.subarray(i, i + n); i += n }
+      else throw new Error('pb');
+      if (i > b.length) throw new Error('pb');
+      out.push([f, wt, v]);
+    }
+    return out;
+  },
+  records(b) { const out = []; let i = 0; while (i < b.length) { let n; [n, i] = PB.varint(b, i); out.push(b.subarray(i, i + n)); i += n } return out },
+  vint(n) { const a = []; while (n >= 128) { a.push(n % 128 | 128); n = Math.floor(n / 128) } a.push(n); return a },
+  vbig(n) { const a = []; n = BigInt(n); while (n >= 128n) { a.push(Number(n & 127n) | 128); n >>= 7n } a.push(Number(n)); return a },
+  // fields: [f, 'v'|'s'|'b'|'m'|'f32'|'big', value]
+  enc(fields) {
+    const a = [];
+    for (const [f, t, v] of fields) {
+      if (t === 'v' || t === 'big') { a.push(...PB.vint(f * 8)); a.push(...(t === 'big' ? PB.vbig(v) : PB.vint(v))) }
+      else if (t === 'f32') { a.push(...PB.vint(f * 8 + 5)); const x = new Uint8Array(4); new DataView(x.buffer).setFloat32(0, v, true); a.push(...x) }
+      else { const by = t === 's' ? new TextEncoder().encode(v) : t === 'm' ? PB.enc(v) : v; a.push(...PB.vint(f * 8 + 2), ...PB.vint(by.length)); for (const x of by) a.push(x) }
+    }
+    return Uint8Array.from(a);
+  },
+  rec(msg) { return Uint8Array.from([...PB.vint(msg.length), ...msg]) },
+  str(v) { try { return new TextDecoder('utf-8', { fatal: true }).decode(v) } catch (e) { return null } }
+};
+const cat = arrs => { const n = arrs.reduce((a, x) => a + x.length, 0), o = new Uint8Array(n); let i = 0; for (const x of arrs) { o.set(x, i); i += x.length } return o };
+function bv41(raw) { // LZ4-Block nur aus Literalen: gültig und ohne Kompressor
+  const n = raw.length, blk = [];
+  blk.push(Math.min(n, 15) << 4);
+  if (n >= 15) { let r = n - 15; while (r >= 255) { blk.push(255); r -= 255 } blk.push(r) }
+  const block = cat([Uint8Array.from(blk), raw]);
+  const h = new Uint8Array(12); const dv = new DataView(h.buffer);
+  h.set([98, 118, 52, 49]); dv.setUint32(4, n, true); dv.setUint32(8, block.length, true);
+  return cat([h, block, Uint8Array.from([98, 118, 52, 36])]);
+}
+function strokeBody(pts, w, dot) {
+  const P = pts.length === 1 ? [pts[0], [pts[0][0] + dot, pts[0][1] - dot * 0.4]] : pts;
+  const curves = [];
+  if (P.length === 2) curves.push([(P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2, P[1][0], P[1][1]]);
+  else {
+    for (let i = 1; i < P.length - 1; i++) curves.push([P[i][0], P[i][1], (P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2]);
+    const l = P[P.length - 1]; curves.push([l[0], l[1], l[0], l[1]]);
+  }
+  const tpl = new TextEncoder().encode('vuA(v)A(S(uu))A(S(uuuu))vA(f)');
+  const nTypes = curves.length + 1, size = 8 + tpl.length + 1 + 2 + 4 + 4 + 2 * nTypes + 4 + 8 + 4 + 16 * curves.length + 2 + 4;
+  const b = new Uint8Array(size), dv = new DataView(b.buffer); let o = 0;
+  b.set([116, 112, 108, 0]); dv.setUint32(4, size, true); b.set(tpl, 8); o = 8 + tpl.length + 1;
+  dv.setUint16(o, 2, true); o += 2; dv.setFloat32(o, w, true); o += 4;
+  dv.setUint32(o, nTypes, true); o += 4; dv.setUint16(o, 0, true); o += 2;
+  for (let i = 1; i < nTypes; i++) { dv.setUint16(o, 1, true); o += 2 }
+  dv.setUint32(o, 1, true); o += 4; dv.setFloat32(o, P[0][0], true); dv.setFloat32(o + 4, P[0][1], true); o += 8;
+  dv.setUint32(o, curves.length, true); o += 4;
+  for (const c of curves) { for (const v of c) { dv.setFloat32(o, v, true); o += 4 } }
+  dv.setUint16(o, 1, true); o += 2; dv.setUint32(o, 0, true); o += 4;
+  return b;
+}
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16))).toUpperCase();
+const rand32 = () => crypto.getRandomValues(new Uint32Array(1))[0];
+const UUIDRE = /^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/;
+
+async function readGoodnotes(file) {
+  const Z = await loadZip(), zip = await Z.loadAsync(await file.arrayBuffer());
+  const files = {}, order = [];
+  for (const name of Object.keys(zip.files)) { if (zip.files[name].dir) continue; files[name] = await zip.files[name].async('uint8array'); order.push(name) }
+  const notesIdx = files['index.notes.pb'], ev = files['index.events.pb'];
+  if (!notesIdx || !ev) throw new Error('kein goodnotes');
+  const pages = PB.records(notesIdx).map(r => PB.str(PB.parse(r).find(x => x[0] === 2)[2]));
+  if (!pages.length || !files[pages[0]]) throw new Error('keine Seite');
+  // Seitengröße: Nachricht mit Feld 8 = {1: f32 Breite, 2: f32 Höhe}
+  let size = null;
+  const walk = (b, d) => {
+    if (size || d > 3) return;
+    let p; try { p = PB.parse(b) } catch (e) { return }
+    for (const [f, wt, v] of p) {
+      if (wt !== 2 || !v.length) continue;
+      if (f === 8 && v.length === 10) {
+        try { const q = PB.parse(v); if (q.length === 2 && q[0][1] === 5 && q[1][1] === 5) { const dv = new DataView(v.buffer, v.byteOffset); const w = dv.getFloat32(1, true), h = dv.getFloat32(6, true); if (w > 50 && h > 50 && w < 5000 && h < 5000) { size = [w, h]; return } } } catch (e) { }
+      }
+      if (PB.str(v) === null) walk(v, d + 1);
+    }
+  };
+  for (const r of PB.records(ev)) { walk(r, 0); if (size) break }
+  // Gerät-ID, Zähler und Reihenfolge aus vorhandenen Strichen übernehmen
+  let device = null, seq = 0, z = 0, strokes = 0;
+  for (const r of PB.records(files[pages[0]])) {
+    for (const [f, wt, v] of PB.parse(r)) {
+      if (f === 9 && wt === 0) seq = Math.max(seq, v);
+      if (f === 7 && wt === 2) {
+        strokes++;
+        for (const [f2, wt2, v2] of PB.parse(v)) if (f2 === 7 && wt2 === 2) { const a = PB.parse(PB.parse(v2)[0][2]); const o = a.find(x => x[0] === 1); if (o) z = Math.max(z, o[2]) }
+      }
+    }
+  }
+  device = readDevice(files[pages[0]]) || readDevice(ev);
+  return { files, order, page: pages[0], size: size || [612, 792], device, seq, z, strokes, name: file.name };
+}
+function readDevice(b) { // Feld 8 (64-Bit) als Dezimal-String
+  for (const r of PB.records(b)) {
+    let i = 0;
+    while (i < r.length) {
+      let k; [k, i] = PB.varint(r, i);
+      const f = Math.floor(k / 8), wt = k & 7;
+      if (wt === 0) {
+        let n = 0n, s = 0n, c; do { c = r[i++]; n |= BigInt(c & 127) << s; s += 7n } while (c & 128);
+        if (f === 8 || f === 13 || f === 14 || f === 15 || f === 17) { if (n > 1000000000000000n) return n.toString() }
+      } else if (wt === 1) i += 8; else if (wt === 5) i += 4;
+      else if (wt === 2) { let n; [n, i] = PB.varint(r, i); i += n } else break;
+    }
+  }
+  return null;
+}
+function buildGoodnotes(pg, s, keep) {
+  const files = {}, enc = new TextEncoder();
+  // Alle Dokument-, Seiten-, Notiz- und Anhang-IDs neu vergeben (erste 34 Zeichen, damit
+  // abgeleitete IDs wie ...CF00 / ...CFFF zusammen bleiben).
+  const ids = new Set();
+  for (const name of ['index.events.pb', 'index.notes.pb', 'index.attachments.pb', 'index.search.pb']) {
+    if (!gn.files[name]) continue;
+    for (const r of PB.records(gn.files[name])) { const f1 = PB.parse(r).find(x => x[0] === 1); const t = f1 && PB.str(f1[2]); if (t && UUIDRE.test(t)) ids.add(t.slice(0, 34)) }
+  }
+  const map = [...ids].map(p => [enc.encode(p), enc.encode(uuid().slice(0, 34))]);
+  const remap = b => {
+    let out = null;
+    for (const [a, c] of map) {
+      for (let i = 0; i <= b.length - 34; i++) {
+        if (b[i] !== a[0]) continue;
+        let k = 1; while (k < 34 && b[i + k] === a[k]) k++;
+        if (k === 34) { if (!out) out = b = Uint8Array.from(b); b.set(c, i); i += 33 }
+      }
+    }
+    return b;
+  };
+  const remapName = n => { let t = n; for (const [a, c] of map) t = t.split(new TextDecoder().decode(a)).join(new TextDecoder().decode(c)); return t };
+  // neue Striche
+  const recs = keep ? [gn.files[gn.page]] : [];
+  const col = hex(s.ink), color = [];
+  col.forEach((v, i) => { if (v > 0) color.push([i + 1, 'f32', v]) }); color.push([4, 'f32', 1]);
+  const dev = gn.device || '4328356643956234811';
+  let seq = (gn.seq || 2500000) + 1, z = (gn.z || 0) + 1;
+  for (const pts of pg.st) {
+    const id = uuid(), r = rand32(), ver = [[1, 'v', 2], [2, 'v', r]];
+    recs.push(PB.rec(PB.enc([[1, 's', id], [2, 'm', ver], [8, 'big', dev], [9, 'v', seq++], [14, 'v', 5381], [16, 'v', 24]])));
+    recs.push(PB.rec(PB.enc([[7, 'm', [
+      [1, 's', id], [2, 'b', bv41(strokeBody(pts, s.pw, pg.dot))], [4, 'm', color], [6, 'b', new Uint8Array(0)],
+      [7, 'm', [[1, 'm', [[1, 'v', z++], [2, 'v', rand32()]]]]], [9, 'b', new Uint8Array(0)], [15, 'm', ver],
+      [20, 'b', new Uint8Array(0)], [21, 'v', 24]]]])));
+  }
+  // Ohne alte Schrift: die alte Handschrift-Erkennung der Seite weglassen, GoodNotes erkennt neu.
+  const searchName = 'search/' + gn.page.slice(6);
+  const drop = n => !keep && n === searchName && gn.files['index.search.pb'];
+  for (const name of gn.order) {
+    if (drop(name)) continue;
+    let data = name === gn.page ? cat(recs) : gn.files[name];
+    if (!keep && name === 'index.search.pb') data = cat(PB.records(data).filter(r => { const f2 = PB.parse(r).find(x => x[0] === 2); return !f2 || PB.str(f2[2]) !== searchName }).map(r => PB.rec(r)));
+    files[remapName(name)] = name === 'thumbnail.jpg' ? data : remap(data);
+  }
+  return { files, order: gn.order.filter(n => !drop(n)).map(remapName) };
+}
+function thumbJpeg(pg, s) {
+  return new Promise(ok => {
+    const c = document.createElement('canvas'), k = 500 / pg.w;
+    c.width = 500; c.height = Math.round(pg.h * k);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    x.scale(k, k); x.strokeStyle = s.ink; x.lineWidth = s.pw; x.lineCap = 'round'; x.lineJoin = 'round';
+    if (pg.d) x.stroke(new Path2D(pg.d));
+    c.toBlob(b => b ? b.arrayBuffer().then(a => ok(new Uint8Array(a))) : ok(null), 'image/jpeg', 0.85);
+  });
+}
+$('#fGn').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  say('#wMsg', 'GoodNotes-Datei wird gelesen …');
+  try {
+    gn = await readGoodnotes(f);
+    $('#gnName').textContent = `${f.name} · Seite ${Math.round(gn.size[0])} × ${Math.round(gn.size[1])} pt · ${gn.strokes} vorhandene Striche`;
+    $('#fmt').value = 'gn'; $('#customRow').hidden = true; $('#gnRow').hidden = false;
+    say('#wMsg', 'Vorlage geladen. Passe Rand oben und Zeilenabstand an die Linien deines Papiers an.');
+    persist(); render();
+  } catch (er) {
+    gn = null;
+    say('#wMsg', er && er.message === 'lib' ? 'Die ZIP-Bibliothek lädt nur mit Internetverbindung.' : 'Das ist keine lesbare .goodnotes-Datei (eine Seite, aus GoodNotes exportiert).', true);
+  }
+};
+async function gnFile(L, s, i, Z) {
+  const pg = L.pages[i], out = buildGoodnotes(pg, s, $('#gnKeep').checked && i === 0);
+  const th = await thumbJpeg(pg, s);
+  const zip = new Z();
+  for (const name of out.order) zip.file(name, name === 'thumbnail.jpg' && th ? th : out.files[name], { createFolders: false });
+  return zip.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: 'application/zip' });
+}
+async function gnSave(i) {
+  const s = S(); s.text = $('#txt').value; s.fmt = 'gn';
+  const L = layout(s);
+  if (!L.chars) { say('#wMsg', 'Es gibt noch nichts zu schreiben: trainiere zuerst die Zeichen deines Textes.', true); return }
+  const n = L.pages.length;
+  if (i == null && n > 1) {
+    $('#gnPages').innerHTML = L.pages.map((p, k) => `<button class="b" data-p="${k}">Seite ${k + 1} als .goodnotes</button>`).join('');
+    say('#wMsg', `Der Text braucht ${n} Seiten. Jede Seite wird eine eigene .goodnotes-Datei – speichere sie einzeln.`);
+    return;
+  }
+  i = i || 0;
+  say('#wMsg', '.goodnotes wird erstellt …');
+  try {
+    const Z = await loadZip(), blob = await gnFile(L, s, i, Z);
+    const ok = await saveFile(n > 1 ? `handschrift-${i + 1}.goodnotes` : 'handschrift.goodnotes', blob);
+    say('#wMsg', ok ? `${n > 1 ? `Seite ${i + 1}` : '.goodnotes-Datei'} gespeichert. In GoodNotes über „Importieren“ öffnen.` : 'Speichern abgebrochen.');
+  } catch (er) {
+    say('#wMsg', er && er.message === 'lib' ? 'Die ZIP-Bibliothek lädt nur mit Internetverbindung.' : 'Die .goodnotes-Datei konnte nicht erstellt werden.', true);
+  }
+}
+$('#bGn').onclick = () => {
+  if (!gn) { $('#fmt').value = 'gn'; $('#gnRow').hidden = false; $('#customRow').hidden = true; say('#wMsg', 'Wähle zuerst eine GoodNotes-Vorlage: eine Seite mit deinem Papier, in GoodNotes als .goodnotes exportiert.', true); return }
+  gnSave(null);
+};
+$('#gnPages').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) gnSave(+b.dataset.p) });
+
 /* ---------- start ---------- */
 outs();
 $('#customRow').hidden = $('#fmt').value !== 'custom';
+$('#gnRow').hidden = $('#fmt').value !== 'gn';
 const firstOpen = nextNeeded(ALL.length - 1);
 idx.c = firstOpen === -1 ? 0 : firstOpen;
 const ro = new ResizeObserver(() => { if (!$('#train').hidden) sizeTC(); else schedule() });
