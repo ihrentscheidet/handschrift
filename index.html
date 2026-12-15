@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Handschrift-Schreiber</title>
-<meta name="claude:search" content="Ein Werkzeug, das die eigene Handschrift lernt: Man schreibt Buchstaben, häufige Wörter und kurze Sätze mit Stift, Finger oder Maus auf ein liniertes Feld; aus den Sätzen misst die Seite die eigenen Buchstaben- und Wortabstände. Danach lädt man einen Text hoch, und die Seite setzt ihn in dieser Handschrift als durchgehende Vektor-Striche auf liniertes, kariertes oder leeres Papier. Das Ergebnis wird als PDF oder als .goodnotes-Datei mit echten Stift-Strichen zum Import in GoodNotes gespeichert. Auch bekannt als Handschrift-Generator oder Text-zu-Handschrift.">
+<meta name="claude:search" content="Ein Werkzeug, das die eigene Handschrift lernt: Man schreibt Buchstaben, häufige Wörter und kurze Sätze mit Stift, Finger oder Maus auf ein liniertes Feld; aus den Sätzen misst die Seite die eigenen Buchstaben- und Wortabstände. Danach lädt man einen Text hoch, und die Seite setzt ihn in dieser Handschrift als durchgehende Vektor-Striche auf liniertes, kariertes oder leeres Papier. Das Ergebnis wird auf liniertem, kariertem oder gepunktetem Papier, auch im GoodNotes-A5-Papier, als PDF oder als .goodnotes-Datei mit echten Stift-Strichen gespeichert. Auch bekannt als Handschrift-Generator oder Text-zu-Handschrift.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -25,7 +25,7 @@ header p{margin:6px 0 18px;max-width:62ch;color:#dfe5ff}
 .tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 .tabs button:focus-visible{outline:3px solid #ffd2c8;outline-offset:2px}
 main{padding-block:clamp(20px,3vw,36px)}
-section[hidden]{display:none}
+[hidden]{display:none!important}
 .grid{display:grid;gap:clamp(18px,3vw,36px);grid-template-columns:minmax(0,1fr)}
 @media(min-width:960px){#train .grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}#write .grid{grid-template-columns:minmax(0,380px) minmax(0,1fr)}}
 h2{font-size:22px;line-height:1.2;margin:0 0 6px}
@@ -70,8 +70,9 @@ button:disabled{opacity:.5;cursor:default}
 .msg{min-height:1.5em;font-size:15px;margin-top:8px}
 .msg.err{color:light-dark(#b3261e,#ff8a80)}
 textarea{width:100%;min-height:170px;font:16px/1.5 Figtree,sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
-.f{display:grid;grid-template-columns:9em minmax(0,1fr) 3.6em;gap:8px;align-items:center;margin:6px 0}
-.f output{font-size:14px;text-align:right;color:var(--mute)}
+.f{display:grid;grid-template-columns:9em minmax(0,1fr) 4.2em;gap:8px;align-items:center;margin:6px 0}
+.f output{font-size:14px;text-align:right;color:var(--mute);white-space:nowrap}
+.f select{grid-column:2/4}
 select,input[type=number]{font:16px Figtree,sans-serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 input[type=range]{width:100%;accent-color:var(--blue);min-height:32px}
 .sw{display:flex;gap:8px;flex-wrap:wrap}
@@ -161,7 +162,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     </div>
 
     <h3>Papier</h3>
-    <div class="f"><label for="fmt">Format</label><select id="fmt"><option value="a4">A4 hoch</option><option value="a4q">A4 quer</option><option value="letter">US Letter</option><option value="custom">Eigene PDF …</option><option value="gn">GoodNotes-Vorlage …</option></select><span></span></div>
+    <div class="f"><label for="fmt">Format</label><select id="fmt"><option value="a4">A4 hoch</option><option value="a4q">A4 quer</option><option value="gn">GoodNotes A5 (gelb)</option><option value="letter">US Letter</option><option value="custom">Eigene PDF …</option><option value="gnc">Eigene GoodNotes-Vorlage …</option></select><span></span></div>
     <div id="customRow" hidden>
      <div class="row" style="margin-top:4px"><label class="b">PDF wählen<input type="file" id="fPdf" accept="application/pdf,.pdf" hidden></label><span class="small mute" id="pdfName">Exportiere die Seite in GoodNotes als PDF und lade sie hier hoch.</span></div>
     </div>
@@ -169,8 +170,8 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
      <div class="row" style="margin-top:4px"><label class="b">.goodnotes wählen<input type="file" id="fGn" accept=".goodnotes,application/zip" hidden></label><span class="small mute" id="gnName">Lege in GoodNotes ein Notizbuch mit einer leeren Seite in deinem Papier an, exportiere es als .goodnotes und lade es hier hoch.</span></div>
      <label class="chk"><input type="checkbox" id="gnKeep"> Vorhandene Schrift auf der Seite behalten</label>
     </div>
-    <div class="f"><label for="paper">Vorlage</label><select id="paper"><option value="ruled">Liniert</option><option value="grid">Kariert</option><option value="blank">Blanko</option></select><span></span></div>
-    <label class="chk"><input type="checkbox" id="mline" checked> Rote Randlinie</label>
+    <div class="f"><label for="paper">Vorlage</label><select id="paper"><option value="ruled">Liniert</option><option value="grid">Kariert</option><option value="dots">Gepunktet</option><option value="blank">Blanko</option></select><span></span></div>
+    <label class="chk" id="mlineRow"><input type="checkbox" id="mline" checked> Rote Randlinie</label>
     <div class="f"><label for="lsp">Zeilenabstand</label><input type="range" id="lsp" min="5" max="14" step="0.1" value="8.5"><output for="lsp"></output></div>
     <div class="f"><label for="mt">Rand oben</label><input type="range" id="mt" min="5" max="60" step="1" value="25"><output for="mt"></output></div>
     <div class="f"><label for="ml">Rand links</label><input type="range" id="ml" min="5" max="50" step="1" value="25"><output for="ml"></output></div>
@@ -212,8 +213,8 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
      </ol>
      <b>Als .goodnotes (Test)</b>
      <ol>
-      <li>In GoodNotes ein Notizbuch mit einer Seite in deinem Papier anlegen und als .goodnotes exportieren.</li>
-      <li>Oben bei Format „GoodNotes-Vorlage“ diese Datei wählen.</li>
+      <li>Format „GoodNotes A5 (gelb)“ und Vorlage Liniert, Kariert oder Gepunktet wählen – die Schrift liegt dann genau auf den Linien.</li>
+      <li>Für anderes Papier: in GoodNotes eine leere Seite als .goodnotes exportieren und bei Format „Eigene GoodNotes-Vorlage“ wählen.</li>
       <li>„Als .goodnotes speichern“ und die Datei in GoodNotes importieren. Die Schrift sind dann echte Striche: radierbar, verschiebbar, mit dem Lasso auswählbar.</li>
      </ol>
      <span class="mute small">Das .goodnotes-Format ist nicht offiziell dokumentiert. Der Export ist aus einer echten Datei nachgebaut und kann mit GoodNotes-Updates aufhören zu funktionieren – die PDF ist der sichere Weg.</span><br>
@@ -572,7 +573,7 @@ const IDS = ['fmt', 'paper', 'lsp', 'mt', 'ml', 'mr', 'mb', 'sz', 'gap', 'ws', '
 const UNITS = { lsp: ' mm', mt: ' mm', ml: ' mm', mr: ' mm', mb: ' mm', sz: ' %', gap: ' %', ws: ' %', slant: '°', vary: ' %', pw: ' pt' };
 $('#inks').innerHTML = INKS.map(([n, c], i) => `<label title="${n}"><input type="radio" name="ink" value="${c}" id="ink${i}"${i === 1 ? ' checked' : ''} aria-label="${n}"><span style="background:${c}"></span></label>`).join('');
 const saved = obj(LS.get('hs.settings.v1', {}));
-for (const id of IDS) if (saved[id] != null && (id !== 'fmt' || (saved.fmt !== 'custom' && saved.fmt !== 'gn'))) $('#' + id).value = saved[id];
+for (const id of IDS) if (saved[id] != null && (id !== 'fmt' || (saved.fmt !== 'custom' && saved.fmt !== 'gnc'))) $('#' + id).value = saved[id];
 if (saved.ink) { const r = [...document.querySelectorAll('[name=ink]')].find(r => r.value === saved.ink); if (r) r.checked = true }
 if (saved.mline === false) $('#mline').checked = false;
 if (saved.meas === false) $('#meas').checked = false;
@@ -585,12 +586,18 @@ function S() {
   o.mline = $('#mline').checked; o.meas = $('#meas').checked;
   return o;
 }
-function outs() { for (const id of IDS) { const o = document.querySelector(`output[for=${id}]`); if (o) o.textContent = $('#' + id).value + UNITS[id] } }
+function outs() {
+  for (const id of IDS) { const o = document.querySelector(`output[for=${id}]`); if (o) o.textContent = $('#' + id).value + UNITS[id] }
+  const g = gnGeo(S());
+  if (g) { const n = Math.max(1, Math.round($('#lsp').value * MM / g.step)); document.querySelector('output[for=lsp]').textContent = n === 1 ? (g.n ? '1 Linie' : '1 Raster') : `${n} ${g.n ? 'Linien' : 'Raster'}` }
+  $('#mlineRow').hidden = $('#fmt').value === 'gn';
+}
 function persist() { LS.set('hs.settings.v1', S()) }
 
 const SIZES = { a4: [595.28, 841.89], a4q: [841.89, 595.28], letter: [612, 792] };
 function pageSize(i, s) {
-  if (s.fmt === 'gn' && gn) return gn.size;
+  if (s.fmt === 'gn') return [GNP.w, GNP.h];
+  if (s.fmt === 'gnc' && gn) return gn.size;
   if (s.fmt === 'custom' && custom && custom.sizes.length) return custom.sizes[Math.min(i, custom.sizes.length - 1)];
   return SIZES[s.fmt] || SIZES.a4;
 }
@@ -606,7 +613,9 @@ const hasMeas = () => M.lg.length >= 3 && M.wg.length >= 2;
 
 function layout(s) {
   const r = rng(seed), v = s.vary / 100;
-  const lineH = s.lsp * MM, em = lineH * s.sz / 100, sl = Math.tan(s.slant * Math.PI / 180);
+  const geo = gnGeo(s);
+  const lineH = geo ? geo.step * Math.max(1, Math.round(s.lsp * MM / geo.step)) : s.lsp * MM;
+  const em = lineH * s.sz / 100, sl = Math.tan(s.slant * Math.PI / 180);
   const useM = s.meas && hasMeas();
   const lgap = () => useM ? Math.max(-0.05, M.lg[Math.floor(r() * M.lg.length)] + (r() - 0.5) * 0.02 * v) * em : em * s.gap / 100;
   const wgap = () => useM ? Math.max(0.12, M.wg[Math.floor(r() * M.wg.length)]) * em : em * (0.34 + r() * 0.08) * s.ws / 100;
@@ -618,9 +627,13 @@ function layout(s) {
   };
   const newPage = () => {
     const i = pages.length, [w, h] = pageSize(i, s);
-    pg = { w, h, d: '', st: [], dot: em * 0.03, src: s.fmt === 'gn' && gn ? -1 : s.fmt === 'custom' && custom && i < custom.sizes.length ? i : null };
+    pg = { w, h, d: '', st: [], dot: em * 0.03, src: s.fmt === 'gnc' && gn ? -1 : s.fmt === 'custom' && custom && i < custom.sizes.length ? i : null };
     pages.push(pg);
     left = s.ml * MM; right = w - s.mr * MM; bottom = h - s.mb * MM; y = s.mt * MM + lineH;
+    if (geo) { // Grundlinie genau auf die Linien bzw. Punkte des GoodNotes-Papiers legen
+      y = geo.y0 + geo.step * Math.max(0, Math.ceil((s.mt * MM + em * 0.9 - geo.y0) / geo.step - 1e-6));
+      if (geo.n) bottom = Math.min(bottom, geo.y0 + (geo.n - 1) * geo.step + 0.5);
+    }
     newLine(true);
   };
   const choose = (key, list) => {
@@ -673,23 +686,51 @@ function layout(s) {
     newLine();
   }
   while (pages.length > 1 && !pages[pages.length - 1].d) pages.pop();
-  return { pages, missing, lineH, chars, wordsUsed, useM };
+  return { pages, missing, lineH, chars, wordsUsed, useM, geo };
 }
 
-function templateLines(pg, s, lineH) {
-  const L = [];
-  if (pg.src != null) return L;
-  if (s.paper === 'ruled') {
-    for (let y = s.mt * MM + lineH; y <= pg.h - 6 * MM; y += lineH) L.push([0, y, pg.w, y, 'b']);
-  } else if (s.paper === 'grid') {
-    const st = lineH / 2, oy = (s.mt * MM + lineH) % st;
-    for (let y = oy; y <= pg.h; y += st) L.push([0, y, pg.w, y, 'g']);
-    for (let x = (s.ml * MM) % st; x <= pg.w; x += st) L.push([x, 0, x, pg.h, 'g']);
+/* GoodNotes-Papier „A5 gelb“, ausgemessen aus den Vorlagen (PDF 419,53 × 595,28 pt, in GoodNotes ×1,8333). */
+const GK = 769.1383056640625 / 419.53;
+const GNP = {
+  w: 769.1383056640625, h: 1091.3466796875, bg: [0.972549, 0.96862745, 0.9137255], col: [0.8156863, 0.8235294, 0.827451], lw: 0.5 * GK,
+  ruled: { y0: 50.25 * GK, step: 17.5 * GK, n: 31, file: 'liniert' },
+  grid: { y0: 15.75 * GK, x0: 15.75 * GK, step: 16 * GK, file: 'kariert' },
+  dots: { y0: 0, x0: 0, step: 16 * GK, r: 0.5 * GK, file: 'gepunktet' }
+};
+const gnGeo = s => s.fmt === 'gn' ? GNP[{ ruled: 1, grid: 1, dots: 1 }[s.paper] ? s.paper : 'ruled'] : null;
+function paperItems(pg, s, lineH) {
+  const P = { bg: null, lines: [], dots: [] };
+  if (pg.src != null) return P;
+  const g = gnGeo(s);
+  if (g) {
+    const c = GNP.col, lw = GNP.lw;
+    P.bg = GNP.bg;
+    if (g.n) for (let i = 0; i < g.n; i++) { const y = g.y0 + i * g.step; P.lines.push([0, y, pg.w, y, c, lw]) }
+    else if (g.r) { for (let y = g.y0; y <= pg.h - 5; y += g.step) for (let x = g.x0; x <= pg.w - 5; x += g.step) P.dots.push([x, y, g.r, c]) }
+    else {
+      for (let y = g.y0; y <= pg.h; y += g.step) P.lines.push([0, y, pg.w, y, c, lw]);
+      for (let x = g.x0; x <= pg.w; x += g.step) P.lines.push([x, 0, x, pg.h, c, lw]);
+    }
+    return P;
   }
-  if (s.mline && s.paper !== 'blank') { const x = s.ml * MM - 3 * MM; L.push([x, 0, x, pg.h, 'r']) }
-  return L;
+  const st = lineH / 2, oy = (s.mt * MM + lineH) % st, ox = (s.ml * MM) % st;
+  if (s.paper === 'ruled') {
+    for (let y = s.mt * MM + lineH; y <= pg.h - 6 * MM; y += lineH) P.lines.push([0, y, pg.w, y, LC.b, 0.5]);
+  } else if (s.paper === 'grid') {
+    for (let y = oy; y <= pg.h; y += st) P.lines.push([0, y, pg.w, y, LC.g, 0.5]);
+    for (let x = ox; x <= pg.w; x += st) P.lines.push([x, 0, x, pg.h, LC.g, 0.5]);
+  } else if (s.paper === 'dots') {
+    for (let y = oy; y <= pg.h; y += st) for (let x = ox; x <= pg.w; x += st) P.dots.push([x, y, 0.7, LC.d]);
+  }
+  if (s.mline && s.paper !== 'blank') { const x = s.ml * MM - 3 * MM; P.lines.push([x, 0, x, pg.h, LC.r, 0.5]) }
+  return P;
 }
-const LC = { b: [0.62, 0.74, 0.91], g: [0.78, 0.84, 0.93], r: [0.93, 0.45, 0.45] };
+function drawPaper(x, P, pg) {
+  x.fillStyle = P.bg ? css(P.bg) : '#fff'; x.fillRect(0, 0, pg.w, pg.h);
+  for (const [x1, y1, x2, y2, c, lw] of P.lines) { x.strokeStyle = css(c); x.lineWidth = lw; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke() }
+  if (P.dots.length) { x.fillStyle = css(P.dots[0][3]); x.beginPath(); for (const [cx, cy, r] of P.dots) { x.moveTo(cx + r, cy); x.arc(cx, cy, r, 0, 6.2832) } x.fill() }
+}
+const LC = { b: [0.62, 0.74, 0.91], g: [0.78, 0.84, 0.93], d: [0.6, 0.66, 0.78], r: [0.93, 0.45, 0.45] };
 const css = c => `rgb(${c.map(v => Math.round(v * 255)).join(',')})`;
 
 let timer = 0;
@@ -707,8 +748,7 @@ function render() {
     c.width = Math.round(cw * dpr); c.height = Math.round(pg.h * k * dpr);
     const x = c.getContext('2d');
     x.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
-    x.fillStyle = '#fff'; x.fillRect(0, 0, pg.w, pg.h);
-    for (const [x1, y1, x2, y2, t] of templateLines(pg, s, L.lineH)) { x.strokeStyle = css(LC[t]); x.lineWidth = 0.5; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke() }
+    drawPaper(x, paperItems(pg, s, L.lineH), pg);
     if (pg.src != null) { x.fillStyle = '#eef1f8'; x.fillRect(0, 0, pg.w, 22); x.fillStyle = '#596079'; x.font = '11px Figtree, sans-serif'; x.fillText(pg.src < 0 ? 'Hintergrund: Papier deiner GoodNotes-Vorlage (in der Vorschau nicht sichtbar)' : `Hintergrund: Seite ${pg.src + 1} deiner PDF (in der Vorschau nicht sichtbar)`, 10, 15) }
     x.strokeStyle = s.ink; x.lineWidth = s.pw; x.lineCap = 'round'; x.lineJoin = 'round';
     if (pg.d) x.stroke(new Path2D(pg.d));
@@ -718,7 +758,7 @@ function render() {
   mw.hidden = !m.length;
   $('#miss').innerHTML = m.map(c => { const i = ALL.indexOf(c); return i < 0 ? `<button class="chip" disabled title="Dieses Zeichen kann nicht trainiert werden">${esc(c)}</button>` : `<button class="chip" data-i="${i}">${esc(c)}</button>` }).join('');
   const any = Object.keys(G).length || Object.keys(Wd).length;
-  $('#pInfo').textContent = any ? `${L.pages.length} ${L.pages.length === 1 ? 'Seite' : 'Seiten'} · ${L.chars} Zeichen in deiner Schrift · ${L.wordsUsed} ganze Wörter übernommen` : 'Noch keine Handschrift trainiert – fang in Schritt 1 an.';
+  $('#pInfo').textContent = any ? `${L.pages.length} ${L.pages.length === 1 ? 'Seite' : 'Seiten'} · ${L.chars} Zeichen in deiner Schrift · ${L.wordsUsed} ganze Wörter übernommen${L.geo ? ` · ${L.lineH / L.geo.step < 1.5 ? (L.geo.n ? 'auf jeder Linie' : 'jede Zeile ein Raster') : `alle ${Math.round(L.lineH / L.geo.step)} ${L.geo.n ? 'Linien' : 'Raster'}`}` : ''}` : 'Noch keine Handschrift trainiert – fang in Schritt 1 an.';
   const mt = measText();
   $('#measInfo').textContent = mt ? (s.meas ? 'Gemessen: ' : 'Verfügbar: ') + mt : 'Noch keine Messung – schreib in Schritt 1 unter „Sätze“ ein paar Sätze.';
   $('#meas').disabled = !mt;
@@ -732,7 +772,13 @@ $('#write').addEventListener('input', e => {
   outs(); persist(); schedule();
 });
 $('#write').addEventListener('change', e => {
-  if (e.target.id === 'fmt') { $('#customRow').hidden = e.target.value !== 'custom'; $('#gnRow').hidden = e.target.value !== 'gn'; $('#gnPages').textContent = '' }
+  if (e.target.id === 'fmt') {
+    const v = e.target.value;
+    $('#customRow').hidden = v !== 'custom'; $('#gnRow').hidden = v !== 'gnc'; $('#gnPages').textContent = '';
+    if ((v === 'gn' || v === 'gnc') && +$('#pw').value < 1.5) $('#pw').value = 2; // GoodNotes-Seiten sind groß: dickerer Stift
+    if (v === 'gn' && $('#paper').value === 'blank') $('#paper').value = 'ruled';
+  }
+  outs();
   persist(); schedule();
 });
 $('#fText').onchange = async e => {
@@ -785,7 +831,10 @@ $('#bPdf').onclick = async () => {
     const ink = P.rgb(...hex(s.ink));
     L.pages.forEach(pg => {
       const page = pg.src != null && pg.src >= 0 ? doc.getPage(pg.src) : doc.addPage([pg.w, pg.h]);
-      for (const [x1, y1, x2, y2, t] of templateLines(pg, s, L.lineH)) page.drawLine({ start: { x: x1, y: pg.h - y1 }, end: { x: x2, y: pg.h - y2 }, thickness: 0.5, color: P.rgb(...LC[t]) });
+      const pp = paperItems(pg, s, L.lineH);
+      if (pp.bg) page.drawRectangle({ x: 0, y: 0, width: pg.w, height: pg.h, color: P.rgb(...pp.bg) });
+      for (const [x1, y1, x2, y2, c, lw] of pp.lines) page.drawLine({ start: { x: x1, y: pg.h - y1 }, end: { x: x2, y: pg.h - y2 }, thickness: lw, color: P.rgb(...c) });
+      for (const [cx, cy, r, c] of pp.dots) page.drawCircle({ x: cx, y: pg.h - cy, size: r, color: P.rgb(...c) });
       if (!pg.d) return;
       if (P.setLineJoin && P.LineJoinStyle) page.pushOperators(P.setLineJoin(P.LineJoinStyle.Round));
       page.drawSvgPath(pg.d, { x: 0, y: pg.h, borderColor: ink, borderWidth: s.pw, borderLineCap: P.LineCapStyle ? P.LineCapStyle.Round : undefined });
@@ -938,14 +987,14 @@ function readDevice(b) { // Feld 8 (64-Bit) als Dezimal-String
   }
   return null;
 }
-function buildGoodnotes(pg, s, keep) {
+function buildGoodnotes(T, pg, s, keep) {
   const files = {}, enc = new TextEncoder();
   // Alle Dokument-, Seiten-, Notiz- und Anhang-IDs neu vergeben (erste 34 Zeichen, damit
   // abgeleitete IDs wie ...CF00 / ...CFFF zusammen bleiben).
   const ids = new Set();
   for (const name of ['index.events.pb', 'index.notes.pb', 'index.attachments.pb', 'index.search.pb']) {
-    if (!gn.files[name]) continue;
-    for (const r of PB.records(gn.files[name])) { const f1 = PB.parse(r).find(x => x[0] === 1); const t = f1 && PB.str(f1[2]); if (t && UUIDRE.test(t)) ids.add(t.slice(0, 34)) }
+    if (!T.files[name]) continue;
+    for (const r of PB.records(T.files[name])) { const f1 = PB.parse(r).find(x => x[0] === 1); const t = f1 && PB.str(f1[2]); if (t && UUIDRE.test(t)) ids.add(t.slice(0, 34)) }
   }
   const map = [...ids].map(p => [enc.encode(p), enc.encode(uuid().slice(0, 34))]);
   const remap = b => {
@@ -961,11 +1010,11 @@ function buildGoodnotes(pg, s, keep) {
   };
   const remapName = n => { let t = n; for (const [a, c] of map) t = t.split(new TextDecoder().decode(a)).join(new TextDecoder().decode(c)); return t };
   // neue Striche
-  const recs = keep ? [gn.files[gn.page]] : [];
+  const recs = keep ? [T.files[T.page]] : [];
   const col = hex(s.ink), color = [];
   col.forEach((v, i) => { if (v > 0) color.push([i + 1, 'f32', v]) }); color.push([4, 'f32', 1]);
-  const dev = gn.device || '4328356643956234811';
-  let seq = (gn.seq || 2500000) + 1, z = (gn.z || 0) + 1;
+  const dev = T.device || '4328356643956234811';
+  let seq = (T.seq || 2500000) + 1, z = (T.z || 0) + 1;
   for (const pts of pg.st) {
     const id = uuid(), r = rand32(), ver = [[1, 'v', 2], [2, 'v', r]];
     recs.push(PB.rec(PB.enc([[1, 's', id], [2, 'm', ver], [8, 'big', dev], [9, 'v', seq++], [14, 'v', 5381], [16, 'v', 24]])));
@@ -975,22 +1024,22 @@ function buildGoodnotes(pg, s, keep) {
       [20, 'b', new Uint8Array(0)], [21, 'v', 24]]]])));
   }
   // Ohne alte Schrift: die alte Handschrift-Erkennung der Seite weglassen, GoodNotes erkennt neu.
-  const searchName = 'search/' + gn.page.slice(6);
-  const drop = n => !keep && n === searchName && gn.files['index.search.pb'];
-  for (const name of gn.order) {
+  const searchName = 'search/' + T.page.slice(6);
+  const drop = n => !keep && n === searchName && T.files['index.search.pb'];
+  for (const name of T.order) {
     if (drop(name)) continue;
-    let data = name === gn.page ? cat(recs) : gn.files[name];
+    let data = name === T.page ? cat(recs) : T.files[name];
     if (!keep && name === 'index.search.pb') data = cat(PB.records(data).filter(r => { const f2 = PB.parse(r).find(x => x[0] === 2); return !f2 || PB.str(f2[2]) !== searchName }).map(r => PB.rec(r)));
     files[remapName(name)] = name === 'thumbnail.jpg' ? data : remap(data);
   }
-  return { files, order: gn.order.filter(n => !drop(n)).map(remapName) };
+  return { files, order: T.order.filter(n => !drop(n)).map(remapName) };
 }
-function thumbJpeg(pg, s) {
+function thumbJpeg(pg, s, lineH) {
   return new Promise(ok => {
     const c = document.createElement('canvas'), k = 500 / pg.w;
     c.width = 500; c.height = Math.round(pg.h * k);
-    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-    x.scale(k, k); x.strokeStyle = s.ink; x.lineWidth = s.pw; x.lineCap = 'round'; x.lineJoin = 'round';
+    const x = c.getContext('2d');
+    x.scale(k, k); drawPaper(x, paperItems(pg, s, lineH), pg); x.strokeStyle = s.ink; x.lineWidth = s.pw; x.lineCap = 'round'; x.lineJoin = 'round';
     if (pg.d) x.stroke(new Path2D(pg.d));
     c.toBlob(b => b ? b.arrayBuffer().then(a => ok(new Uint8Array(a))) : ok(null), 'image/jpeg', 0.85);
   });
@@ -1001,7 +1050,9 @@ $('#fGn').onchange = async e => {
   try {
     gn = await readGoodnotes(f);
     $('#gnName').textContent = `${f.name} · Seite ${Math.round(gn.size[0])} × ${Math.round(gn.size[1])} pt · ${gn.strokes} vorhandene Striche`;
-    $('#fmt').value = 'gn'; $('#customRow').hidden = true; $('#gnRow').hidden = false;
+    $('#fmt').value = 'gnc'; $('#customRow').hidden = true; $('#gnRow').hidden = false;
+    if (+$('#pw').value < 1.5) $('#pw').value = 2;
+    outs();
     say('#wMsg', 'Vorlage geladen. Passe Rand oben und Zeilenabstand an die Linien deines Papiers an.');
     persist(); render();
   } catch (er) {
@@ -1009,15 +1060,23 @@ $('#fGn').onchange = async e => {
     say('#wMsg', er && er.message === 'lib' ? 'Die ZIP-Bibliothek lädt nur mit Internetverbindung.' : 'Das ist keine lesbare .goodnotes-Datei (eine Seite, aus GoodNotes exportiert).', true);
   }
 };
-async function gnFile(L, s, i, Z) {
-  const pg = L.pages[i], out = buildGoodnotes(pg, s, $('#gnKeep').checked && i === 0);
-  const th = await thumbJpeg(pg, s);
+const tplCache = {};
+async function builtinTpl(name) {
+  if (tplCache[name]) return tplCache[name];
+  const r = await fetch(`templates/${name}.goodnotes`);
+  if (!r.ok) throw new Error('tpl');
+  const buf = await r.arrayBuffer();
+  return (tplCache[name] = await readGoodnotes({ name: name + '.goodnotes', arrayBuffer: async () => buf }));
+}
+async function gnFile(T, L, s, i, Z) {
+  const pg = L.pages[i], out = buildGoodnotes(T, pg, s, s.fmt === 'gnc' && $('#gnKeep').checked && i === 0);
+  const th = await thumbJpeg(pg, s, L.lineH);
   const zip = new Z();
   for (const name of out.order) zip.file(name, name === 'thumbnail.jpg' && th ? th : out.files[name], { createFolders: false });
   return zip.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: 'application/zip' });
 }
 async function gnSave(i) {
-  const s = S(); s.text = $('#txt').value; s.fmt = 'gn';
+  const s = S(); s.text = $('#txt').value;
   const L = layout(s);
   if (!L.chars) { say('#wMsg', 'Es gibt noch nichts zu schreiben: trainiere zuerst die Zeichen deines Textes.', true); return }
   const n = L.pages.length;
@@ -1029,15 +1088,24 @@ async function gnSave(i) {
   i = i || 0;
   say('#wMsg', '.goodnotes wird erstellt …');
   try {
-    const Z = await loadZip(), blob = await gnFile(L, s, i, Z);
+    const Z = await loadZip(), T = s.fmt === 'gnc' ? gn : await builtinTpl(gnGeo(s).file);
+    const blob = await gnFile(T, L, s, i, Z);
     const ok = await saveFile(n > 1 ? `handschrift-${i + 1}.goodnotes` : 'handschrift.goodnotes', blob);
     say('#wMsg', ok ? `${n > 1 ? `Seite ${i + 1}` : '.goodnotes-Datei'} gespeichert. In GoodNotes über „Importieren“ öffnen.` : 'Speichern abgebrochen.');
   } catch (er) {
-    say('#wMsg', er && er.message === 'lib' ? 'Die ZIP-Bibliothek lädt nur mit Internetverbindung.' : 'Die .goodnotes-Datei konnte nicht erstellt werden.', true);
+    say('#wMsg', er && er.message === 'lib' ? 'Die ZIP-Bibliothek lädt nur mit Internetverbindung.' : er && er.message === 'tpl' ? 'Die eingebauten GoodNotes-Vorlagen gibt es nur auf ihrentscheidet.github.io/handschrift – hier „Eigene GoodNotes-Vorlage“ nutzen.' : 'Die .goodnotes-Datei konnte nicht erstellt werden.', true);
   }
 }
 $('#bGn').onclick = () => {
-  if (!gn) { $('#fmt').value = 'gn'; $('#gnRow').hidden = false; $('#customRow').hidden = true; say('#wMsg', 'Wähle zuerst eine GoodNotes-Vorlage: eine Seite mit deinem Papier, in GoodNotes als .goodnotes exportiert.', true); return }
+  const f = $('#fmt').value;
+  if (f === 'gnc' && !gn) { say('#wMsg', 'Wähle zuerst deine GoodNotes-Vorlage: eine Seite mit deinem Papier, in GoodNotes als .goodnotes exportiert.', true); return }
+  if (f !== 'gn' && f !== 'gnc') {
+    $('#fmt').value = 'gn'; if ($('#paper').value === 'blank') $('#paper').value = 'ruled';
+    if (+$('#pw').value < 1.5) $('#pw').value = 2;
+    $('#customRow').hidden = $('#gnRow').hidden = true; outs(); persist(); render();
+    say('#wMsg', 'Format auf „GoodNotes A5 (gelb)“ umgestellt, damit die Schrift auf dem GoodNotes-Papier sitzt. Prüfe die Vorschau und tippe nochmal.');
+    return;
+  }
   gnSave(null);
 };
 $('#gnPages').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) gnSave(+b.dataset.p) });
@@ -1045,7 +1113,7 @@ $('#gnPages').addEventListener('click', e => { const b = e.target.closest('[data
 /* ---------- start ---------- */
 outs();
 $('#customRow').hidden = $('#fmt').value !== 'custom';
-$('#gnRow').hidden = $('#fmt').value !== 'gn';
+$('#gnRow').hidden = $('#fmt').value !== 'gnc';
 const firstOpen = nextNeeded(ALL.length - 1);
 idx.c = firstOpen === -1 ? 0 : firstOpen;
 const ro = new ResizeObserver(() => { if (!$('#train').hidden) sizeTC(); else schedule() });
