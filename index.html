@@ -103,7 +103,6 @@ button.ic{min-width:44px;justify-content:center;padding:8px 12px;font-size:20px;
 .cheat summary::before{content:'▸';font-size:14px;transition:transform .15s}
 .cheat[open] summary::before{transform:rotate(90deg)}
 .cheat[open] summary{margin-bottom:8px}
-#aiBox summary{border-color:var(--hot);color:var(--hot)}
 .cheat table{border-collapse:collapse;width:100%}
 .cheat td{padding:3px 6px 3px 0;vertical-align:top}
 .cheat code{font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 4px;white-space:nowrap}
@@ -184,7 +183,10 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
      <label class="b">Datei hochladen<input type="file" id="fText" accept=".txt,.md,.text,text/plain" hidden></label>
      <button class="b" id="bDemo">Beispiel-Lernzettel</button>
      <button class="b" id="bDemoM">Beispiel Mathe</button>
+     <button class="b" id="bAi">Formatierungs-Prompt kopieren</button>
     </div>
+    <div class="msg" id="pMsg" role="status"></div>
+    <textarea id="pOut" readonly hidden style="min-height:150px;font-size:13px;margin-top:6px" aria-label="Formatierungs-Prompt"></textarea>
     <details class="cheat">
      <summary>Lernzettel-Zeichen</summary>
      <table>
@@ -227,22 +229,6 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
       <tr><td colspan="2" class="mute">Mathe-Zeichen zeichnet die Seite selbst. Hast du ein Zeichen wie π trainiert, nimmt sie deins.</td></tr>
       <tr><td><code>\#</code></td><td>Zeichen normal schreiben</td></tr>
      </table>
-    </details>
-    <details class="cheat" id="aiBox">
-     <summary>Prompt für ChatGPT &amp; Co.</summary>
-     <p class="small mute" style="margin:4px 0 8px">Der Prompt bringt einer KI alle Lernzettel-Zeichen bei. Kopiere ihn in ChatGPT, Claude oder Gemini und füge die Antwort oben ins Textfeld ein.</p>
-     <div class="f"><label for="pTopic">Thema</label><input id="pTopic" type="text" placeholder="z. B. Photosynthese" style="grid-column:2/4"></div>
-     <div class="f"><label for="pKind">Art</label><select id="pKind" style="grid-column:2/4"><option value="lz">Lernzettel</option><option value="math">Mathe / Formeln</option><option value="voc">Vokabeln / Begriffe</option><option value="sum">Zusammenfassung von meinem Stoff</option></select></div>
-     <div class="f"><label for="pLen">Länge</label><select id="pLen" style="grid-column:2/4"><option value="15">kurz (ca. 15 Zeilen)</option><option value="30" selected>mittel (ca. 30 Zeilen)</option><option value="42">eine volle Seite</option></select></div>
-     <label for="pStuff" class="small" style="display:block;margin:6px 0 4px">Mein Stoff (optional): Hefteintrag, Buchseite oder Notizen einfügen</label>
-     <textarea id="pStuff" style="min-height:70px" placeholder="Leer lassen, dann schreibt die KI selbst zum Thema."></textarea>
-     <label for="pOut" class="small" style="display:block;margin:8px 0 4px">Dein Prompt</label>
-     <textarea id="pOut" readonly style="min-height:150px;font-size:13px"></textarea>
-     <div class="row" style="margin-top:8px">
-      <button class="b p" id="bPCopy">Prompt kopieren</button>
-      <button class="b" id="bPPaste">Antwort der KI einfügen</button>
-     </div>
-     <div class="msg" id="pMsg" role="status"></div>
     </details>
     <p class="small mute">Jeder Text kommt als eigener Block auf die aktuelle Seite. Dort kannst du ihn verschieben, breiter oder schmaler ziehen und größer oder kleiner machen.</p>
 
@@ -2005,47 +1991,27 @@ Pflanzen bauen aus ==Licht, Wasser und CO_2== Zucker auf.
 
 > Merke: ohne Licht ((keine)) Photosynthese!
 !> {rot: Nicht mit der Zellatmung verwechseln!}`;
-const PROMPT_KIND = {
-  lz: t => `Schreib mir einen Lernzettel zum Thema: ${t}.`,
-  math: t => `Schreib mir einen Mathe-Lernzettel zum Thema: ${t}. Mit Formeln, einem durchgerechneten Beispiel und typischen Fehlern.`,
-  voc: t => `Schreib mir eine Lernliste mit Vokabeln oder Fachbegriffen zum Thema: ${t}. Pro Zeile: [Begriff] -> Bedeutung.`,
-  sum: t => `Fass meinen Stoff unten als Lernzettel zusammen${t ? ` (Thema: ${t})` : ''}.`
-};
-function buildPrompt() {
-  const t = $('#pTopic').value.trim() || '[THEMA]', k = $('#pKind').value, n = $('#pLen').value, stuff = $('#pStuff').value.trim();
-  return [PROMPT_KIND[k](t === '[THEMA]' && k === 'sum' ? '' : t), '', PROMPT_RULES, '', 'REGELN',
-    '- Schreib wie ein guter Lernzettel: kurze Stichpunkte statt langer Absätze.',
-    '- Benutze die Zeichen sinnvoll und sparsam: Textmarker nur für das Wichtigste, Farbe für Warnungen und Merkwörter.',
-    '- Zwischen zwei Abschnitten eine leere Zeile.',
-    `- Höchstens ${n} Zeilen.`,
-    '- Nur normale Buchstaben, Ziffern und Satzzeichen, keine seltenen Sonderzeichen.',
-    '- Gib nur den fertigen Text in einem einzigen Codeblock aus, ohne Erklärung davor oder danach.',
-    ...(stuff ? ['', 'MEIN STOFF', stuff] : [])].join('\n');
-}
-const showPrompt = () => { $('#pOut').value = buildPrompt() };
-['pTopic', 'pKind', 'pLen', 'pStuff'].forEach(id => $('#' + id).addEventListener('input', showPrompt));
-$('#pKind').addEventListener('change', showPrompt); $('#pLen').addEventListener('change', showPrompt);
-showPrompt();
-$('#bPCopy').onclick = async () => {
-  showPrompt();
-  const t = $('#pOut').value;
-  if (!$('#pTopic').value.trim() && $('#pKind').value !== 'sum') say('#pMsg', 'Tipp: trag oben ein Thema ein, sonst steht [THEMA] im Prompt.');
-  try { await navigator.clipboard.writeText(t); say('#pMsg', 'Prompt kopiert. Jetzt in ChatGPT, Claude oder Gemini einfügen.') }
-  catch (e) { const o = $('#pOut'); o.focus(); o.select(); let ok = false; try { ok = document.execCommand('copy') } catch (e2) { } say('#pMsg', ok ? 'Prompt kopiert. Jetzt in ChatGPT, Claude oder Gemini einfügen.' : 'Kopieren ist hier nicht erlaubt. Der Prompt ist markiert: tippe ihn lange an und wähle „Kopieren“.', !ok) }
-};
-$('#bPPaste').onclick = async () => {
-  try {
-    let t = (await navigator.clipboard.readText()).trim();
-    t = t.replace(/^```[^\n]*\n/, '').replace(/\n```$/, ''); // Codeblock-Zeichen entfernen
-    if (!t) { say('#pMsg', 'Die Zwischenablage ist leer. Kopiere zuerst die Antwort der KI.', true); return }
-    setDemo(t); say('#pMsg', 'Antwort eingefügt. Tippe jetzt auf „In Handschrift umwandeln“.');
-  } catch (e) { $('#txt').focus(); say('#pMsg', 'Einfügen ist hier nicht erlaubt. Tippe oben ins Textfeld und füge die Antwort dort ein.', true) }
+const FORMAT_PROMPT = `Ab jetzt schreibst du alle Texte, um die ich dich in diesem Chat bitte (Lernzettel, Zusammenfassungen, Mathe, Vokabeln …), in einem besonderen Format. ${PROMPT_RULES}
+
+REGELN
+- Schreib wie ein guter Lernzettel: kurze Stichpunkte statt langer Absätze.
+- Benutze die Zeichen sinnvoll und sparsam: Textmarker nur für das Wichtigste, Farbe für Warnungen und Merkwörter.
+- Zwischen zwei Abschnitten eine leere Zeile.
+- Eine Seite hat Platz für etwa 40 Zeilen.
+- Nur normale Buchstaben, Ziffern und Satzzeichen, keine seltenen Sonderzeichen.
+- Gib den fertigen Text immer in einem einzigen Codeblock aus, damit ich ihn leicht kopieren kann.
+
+Antworte jetzt nur mit „Verstanden“ und warte auf meine erste Aufgabe.`;
+$('#bAi').onclick = async () => {
+  const o = $('#pOut'); o.value = FORMAT_PROMPT;
+  try { await navigator.clipboard.writeText(FORMAT_PROMPT); o.hidden = true; say('#pMsg', 'Prompt kopiert. Füg ihn am Anfang eines neuen Chats bei ChatGPT, Claude oder Gemini ein.') }
+  catch (e) { o.hidden = false; o.focus(); o.select(); let ok = false; try { ok = document.execCommand('copy') } catch (e2) { } o.hidden = ok; say('#pMsg', ok ? 'Prompt kopiert. Füg ihn am Anfang eines neuen Chats bei ChatGPT, Claude oder Gemini ein.' : 'Kopieren ist hier nicht erlaubt. Der Prompt steht unten: lange antippen, „Alles auswählen“, dann „Kopieren“.', !ok) }
 };
 const setDemo = t => { $('#txt').value = t; LS.set('hs.text.v1', t); $('#txt').focus() };
 $('#bDemo').onclick = () => setDemo(DEMO);
 $('#bDemoM').onclick = () => setDemo(DEMO_M);
 
-const LOCAL = new Set(['pTopic', 'pKind', 'pLen', 'pStuff', 'pOut', 'txt', 'selTxt', 'bsize', 'bwob', 'bprof', 'imode', 'idet', 'iwob']);
+const LOCAL = new Set(['pOut', 'txt', 'selTxt', 'bsize', 'bwob', 'bprof', 'imode', 'idet', 'iwob']);
 $('#write').addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'txt') { LS.set('hs.text.v1', t.value); return }
