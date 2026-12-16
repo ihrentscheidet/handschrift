@@ -276,6 +276,8 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     <div class="f"><label for="ws">Wortabstand</label><input type="range" id="ws" min="50" max="200" step="5" value="100"><output for="ws"></output></div>
     <div class="f"><label for="slant">Neigung</label><input type="range" id="slant" min="-20" max="20" step="1" value="0"><output for="slant"></output></div>
     <div class="f"><label for="vary">Unregelmäßigkeit</label><input type="range" id="vary" min="0" max="100" step="5" value="50"><output for="vary"></output></div>
+    <div class="f"><label for="loose">Zeilen locker</label><input type="range" id="loose" min="0" max="100" step="5" value="30"><output for="loose"></output></div>
+    <p class="small mute" style="margin:-2px 0 8px">0 % = genau auf der Linie. Je höher, desto mehr wandern Zeilen, Rand und Umbrüche wie von Hand.</p>
     <div class="f"><label for="tired">Müde Hand</label><input type="range" id="tired" min="0" max="100" step="5" value="0"><output for="tired"></output></div>
     <p class="small mute" style="margin:0">Je weiter unten auf der Seite, desto schneller, schiefer und unordentlicher wird die Schrift, und die Zeilen rutschen.</p>
 
@@ -701,8 +703,8 @@ $('#tabWrite').onclick = () => tab('write');
 addEventListener('hashchange', () => tab(location.hash === '#schreiben' ? 'write' : 'train'));
 
 /* ---------- writing settings ---------- */
-const IDS = ['fmt', 'paper', 'lsp', 'mt', 'ml', 'mr', 'mb', 'sz', 'gap', 'ws', 'slant', 'vary', 'tired', 'hlc', 'pw'];
-const UNITS = { lsp: ' mm', mt: ' mm', ml: ' mm', mr: ' mm', mb: ' mm', sz: ' %', gap: ' %', ws: ' %', slant: '°', vary: ' %', tired: ' %', pw: ' pt' };
+const IDS = ['fmt', 'paper', 'lsp', 'mt', 'ml', 'mr', 'mb', 'sz', 'gap', 'ws', 'slant', 'vary', 'loose', 'tired', 'hlc', 'pw'];
+const UNITS = { lsp: ' mm', mt: ' mm', ml: ' mm', mr: ' mm', mb: ' mm', sz: ' %', gap: ' %', ws: ' %', slant: '°', vary: ' %', loose: ' %', tired: ' %', pw: ' pt' };
 $('#inks').innerHTML = INKS.map(([n, c], i) => `<label title="${n}"><input type="radio" name="ink" value="${c}" id="ink${i}"${i === 1 ? ' checked' : ''} aria-label="${n}"><span style="background:${c}"></span></label>`).join('');
 const saved = obj(LS.get('hs.settings.v1', {}));
 for (const id of IDS) if (saved[id] != null && (id !== 'fmt' || (saved.fmt !== 'custom' && saved.fmt !== 'gnc'))) $('#' + id).value = saved[id];
@@ -718,7 +720,7 @@ function S() {
   o.ink = (document.querySelector('[name=ink]:checked') || {}).value || '#1b4fd8';
   o.mline = $('#mline').checked; o.meas = $('#meas').checked; o.snap = $('#snap').checked; o.marks = $('#marks').checked;
   // alles, was die Form der Schrift ändert – wechselt es, wird neu gesetzt
-  o.key = JSON.stringify([o.fmt, o.paper, o.lsp, o.sz, o.gap, o.ws, o.slant, o.vary, o.meas, o.snap, o.mt, o.mb, o.tired, o.marks, gn ? gn.size : 0]);
+  o.key = JSON.stringify([o.fmt, o.paper, o.lsp, o.sz, o.gap, o.ws, o.slant, o.vary, o.loose, o.meas, o.snap, o.mt, o.mb, o.tired, o.marks, gn ? gn.size : 0]);
   return o;
 }
 function outs() {
@@ -937,10 +939,16 @@ function layoutText(b, s, P, tired) {
   const wgap = () => (useM ? Math.max(0.12, P.M.wg[Math.floor(r() * P.M.wg.length)]) * E : E * (0.34 + r() * 0.08) * s.ws / 100) * (1 + 0.3 * f);
   const all = [], hl = [], miss = [], missing = new Set(), offs = [0], marks = [], last = {};
   let ink = 0, cen = null, x = 0, y = 0, lx0 = 0, slope = 0, chars = 0, words = 0, left = 0, right = Math.max(b.w, E), line = 0;
+  let mDrift = 0, ldy = 0, rEdge = right; // wandernder linker Rand, Höhe auf der Linie, Umbruchstelle
+  const hum = (s.loose == null ? 30 : s.loose) / 100 * 2.2; // „Zeilen locker“: 0 = genau auf der Linie
   const startLine = () => {
     f = fat(y); v = v0 * (1 + 1.4 * f); sl = sl0 + 0.14 * f;
-    x = left + r() * E * 0.1 * v + f * (r() - 0.3) * E * 0.4; lx0 = x;
-    slope = (r() - 0.5) * (0.012 * v0 + 0.035 * f) + 0.012 * f;
+    // der Rand kriecht langsam hin und her, meist etwas nach rechts
+    mDrift = clampN(mDrift * 0.7 + (r() - 0.4) * E * 0.14 * hum, -E * 0.12, E * 0.45);
+    x = left + mDrift + r() * E * 0.1 * v * Math.min(1, hum) + f * (r() - 0.3) * E * 0.4; lx0 = x;
+    slope = (r() - 0.5) * (0.012 * v0 * Math.min(1, hum) + 0.012 * hum + 0.035 * f) + 0.012 * f;
+    ldy = (r() - 0.5) * E * 0.11 * hum;
+    rEdge = right - r() * E * 0.8 * hum; // mal früher, mal später umbrechen
   };
   // ->Text<- : jede Zeile für sich in die Mitte schieben
   const cenStart = () => { cen = { a: all.length, m: marks.length, q: miss.length, x0: lx0 } };
@@ -951,7 +959,7 @@ function layoutText(b, s, P, tired) {
     for (let i = cen.q; i < miss.length; i++) miss[i][0] += dx;
   };
   const newLine = (off, lh) => { if (cen) cenEnd(); y += lh; offs.push(off); line++; startLine(); if (cen) cenStart() };
-  const yAt = xx => y + (xx - lx0) * slope;
+  const yAt = xx => y + ldy + (xx - lx0) * slope;
   const choose = (key, list) => {
     if (!list || !list.length) return null;
     let k = Math.floor(r() * list.length);
@@ -959,21 +967,27 @@ function layoutText(b, s, P, tired) {
     last[key] = k; return list[k];
   };
   const add = pts => { if (pts.length) all.push({ p: pts, c: ink, dt: E * 0.03 }) };
-  const place = (smp, ox, by, bold, it) => {
-    const sk = sl + (it ? 0.3 : 0);
+  const place = (smp, ox, by, bold, it, word, sx = 1) => {
+    const sk = sl + (it ? 0.3 : 0), J = (word ? 0.05 : 0.02) * (0.5 + v) * E;
     const rot = (r() - 0.5) * 0.07 * v, sc = (1 + (r() - 0.5) * 0.1 * v) * (1 + 0.05 * f), dy = (r() - 0.5) * 0.05 * v * E;
     const ph = r() * 6.283, amp = 0.007 * v * E, c = Math.cos(rot), sn = Math.sin(rot);
     for (const stk of smp.s) {
-      let k = 0;
+      let k = 0, mx = 0, my = 0;
+      for (const [px, py] of stk) { mx += px; my += py } mx /= stk.length || 1; my /= stk.length || 1;
+      // jeder Teilstrich sitzt etwas anders: Versatz, Größe, Drehung
+      const jx = (r() - 0.5) * J, jy = (r() - 0.5) * J * 0.7, js = 1 + (r() - 0.5) * (word ? 0.09 : 0.04), jr = (r() - 0.5) * (word ? 0.08 : 0.03);
+      const jc = Math.cos(jr), jn = Math.sin(jr);
       const pts = stk.map(([px, py]) => {
         k++;
-        let X = px * sc * E, Y = py * sc * E; X -= Y * sk;
+        const ux = (px - mx) * js, uy = (py - my) * js;
+        px = mx + ux * jc - uy * jn; py = my + ux * jn + uy * jc;
+        let X = px * sx * sc * E + jx, Y = py * sc * E + jy; X -= Y * sk;
         return [ox + X * c - Y * sn + amp * Math.sin(k * 0.7 + ph), by + X * sn + Y * c + dy + amp * Math.cos(k * 0.9 + ph)];
       });
       add(pts);
       if (bold) add(pts.map(([px, py]) => [px + E * 0.035, py - E * 0.012])); // fett: zweimal nachgezogen
     }
-    return smp.w * sc * E;
+    return smp.w * sx * sc * E;
   };
   // Hand-Linie für Unterstreichen, Kästen, Pfeile …
   const hand = (pts, k = 1) => { const sp = Math.max(0.5, E * 0.07), A = E * 0.022 * (0.6 + v0) * (1 + 2 * f) * k; return handLine(resample(pts, sp), r, A, sp) };
@@ -1040,10 +1054,22 @@ function layoutText(b, s, P, tired) {
       const smp = c.arrow ? null : samplesFor(c.ch, P.G), sym = c.sym && !(MATH[c.ch] && smp) ? c.sym : null; // selbst trainierte Mathe-Zeichen gehen vor
       return { ch: c.ch, o: c.o, st: c.st, arrow: c.arrow, sym, s: c.arrow || sym ? null : choose(c.ch, smp) };
     };
-    const mid = ws ? [{ ch: cs, o: core[0].o, st: core[0].st, s: ws, word: true }] : core.map(one);
-    return [...cw.slice(0, a).map(one), ...mid, ...cw.slice(z).map(one)].map(gl => ({ ...gl, gap: lgap() * (gl.st.sup || gl.st.sub ? SUBK : 1) }));
+    const mid = ws ? [{ ch: cs, o: core[0].o, st: core[0].st, s: ws, word: true, sx: 0.94 + r() * 0.12 }] : core.map(one);
+    // Ziffern und Satzzeichen bekommen etwas mehr Luft, damit „30,19“ nicht zusammenklebt
+    const gapOf = gl => { let g0 = lgap(); if (/^[\d.,;:]$/.test(gl.ch)) g0 = Math.max(g0, E * 0.03) + E * 0.05; return g0 * (gl.st.sup || gl.st.sub ? SUBK : 1) };
+    return [...cw.slice(0, a).map(one), ...mid, ...cw.slice(z).map(one)].map(gl => ({ ...gl, gap: gapOf(gl) }));
   };
-  const FK = 0.68; // Größe von Zähler und Nenner
+  const FK = 0.8; // Größe von Zähler und Nenner
+  const extOf = list => { // wie weit eine Zeichenfolge über und unter die Grundlinie reicht
+    let t = 0, bt = 0;
+    for (const q of list) {
+      const k = q.st.sup || q.st.sub ? SUBK : 1, dy = (q.st.sup ? -0.42 : q.st.sub ? 0.2 : 0) * E;
+      if (q.s) { for (const st of q.s.s) for (const [, py] of st) { t = Math.min(t, py * E * k + dy); bt = Math.max(bt, py * E * k + dy) } }
+      else if (q.frac) { t = Math.min(t, -1.25 * E * k); bt = Math.max(bt, 0.55 * E * k) }
+      else t = Math.min(t, -0.75 * E * k + dy);
+    }
+    return { t: t || -0.75 * E, b: bt };
+  };
   const runW = list => list.reduce((a, q, i) => a + gW(q) + (i < list.length - 1 ? q.gap : 0), 0);
   function gW(gl) {
     const E0 = E; let w;
@@ -1051,7 +1077,7 @@ function layoutText(b, s, P, tired) {
     if (gl.frac) { const Eb = E; E = Eb * FK; w = Math.max(runW(gl.frac[0]), runW(gl.frac[1])); E = Eb; w += E * 0.3 }
     else if (gl.root) w = E * 0.62 + runW(gl.root) + E * 0.14;
     else if (gl.vec) w = runW(gl.vec) + E * 0.12;
-    else w = gl.arrow ? arrowW(gl.arrow) : gl.sym ? symW(gl.sym) : gl.s ? gl.s.w * E : E * 0.5;
+    else w = gl.arrow ? arrowW(gl.arrow) : gl.sym ? symW(gl.sym) : gl.s ? gl.s.w * E * (gl.sx || 1) : E * 0.5;
     E = E0; return w;
   }
   const drawRun = (list, x0, by) => { let x = x0; list.forEach((q, i) => { x = drawGlyph(q, x, by); if (i < list.length - 1) x += q.gap }); return x };
@@ -1062,10 +1088,10 @@ function layoutText(b, s, P, tired) {
     if (q.st.sup || q.st.sub) E *= SUBK;
     const Eb = E;
     if (q.frac) {
-      const bar = gy - Eb * 0.3; E = Eb * FK;
-      const wn = runW(q.frac[0]), wd = runW(q.frac[1]), wi = Math.max(wn, wd);
-      drawRun(q.frac[0], x + Eb * 0.15 + (wi - wn) / 2, bar - Eb * 0.14);
-      drawRun(q.frac[1], x + Eb * 0.15 + (wi - wd) / 2, bar + Eb * 0.76);
+      const bar = gy - Eb * 0.4; E = Eb * FK;
+      const wn = runW(q.frac[0]), wd = runW(q.frac[1]), wi = Math.max(wn, wd), en = extOf(q.frac[0]), ed = extOf(q.frac[1]);
+      drawRun(q.frac[0], x + Eb * 0.15 + (wi - wn) / 2 + (r() - 0.5) * Eb * 0.06, bar - Eb * 0.08 - en.b);
+      drawRun(q.frac[1], x + Eb * 0.15 + (wi - wd) / 2 + (r() - 0.5) * Eb * 0.06, bar + Eb * 0.08 - ed.t);
       E = Eb; add(hand([[x + Eb * 0.04, bar], [x + gw - Eb * 0.04, bar + (r() - 0.5) * Eb * 0.05]], 0.5));
       x += gw;
     } else if (q.root) {
@@ -1080,7 +1106,7 @@ function layoutText(b, s, P, tired) {
     else if (q.arrow) x += drawArrow(q.arrow, x, gy);
     else if (q.sym) x += drawSym(q.sym, x, gy);
     else if (!q.s) { missing.add(q.ch); miss.push([x, gy, gw]); x += gw }
-    else { x += place(q.s, x, gy, q.st.b, q.st.i); chars += [...q.ch].length; if (q.word) words++ }
+    else { x += place(q.s, x, gy, q.st.b, q.st.i, q.word, q.sx); chars += [...q.ch].length; if (q.word) words++ }
     E = E0; ink = ik;
     return x;
   }
@@ -1096,15 +1122,24 @@ function layoutText(b, s, P, tired) {
     add(hand([[xx, bar.top], [xx + k, bar.bot]], 0.6)); add(hand([[xx + E * 0.06, bar.top + E * 0.1], [xx + E * 0.06 + k, bar.bot - E * 0.05]], 0.6));
     bar = null;
   };
+  let fracPrev = false;
+  const roomFor = (lh, need) => lh >= need ? lh : g ? g.step * Math.ceil(need / g.step - 0.05) : need;
   paras.forEach((raw, pi) => {
     const pp = parsePara(raw, s.marks);
-    const mult = pp.kind === 'h' ? HEAD[pp.level] : 1, lh = lhFor(mult);
+    const mult = pp.kind === 'h' ? HEAD[pp.level] : 1, hasFrac = pp.chars.some(c => c.frac);
     E = em0 * mult;
+    let lh = lhFor(mult), lead = lh;
+    // Brüche brauchen Platz über und unter der Zeile
+    if (hasFrac) lh = lead = roomFor(lh, E * 1.6);
+    if (fracPrev) lead = roomFor(lead, em0 * 1.35);
+    // Leerzeilen: mal etwas mehr, mal etwas weniger Luft (auf Linien: ab und zu eine Zeile mehr)
+    if (!raw.trim() && pi) lead = g ? lead + (r() < 0.18 * hum ? g.step : 0) : lead * (1 + (r() - 0.45) * 0.45 * hum);
+    fracPrev = hasFrac;
     if (quote && pp.kind !== 'quote') closeQuote();
     if (bar && pp.kind !== 'bar') closeBar();
     left = pp.indent * 1.3 * em0 + (pp.kind === 'quote' || pp.kind === 'bar' ? em0 * 0.55 : 0);
     right = Math.max(left + E * 2, b.w - (pp.kind === 'quote' ? em0 * 0.45 : 0));
-    if (pi) newLine(pos, lh); else startLine();
+    if (pi) newLine(pos, lead); else startLine();
     if (pp.center) cenStart();
     if (pp.kind === 'quote' && !quote) quote = { top: y - E * 1.2 };
     if (pp.kind === 'bar' && !bar) bar = { top: y - E * 1.05 };
@@ -1136,7 +1171,7 @@ function layoutText(b, s, P, tired) {
       const ww = gl.reduce((a, q) => a + gW(q) + q.gap, 0) - (gl.length ? gl[gl.length - 1].gap : 0);
       const sp = first ? 0 : wgap();
       const pad = (gl[0].st.box && gl[0].st.box !== inBox ? E * 0.3 : 0) + (gl[0].st.cir && gl[0].st.cir !== inCir ? E * 0.38 : 0);
-      if (!first && x + sp + ww + pad > right) newLine(here, lh); else x += sp;
+      if (!first && x + sp + ww + pad > rEdge) newLine(here, lh); else x += sp;
       gl.forEach((q, i) => {
         const gw = gW(q);
         // Kasten/Kreis: etwas Platz vor und nach dem markierten Teil
