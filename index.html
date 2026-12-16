@@ -2,7 +2,15 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2747c9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Handschrift">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Handschrift-Schreiber</title>
 <meta name="claude:search" content="Ein Werkzeug, das die eigene Handschrift lernt: Man schreibt Buchstaben, häufige Wörter und kurze Sätze mit Stift, Finger oder Maus auf ein liniertes Feld; aus den Sätzen misst die Seite die eigenen Buchstaben- und Wortabstände. Danach wandelt man Texte in diese Handschrift um: Jeder Text wird ein Block aus durchgehenden Vektor-Strichen, den man wie in einem Editor auf der Seite verschiebt, breiter oder schmaler zieht und größer oder kleiner macht, mit Rückgängig, mehreren Seiten und Einrasten an den Linien. Lernzettel-Zeichen wie # Überschrift, - Stichpunkt, ==Textmarker==, [Kasten], ((Kreis)) und Pfeile werden von Hand gezeichnet; eine „müde Hand“ macht die Schrift weiter unten unordentlicher; mehrere Handschriften lassen sich als Profile speichern. Außerdem zeichnet es hochgeladene Bilder, Skizzen oder Fotos mit Linien nach, leicht zittrig wie von Hand gezeichnet. Das Ergebnis wird auf liniertem, kariertem oder gepunktetem Papier, auch im GoodNotes-A5-Papier, als PDF oder als .goodnotes-Datei mit echten Stift-Strichen gespeichert. Auch bekannt als Handschrift-Generator oder Text-zu-Handschrift.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,6 +27,12 @@ header{background:var(--band);color:#fff;padding-top:clamp(20px,3vw,36px)}
 header .in,.wrap{max-width:1240px;margin:0 auto}
 h1{font:700 clamp(40px,6vw,56px)/1.05 Caveat,"Segoe Print",cursive;margin:0}
 header p{margin:6px 0 18px;max-width:62ch;color:#dfe5ff}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.inst{font:600 15px Figtree,sans-serif;min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid #ffffff80;background:#ffffff1f;color:#fff;cursor:pointer}
+.inst:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.instHelp{background:#ffffff1a;border-radius:14px;padding:12px 16px;margin:10px 0 6px;max-width:72ch}
+.instHelp p,.instHelp li{color:#eef1ff;font-size:15px;margin:4px 0}.instHelp ol{padding-left:1.2em;margin:6px 0}
+@media(display-mode:standalone){header{padding-top:max(env(safe-area-inset-top),20px)}}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tabs button{font:600 16px Figtree,sans-serif;border:0;border-radius:12px 12px 0 0;padding:12px 20px;min-height:48px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
 .tabs{flex-wrap:nowrap}@media(max-width:560px){.tabs .st{display:none}.tabs button{flex:1;padding:12px 10px}}
@@ -69,6 +83,9 @@ button:disabled{opacity:.5;cursor:default}
 .side{background:var(--panel);border-radius:16px;padding:clamp(16px,2vw,24px)}
 .msg{min-height:1.5em;font-size:15px;margin-top:8px}
 .msg.err{color:light-dark(#b3261e,#ff8a80)}
+.learn{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px}
+.learn .stat{gap:14px}.learn .stat b{font-size:20px}
+.learn .err{color:light-dark(#b3261e,#ff8a80);margin:0}.learn .ok{color:light-dark(#1d7a3a,#7ee2a0)}
 textarea{width:100%;min-height:170px;font:16px/1.5 Figtree,sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
 .f{display:grid;grid-template-columns:9em minmax(0,1fr) 4.2em;gap:8px;align-items:center;margin:6px 0}
 .f output{font-size:14px;text-align:right;color:var(--mute);white-space:nowrap}
@@ -120,7 +137,17 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 <body>
 <header class="band">
  <div class="in">
-  <h1>Handschrift-Schreiber</h1>
+  <div class="hrow"><h1>Handschrift-Schreiber</h1><button class="inst" id="bInst" aria-expanded="false" aria-controls="instHelp" hidden>Als App installieren</button></div>
+  <div class="instHelp" id="instHelp" hidden>
+   <p><b>So kommt die Seite als App auf den Home-Bildschirm</b> – ohne Adressleiste, und sie läuft danach auch ohne Internet:</p>
+   <ol>
+    <li><b>Safari (iPad/iPhone):</b> oben auf das Teilen-Symbol (Viereck mit Pfeil nach oben) tippen → „Zum Home-Bildschirm“ → „Hinzufügen“.</li>
+    <li><b>Chrome auf dem iPad/iPhone:</b> oben rechts in der Adressleiste auf das Teilen-Symbol tippen → „Zum Home-Bildschirm“. Fehlt der Eintrag, öffne die Seite in Safari.</li>
+    <li><b>Android oder Computer (Chrome, Edge):</b> im Menü „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.</li>
+   </ol>
+   <p><b>Wichtig:</b> Die App hat auf dem iPad ihren eigenen Speicher. Exportiere vorher deine Handschrift (Schritt 1 → „Handschrift exportieren“) und importiere die Datei danach in der App.</p>
+   <button class="inst" id="bInstNo">Schließen</button>
+  </div>
   <p>Bring dem Werkzeug deine Schrift bei, wandle Texte in deine Handschrift um, schieb und skaliere sie auf der Seite – und speichere alles mit durchgehenden Strichen als PDF oder .goodnotes-Datei für GoodNotes.</p>
   <nav class="tabs" role="tablist">
    <button id="tabTrain" role="tab" aria-selected="true" aria-controls="train"><span class="st">Schritt 1 · </span>Handschrift trainieren</button>
@@ -201,6 +228,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
       <tr><td><code>?&gt; Frage</code></td><td>eingekreistes Fragezeichen vor der Zeile</td></tr>
       <tr><td><code>-&gt;Titel&lt;-</code></td><td>Zeile in die Mitte, auch <code># -&gt;Titel&lt;-</code></td></tr>
       <tr><td><code>---</code></td><td>Trennlinie (<code>===</code> doppelt, <code>~~~</code> Welle)</td></tr>
+      <tr><td><code>| a | b |</code></td><td>Tabelle von Hand, eine Zeile pro Reihe. <code>|---|---|</code> unter der ersten Reihe zieht dort eine doppelte Linie, <code>|:--:|</code> mittig, <code>|--:|</code> rechts</td></tr>
       <tr><td><code>==wichtig==</code></td><td>Textmarker</td></tr>
       <tr><td><code>==grün: Wort==</code></td><td>Textmarker in Farbe: gelb, grün, pink, blau, orange, lila, rot</td></tr>
       <tr><td><code>{rot: Text}</code></td><td>andere Stiftfarbe: rot, blau, grün, lila, orange, pink, grau, schwarz</td></tr>
@@ -271,15 +299,19 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     <h3>Schrift</h3>
     <label class="chk"><input type="checkbox" id="meas" checked> Meine gemessenen Abstände nutzen</label>
     <p class="small mute" id="measInfo" style="margin:0 0 6px"></p>
+    <div class="row" style="margin:0 0 6px"><label class="b">Aus echter Seite lernen<input type="file" id="fLearn" accept=".goodnotes,application/zip" multiple hidden></label><span class="small mute">Lade eine .goodnotes-Datei mit deinen echten Notizen hoch. Die Seite misst daraus Zeilenabstand, Größe, Abstände, Neigung und wie locker du schreibst.</span></div>
+    <div id="learnOut" class="learn" hidden></div>
     <div class="f"><label for="sz">Größe</label><input type="range" id="sz" min="35" max="100" step="1" value="66"><output for="sz"></output></div>
     <div class="f"><label for="gap">Buchstabenabstand</label><input type="range" id="gap" min="-10" max="40" step="1" value="8"><output for="gap"></output></div>
-    <div class="f"><label for="ws">Wortabstand</label><input type="range" id="ws" min="50" max="200" step="5" value="100"><output for="ws"></output></div>
+    <div class="f"><label for="ws">Wortabstand</label><input type="range" id="ws" min="50" max="300" step="5" value="100"><output for="ws"></output></div>
     <div class="f"><label for="slant">Neigung</label><input type="range" id="slant" min="-20" max="20" step="1" value="0"><output for="slant"></output></div>
     <div class="f"><label for="vary">Unregelmäßigkeit</label><input type="range" id="vary" min="0" max="100" step="5" value="50"><output for="vary"></output></div>
     <div class="f"><label for="loose">Zeilen locker</label><input type="range" id="loose" min="0" max="100" step="5" value="30"><output for="loose"></output></div>
     <p class="small mute" style="margin:-2px 0 8px">0 % = genau auf der Linie. Je höher, desto mehr wandern Zeilen, Rand und Umbrüche wie von Hand.</p>
     <div class="f"><label for="link">Buchstaben verbinden</label><input type="range" id="link" min="0" max="100" step="5" value="35"><output for="link"></output></div>
     <p class="small mute" style="margin:-2px 0 8px">Wie oft der Stift zwischen zwei Buchstaben auf dem Papier bleibt, z. B. bei „nn“, „en“ oder „ch“.</p>
+    <div class="f"><label for="quirk">Eigenheiten</label><input type="range" id="quirk" min="0" max="100" step="5" value="50"><output for="quirk"></output></div>
+    <p class="small mute" style="margin:-2px 0 8px">Ein gemeinsamer Querstrich bei „tt“ und „ft“, i-Punkte als kleiner Strich und Wörter, die mal etwas größer, mal etwas kleiner geraten.</p>
     <div class="f"><label for="tired">Müde Hand</label><input type="range" id="tired" min="0" max="100" step="5" value="0"><output for="tired"></output></div>
     <p class="small mute" style="margin:0">Je weiter unten auf der Seite, desto schneller, schiefer und unordentlicher wird die Schrift, und die Zeilen rutschen.</p>
 
@@ -705,8 +737,8 @@ $('#tabWrite').onclick = () => tab('write');
 addEventListener('hashchange', () => tab(location.hash === '#schreiben' ? 'write' : 'train'));
 
 /* ---------- writing settings ---------- */
-const IDS = ['fmt', 'paper', 'lsp', 'mt', 'ml', 'mr', 'mb', 'sz', 'gap', 'ws', 'slant', 'vary', 'loose', 'link', 'tired', 'hlc', 'pw'];
-const UNITS = { lsp: ' mm', mt: ' mm', ml: ' mm', mr: ' mm', mb: ' mm', sz: ' %', gap: ' %', ws: ' %', slant: '°', vary: ' %', loose: ' %', link: ' %', tired: ' %', pw: ' pt' };
+const IDS = ['fmt', 'paper', 'lsp', 'mt', 'ml', 'mr', 'mb', 'sz', 'gap', 'ws', 'slant', 'vary', 'loose', 'link', 'quirk', 'tired', 'hlc', 'pw'];
+const UNITS = { lsp: ' mm', mt: ' mm', ml: ' mm', mr: ' mm', mb: ' mm', sz: ' %', gap: ' %', ws: ' %', slant: '°', vary: ' %', loose: ' %', link: ' %', quirk: ' %', tired: ' %', pw: ' pt' };
 $('#inks').innerHTML = INKS.map(([n, c], i) => `<label title="${n}"><input type="radio" name="ink" value="${c}" id="ink${i}"${i === 1 ? ' checked' : ''} aria-label="${n}"><span style="background:${c}"></span></label>`).join('');
 const saved = obj(LS.get('hs.settings.v1', {}));
 for (const id of IDS) if (saved[id] != null && (id !== 'fmt' || (saved.fmt !== 'custom' && saved.fmt !== 'gnc'))) $('#' + id).value = saved[id];
@@ -722,7 +754,7 @@ function S() {
   o.ink = (document.querySelector('[name=ink]:checked') || {}).value || '#1b4fd8';
   o.mline = $('#mline').checked; o.meas = $('#meas').checked; o.snap = $('#snap').checked; o.marks = $('#marks').checked;
   // alles, was die Form der Schrift ändert – wechselt es, wird neu gesetzt
-  o.key = JSON.stringify([o.fmt, o.paper, o.lsp, o.sz, o.gap, o.ws, o.slant, o.vary, o.loose, o.link, o.meas, o.snap, o.mt, o.mb, o.tired, o.marks, gn ? gn.size : 0]);
+  o.key = JSON.stringify([o.fmt, o.paper, o.lsp, o.sz, o.gap, o.ws, o.slant, o.vary, o.loose, o.link, o.quirk, o.meas, o.snap, o.mt, o.mb, o.tired, o.marks, gn ? gn.size : 0]);
   return o;
 }
 function outs() {
@@ -762,6 +794,23 @@ function goodSamples(ch, list) {
   const keep = list.filter((sm, i) => bs[i][1] >= 0.3 && bs[i][1] >= mh * 0.35 && bs[i][2] >= 3);
   const out = keep.length ? keep : list;
   GOOD.set(list, out); return out;
+}
+// Ganze Wörter aus Sätzen sind oft kleiner geschrieben als einzelne Buchstaben.
+// Faktor, mit dem die Wortprobe so groß wird wie ihre Buchstaben; 0 = Probe passt gar nicht.
+const WK = new WeakMap();
+function wordK(ws, word, g) {
+  const key = WK.get(ws); if (key && key[0] === word) return key[1];
+  const ext = sm => { let a = 1e9, b = -1e9; for (const st of sm.s) for (const p of st) { a = Math.min(a, p[1]); b = Math.max(b, p[1]) } return [a, b] };
+  let top = 0, bot = 0, ok = true;
+  for (const c of word) {
+    const l = goodSamples(c, samplesFor(c, g)); if (!l) { ok = false; break }
+    const e = l.map(ext).sort((p, q) => p[0] - q[0]), m = e[e.length >> 1];
+    top = Math.min(top, m[0]); bot = Math.max(bot, ...e.map(q => q[1]).sort((p, q) => p - q).slice(e.length >> 1, (e.length >> 1) + 1));
+  }
+  const [a, b] = ext(ws), h = b - a;
+  let k = 1;
+  if (ok && h > 0) { const rt = (bot - top) / h; k = rt > 1.9 || rt < 0.6 ? 0 : rt > 1.12 ? rt : 1 }
+  WK.set(ws, [word, k]); return k;
 }
 let PD = {}; // Proben anderer Profile, für Blöcke in deren Schrift
 function profData(id) {
@@ -842,10 +891,14 @@ function parsePara(raw, on) {
   const lead = raw.match(/^ */)[0].length, t = raw.slice(lead);
   let m, off = lead, end = raw.length;
   P.indent = Math.floor(lead / 2);
-  if ((m = t.match(/^(-{3,}|_{3,}|\*{3,}|={3,}|~{3,})\s*$/))) { P.kind = 'hr'; P.rule = m[1][0]; return P }
-  if ((m = t.match(/^(#{1,3}) +/))) { P.kind = 'h'; P.level = m[1].length; off += m[0].length }
+  // Tabellenzeile: | a | b |  (mindestens zwei Spalten)
+  const isRow = /^\|.*\|\s*$/.test(t) && (t.replace(/\\\|/g, '').match(/\|/g) || []).length >= 3;
+  if (isRow) P.kind = 'tr';
+  else if ((m = t.match(/^(-{3,}|_{3,}|\*{3,}|={3,}|~{3,})\s*$/))) { P.kind = 'hr'; P.rule = m[1][0]; return P }
+  if (!isRow && (m = t.match(/^(#{1,3}) +/))) { P.kind = 'h'; P.level = m[1].length; off += m[0].length }
   // ->Text<- : Zeile in die Mitte setzen (geht auch nach #)
-  if ((m = raw.slice(off).match(/^->\s*(\S.*?)\s*<-\s*$/))) { P.center = true; off = raw.indexOf(m[1], off + 2); end = off + m[1].length }
+  if (isRow) { }
+  else if ((m = raw.slice(off).match(/^->\s*(\S.*?)\s*<-\s*$/))) { P.center = true; off = raw.indexOf(m[1], off + 2); end = off + m[1].length }
   else if (P.kind === 'h') { }
   else if ((m = t.match(/^\[( |x|X)\] */))) { P.kind = 'chk'; P.checked = m[1] !== ' '; off += m[0].length }
   else if ((m = t.match(/^(->|=>) +/))) { P.kind = 'arr'; P.arrow = m[1]; off += m[0].length }
@@ -937,7 +990,20 @@ function parsePara(raw, on) {
     }
     return out;
   };
-  P.chars = run(off, end, { b: 0, i: 0, hl: 0, hlc: 0, u: 0, uu: 0, s: 0, w: 0, box: 0, cir: 0, c: 0 }, false);
+  const st0 = () => ({ b: 0, i: 0, hl: 0, hlc: 0, u: 0, uu: 0, s: 0, w: 0, box: 0, cir: 0, c: 0 });
+  if (P.kind === 'tr') {
+    const bars = []; for (let i = lead; i < raw.length; i++) if (raw[i] === '|' && raw[i - 1] !== '\\') bars.push(i);
+    P.cells = []; P.sep = true;
+    for (let k = 0; k < bars.length - 1; k++) {
+      let a = bars[k] + 1, z = bars[k + 1]; const cell = raw.slice(a, z), sm = cell.match(/^\s*(:?)-{2,}(:?)\s*$/);
+      if (!sm) P.sep = false;
+      while (a < z && raw[a] === ' ') a++; while (z > a && raw[z - 1] === ' ') z--;
+      P.cells.push({ al: sm ? (sm[1] && sm[2] ? 'c' : sm[2] ? 'r' : 'l') : 'l', chars: run(a, z, st0(), false) });
+    }
+    P.chars = P.sep ? [] : P.cells.flatMap(c => c.chars);
+    return P;
+  }
+  P.chars = run(off, end, st0(), false);
   return P;
 }
 function layoutText(b, s, P, tired) {
@@ -959,6 +1025,8 @@ function layoutText(b, s, P, tired) {
   let tail = null, linkOK = false;
   const LINK = (s.link == null ? 35 : s.link) / 100; // wandernder linker Rand, Höhe auf der Linie, Umbruchstelle
   const hum = (s.loose == null ? 30 : s.loose) / 100 * 2.2; // „Zeilen locker“: 0 = genau auf der Linie
+  const Q = (s.quirk == null ? 50 : s.quirk) / 100; // „Eigenheiten“
+  let dotOK = false, barReq = null; // i-Punkte als Strich; gemeinsamer Querstrich bei tt/ft
   const startLine = () => {
     f = fat(y); v = v0 * (1 + 1.4 * f); sl = sl0 + 0.14 * f;
     // der Rand springt zufällig etwas nach links oder rechts, ohne Richtung
@@ -987,14 +1055,22 @@ function layoutText(b, s, P, tired) {
     last[key] = k; return list[k];
   };
   const add = pts => { if (pts.length) all.push({ p: pts, c: ink, dt: E * 0.03 }) };
-  const place = (smp, ox, by, bold, it, word, sx = 1) => {
+  const place = (smp, ox, by, bold, it, word, sx = 1, kk = 1) => {
     const sk = sl + (it ? 0.3 : 0), J = (word ? 0.05 : 0.02) * (0.5 + v) * E;
-    const rot = (r() - 0.5) * 0.07 * v, sc = (1 + (r() - 0.5) * 0.1 * v) * (1 + 0.05 * f), dy = (r() - 0.5) * 0.05 * v * E;
+    const rot = (r() - 0.5) * 0.07 * v, sc = (1 + (r() - 0.5) * 0.1 * v) * (1 + 0.05 * f) * (kk || 1), dy = (r() - 0.5) * 0.05 * v * E;
     const ph = r() * 6.283, amp = 0.007 * v * E, c = Math.cos(rot), sn = Math.sin(rot);
     const lk = linkOK && !bold && tail && tail.c === ink; linkOK = false;
     let si = 0, lastIdx = -1, lastSrc = null, lastPts = null;
-    for (const stk of smp.s) {
+    for (let stk of smp.s) {
       let k = 0, mx = 0, my = 0;
+      if (Q && (dotOK || barReq) && smp.s.length > 1) {
+        let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [px, py] of stk) { x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py) }
+        const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        // i-Punkt (oder Umlaut-Punkt) → kurzer, leicht versetzter Strich
+        if (dotOK && x1 - x0 < 0.09 && y1 - y0 < 0.09 && cy < -0.5 && r() < 0.75 * Q) { const ox = cx + 0.03 + r() * 0.05; stk = [[ox - 0.045, cy + 0.015], [ox, cy - 0.002], [ox + 0.05, cy - 0.02]] }
+        // Querstrich von t/f erkennen
+        else if (barReq && x1 - x0 > 0.15 && y1 - y0 < 0.16 && cy < -0.3 && cy > -0.95) barReq.hit = stk;
+      }
       for (const [px, py] of stk) { mx += px; my += py } mx /= stk.length || 1; my /= stk.length || 1;
       // jeder Teilstrich sitzt etwas anders: Versatz, Größe, Drehung
       const jx = (r() - 0.5) * J, jy = (r() - 0.5) * J * 0.7, js = 1 + (r() - 0.5) * (word ? 0.09 : 0.04), jr = (r() - 0.5) * (word ? 0.08 : 0.03);
@@ -1006,6 +1082,10 @@ function layoutText(b, s, P, tired) {
         let X = px * sx * sc * E + jx, Y = py * sc * E + jy; X -= Y * sk;
         return [ox + X * c - Y * sn + amp * Math.sin(k * 0.7 + ph), by + X * sn + Y * c + dy + amp * Math.cos(k * 0.9 + ph)];
       });
+      if (barReq && barReq.hit === stk) {
+        barReq.pts = pts; barReq.hit = null;
+        if (barReq.second) { si++; continue } // der zweite Buchstabe teilt den Strich des ersten
+      }
       let merged = false;
       if (si === 0 && lk && pts.length) {
         // Stift bleibt auf dem Papier: nur wenn der neue Strich links beginnt und das Ende nah genug liegt
@@ -1018,7 +1098,7 @@ function layoutText(b, s, P, tired) {
           all[tail.i].p.push(...con, ...pts); merged = true; lastIdx = tail.i;
         }
       }
-      if (!merged && pts.length) { add(pts); lastIdx = all.length - 1 }
+      if (!merged && pts.length) { add(pts); lastIdx = all.length - 1; if (barReq && barReq.pts === pts) barReq.i = lastIdx }
       if (pts.length) { lastSrc = stk; lastPts = pts }
       if (bold) add(pts.map(([px, py]) => [px + E * 0.035, py - E * 0.012])); // fett: zweimal nachgezogen
       si++;
@@ -1085,14 +1165,15 @@ function layoutText(b, s, P, tired) {
     while (z > a && !isL(cw[z - 1])) z--;
     const core = cw.slice(a, z), cs = core.map(c => c.ch).join('');
     const same = core.every(c => JSON.stringify(c.st) === JSON.stringify(core[0].st));
-    const ws = cs && same && P.Wd[cs] && P.Wd[cs].length ? choose('w:' + cs, P.Wd[cs]) : null;
+    let ws = cs && same && P.Wd[cs] && P.Wd[cs].length ? choose('w:' + cs, P.Wd[cs]) : null, wk = 1;
+    if (ws) { wk = wordK(ws, cs, P.G); if (!wk) ws = null } // Wortprobe passt nicht zur Größe der Buchstaben
     const one = c => {
       if (c.frac) return { ...c, frac: c.frac.map(l => glyphsOf(l).map(g => ({ ...g, gap: g.gap * FK }))) };
       if (c.root || c.vec) return { ...c, [c.root ? 'root' : 'vec']: glyphsOf(c.root || c.vec) };
       const smp = c.arrow ? null : goodSamples(c.ch, samplesFor(c.ch, P.G)), sym = c.sym && !(MATH[c.ch] && smp) ? c.sym : null; // selbst trainierte Mathe-Zeichen gehen vor
       return { ch: c.ch, o: c.o, st: c.st, arrow: c.arrow, sym, s: c.arrow || sym ? null : choose(c.ch, smp) };
     };
-    const mid = ws ? [{ ch: cs, o: core[0].o, st: core[0].st, s: ws, word: true, sx: 0.94 + r() * 0.12 }] : core.map(one);
+    const mid = ws ? [{ ch: cs, o: core[0].o, st: core[0].st, s: ws, word: true, sx: 0.94 + r() * 0.12, k: wk }] : core.map(one);
     // Ziffern und Satzzeichen bekommen etwas mehr Luft, damit „30,19“ nicht zusammenklebt
     const gapOf = gl => { let g0 = lgap(); if (/^[\d.,;:]$/.test(gl.ch)) g0 = Math.max(g0, E * 0.03) + E * 0.05; return g0 * (gl.st.sup || gl.st.sub ? SUBK : 1) };
     return [...cw.slice(0, a).map(one), ...mid, ...cw.slice(z).map(one)].map(gl => ({ ...gl, gap: gapOf(gl) }));
@@ -1102,7 +1183,7 @@ function layoutText(b, s, P, tired) {
     let t = 0, bt = 0;
     for (const q of list) {
       const k = q.st.sup || q.st.sub ? SUBK : 1, dy = (q.st.sup ? -0.42 : q.st.sub ? 0.2 : 0) * E;
-      if (q.s) { for (const st of q.s.s) for (const [, py] of st) { t = Math.min(t, py * E * k + dy); bt = Math.max(bt, py * E * k + dy) } }
+      if (q.s) { const kq = k * (q.k || 1); for (const st of q.s.s) for (const [, py] of st) { t = Math.min(t, py * E * kq + dy); bt = Math.max(bt, py * E * kq + dy) } }
       else if (q.frac) { t = Math.min(t, -1.25 * E * k); bt = Math.max(bt, 0.55 * E * k) }
       else t = Math.min(t, -0.75 * E * k + dy);
     }
@@ -1115,7 +1196,7 @@ function layoutText(b, s, P, tired) {
     if (gl.frac) { const Eb = E; E = Eb * FK; w = Math.max(runW(gl.frac[0]), runW(gl.frac[1])); E = Eb; w += E * 0.3 }
     else if (gl.root) w = E * 0.62 + runW(gl.root) + E * 0.14;
     else if (gl.vec) w = runW(gl.vec) + E * 0.12;
-    else w = gl.arrow ? arrowW(gl.arrow) : gl.sym ? symW(gl.sym) : gl.s ? gl.s.w * E * (gl.sx || 1) : E * 0.5;
+    else w = gl.arrow ? arrowW(gl.arrow) : gl.sym ? symW(gl.sym) : gl.s ? gl.s.w * E * (gl.sx || 1) * (gl.k || 1) : E * 0.5;
     E = E0; return w;
   }
   const drawRun = (list, x0, by) => { let x = x0; list.forEach((q, i) => { x = drawGlyph(q, x, by); if (i < list.length - 1) x += q.gap }); return x };
@@ -1145,10 +1226,89 @@ function layoutText(b, s, P, tired) {
     else if (q.arrow) x += drawArrow(q.arrow, x, gy);
     else if (q.sym) x += drawSym(q.sym, x, gy);
     else if (!q.s) { missing.add(q.ch); miss.push([x, gy, gw]); x += gw }
-    else { linkOK = lk; x += place(q.s, x, gy, q.st.b, q.st.i, q.word, q.sx); chars += [...q.ch].length; if (q.word) words++ }
+    else { linkOK = lk; dotOK = /[ijäöüÄÖÜ]/.test(q.ch); x += place(q.s, x, gy, q.st.b, q.st.i, q.word, q.sx, q.k); dotOK = false; chars += [...q.ch].length; if (q.word) words++ }
     E = E0; ink = ik;
     return x;
   }
+  // ein Wort zeichnen; brk: Zeilenhöhe, falls ein überlanges Wort umbrechen darf
+  const drawWord = (gl, brk, pos, head) => {
+    wdy = (r() - 0.5) * E * 0.04 * hum; // jedes Wort sitzt etwas anders auf der Linie
+    gl.forEach((q, i) => {
+      const gw = gW(q);
+      // Kasten/Kreis: etwas Platz vor und nach dem markierten Teil
+      if (q.st.box !== inBox) { x += E * 0.3; inBox = q.st.box }
+      if (q.st.cir !== inCir) { x += E * 0.38; inCir = q.st.cir }
+      if (brk && x + gw > right && x > left + E) newLine(pos + q.o, brk); // nur sehr lange Wörter trennen
+      const x0 = x, by = yAt(x);
+      if (i === 0) tail = null;
+      linkOK = i > 0 && !q.st.sup && !q.st.sub && !gl[i - 1].st.sup && !gl[i - 1].st.sub;
+      // tt, ft, ff: ein langer Querstrich über beide Buchstaben
+      const tf = c => c && !c.word && c.s && !c.st.b && (c.ch === 't' || c.ch === 'f'), prevBar = barReq && barReq.i != null ? barReq : null;
+      barReq = null;
+      if (prevBar && tf(q)) { barReq = { second: true }; linkOK = false }
+      else if (tf(q) && tf(gl[i + 1]) && r() < Math.min(0.9, Q * 1.4)) barReq = {};
+      x = drawGlyph(q, x, by);
+      if (prevBar && barReq && barReq.pts) {
+        const a = prevBar.pts, b2 = barReq.pts, L0 = a.reduce((m, p) => p[0] < m[0] ? p : m, a[0]), R0 = b2.reduce((m, p) => p[0] > m[0] ? p : m, b2[0]);
+        all[prevBar.i].p = hand([[L0[0], L0[1]], [(L0[0] + R0[0]) / 2, (L0[1] + R0[1]) / 2 + (r() - 0.6) * E * 0.04], [R0[0] + E * 0.04, R0[1]]], 0.4);
+        if (tail && tail.i === prevBar.i) tail = null;
+        barReq = null;
+      } else if (barReq && barReq.second) barReq = null;
+      else if (barReq && barReq.i == null) barReq = null;
+      marks.push({ st: head ? { ...q.st, head: 1 } : q.st, x0, x1: x, y0: by, y1: yAt(x), line, E, c: q.st.c || 0 });
+      if (i < gl.length - 1) x += q.gap;
+    });
+    barReq = null;
+  };
+  // Tabelle von Hand: Spalten so breit wie ihr Inhalt, Linien leicht schief und über die Ecken hinaus
+  const drawTable = (rows, lh) => {
+    let al = [];
+    const body = [];
+    for (const rw of rows) { if (rw.pp.sep) { if (!al.length) al = rw.pp.cells.map(c => c.al); if (body.length) body[body.length - 1].head = true } else body.push(rw) }
+    if (!body.length) return;
+    const nc = Math.max(...body.map(rw => rw.pp.cells.length)), pad = E * 0.55;
+    for (const rw of body) rw.cells = rw.pp.cells.map(c => {
+      const ws = [[]]; for (const ch of c.chars) { if (ch.ch === ' ' && !ch.arrow) ws.push([]); else ws[ws.length - 1].push(ch) }
+      return ws.filter(w => w.length).map(w => { const gl = glyphsOf(w); return { gl, w: (gl.reduce((a, q) => a + gW(q) + q.gap, 0) - gl[gl.length - 1].gap) * 1.04, sp: wgap() } });
+    });
+    const nat = Array(nc).fill(E * 0.8), minW = Array(nc).fill(E * 0.8);
+    for (const rw of body) rw.cells.forEach((ws, c) => {
+      nat[c] = Math.max(nat[c], ws.reduce((a, w, i) => a + w.w + (i ? w.sp : 0), 0));
+      for (const w of ws) minW[c] = Math.max(minW[c], w.w);
+    });
+    const avail = right - left - E * 0.1 - nc * 2 * pad, sn = nat.reduce((a, v) => a + v, 0), sm = minW.reduce((a, v) => a + v, 0);
+    const cw = sn <= avail ? nat : sm >= avail ? minW : minW.map((m, c) => m + (nat[c] - m) * (avail - sm) / (sn - sm));
+    const xs = [left + E * 0.05]; for (const w of cw) xs.push(xs[xs.length - 1] + w + 2 * pad);
+    for (const rw of body) { // zu lange Zellen umbrechen
+      rw.lines = rw.cells.map((ws, c) => { const L = [[]]; let w = 0; for (const q of ws) { const cur = L[L.length - 1]; if (cur.length && w + q.sp + q.w > cw[c] + 0.5) { L.push([q]); w = q.w } else { w += (cur.length ? q.sp : 0) + q.w; cur.push(q) } } return L });
+      rw.n = Math.max(1, ...rw.lines.map(l => l.length));
+      // wie weit die Schrift der Reihe nach oben (erste Zeile) und unten (letzte Zeile) reicht
+      const ex = li => rw.lines.map(L => L[li] ? extOf(L[li].flatMap(q => q.gl)) : null).filter(Boolean);
+      rw.t = Math.min(-0.8 * E, ...ex(0).map(e => e.t)); rw.b = Math.max(0.1 * E, ...ex(rw.n - 1).map(e => e.b));
+    }
+    const hs = [y + body[0].t - E * 0.2], heads = [];
+    let lastB = 0;
+    body.forEach((rw, k) => {
+      if (k) { newLine(rw.pos, lh); hs.push((lastB + y + rw.t) / 2); if (body[k - 1].head) heads.push(hs.length - 1) } // Linie mittig zwischen den Reihen
+      for (let li = 0; li < rw.n; li++) {
+        if (li) newLine(rw.pos, lh);
+        rw.lines.forEach((L, c) => {
+          const ln = L[li]; if (!ln || !ln.length) return;
+          const tw = ln.reduce((a, q, i) => a + q.w + (i ? q.sp : 0), 0), a2 = al[c] || 'l';
+          x = xs[c] + pad + (a2 === 'c' ? (cw[c] - tw) / 2 : a2 === 'r' ? cw[c] - tw : 0) + (r() - 0.5) * E * 0.06;
+          ln.forEach((q, i) => { if (i) x += q.sp; drawWord(q.gl, 0, rw.pos, false) });
+        });
+      }
+      lastB = y + rw.b;
+    });
+    hs.push(lastB + E * 0.18);
+    const xa = xs[0], xb = xs[xs.length - 1], o = E * 0.12;
+    hs.forEach((yy, k) => {
+      add(hand([[xa - r() * o, yy + (r() - 0.5) * E * 0.05], [xb + r() * o, yy + (r() - 0.5) * E * 0.08]], 0.6));
+      if (heads.includes(k)) add(hand([[xa + r() * o, yy + E * 0.1], [xb - r() * o, yy + E * 0.1 + (r() - 0.5) * E * 0.06]], 0.6)); // doppelt unter der Kopfzeile
+    });
+    for (const xx of xs) add(hand([[xx + (r() - 0.5) * E * 0.06, hs[0] - r() * o], [xx + (r() - 0.5) * E * 0.1, hs[hs.length - 1] + r() * o]], 0.6));
+  };
   const paras = norm(b.text).split('\n');
   let pos = 0, quote = null, qBot = 0, bar = null, inBox = 0, inCir = 0;
   const closeQuote = () => { // Merkkasten um die >-Absätze
@@ -1163,7 +1323,9 @@ function layoutText(b, s, P, tired) {
   };
   let fracPrev = false;
   const roomFor = (lh, need) => lh >= need ? lh : g ? g.step * Math.ceil(need / g.step - 0.05) : need;
+  let skipT = 0; // Zeilen, die schon als Teil einer Tabelle gezeichnet wurden
   paras.forEach((raw, pi) => {
+    if (pi < skipT) return;
     const pp = parsePara(raw, s.marks);
     const mult = pp.kind === 'h' ? HEAD[pp.level] : 1, hasFrac = pp.chars.some(c => c.frac);
     E = em0 * mult;
@@ -1173,6 +1335,7 @@ function layoutText(b, s, P, tired) {
     if (fracPrev) lead = roomFor(lead, em0 * 1.35);
     // Leerzeilen: mal etwas mehr, mal etwas weniger Luft (auf Linien: ab und zu eine Zeile mehr)
     if (!raw.trim() && pi) lead = g ? lead + (r() < 0.18 * hum ? g.step : 0) : lead * (1 + (r() - 0.45) * 0.45 * hum);
+    if (pp.kind === 'tr' && pi && paras[pi - 1].trim()) lead = roomFor(lead, lh + E * 0.5); // Luft über der Tabelle
     fracPrev = hasFrac;
     if (quote && pp.kind !== 'quote') closeQuote();
     if (bar && pp.kind !== 'bar') closeBar();
@@ -1182,6 +1345,12 @@ function layoutText(b, s, P, tired) {
     if (pp.center) cenStart();
     if (pp.kind === 'quote' && !quote) quote = { top: y - E * 1.2 };
     if (pp.kind === 'bar' && !bar) bar = { top: y - E * 1.05 };
+    if (pp.kind === 'tr') {
+      const rows = []; let j = pi, pj = pos;
+      while (j < paras.length) { const q = j === pi ? pp : parsePara(paras[j], s.marks); if (q.kind !== 'tr') break; rows.push({ pp: q, pos: pj }); pj += paras[j].length + 1; j++ }
+      skipT = j; drawTable(rows, lh); pos = pj;
+      return;
+    }
     if (pp.kind === 'hr') {
       const yy = y - E * 0.3, x0 = E * 0.1, x1 = b.w - E * 0.1, k = (r() - 0.5) * E * 0.2;
       if (pp.rule === '~') { const pts = [], n = Math.max(8, Math.round((x1 - x0) / (E * 0.06))); for (let i = 0; i <= n; i++) pts.push([x0 + (x1 - x0) * i / n, yy + k * i / n + Math.sin(i / n * (x1 - x0) / (E * 0.55) * 6.283) * E * 0.1]); add(hand(pts, 0.4)) }
@@ -1205,28 +1374,17 @@ function layoutText(b, s, P, tired) {
     for (const cw of wordsP) {
       wi++;
       if (!cw.length) { if (pp.chars.length) x += wgap(); continue }
-      const here = pos + cw[0].o;
+      const here = pos + cw[0].o, Ew = E;
+      E = Ew * (1 + (r() - 0.5) * 0.12 * Q); // mal etwas größer, mal etwas kleiner
       const gl = glyphsOf(cw);
       const ww = gl.reduce((a, q) => a + gW(q) + q.gap, 0) - (gl.length ? gl[gl.length - 1].gap : 0);
       const sp = first ? 0 : wgap();
       const pad = (gl[0].st.box && gl[0].st.box !== inBox ? E * 0.3 : 0) + (gl[0].st.cir && gl[0].st.cir !== inCir ? E * 0.38 : 0);
       if (!first && x + sp + ww + pad > rEdge) newLine(here, lh); else x += sp;
-      wdy = (r() - 0.5) * E * 0.04 * hum; // jedes Wort sitzt etwas anders auf der Linie
-      gl.forEach((q, i) => {
-        const gw = gW(q);
-        // Kasten/Kreis: etwas Platz vor und nach dem markierten Teil
-        if (q.st.box !== inBox) { x += E * 0.3; inBox = q.st.box }
-        if (q.st.cir !== inCir) { x += E * 0.38; inCir = q.st.cir }
-        if (ww > right - left && x + gw > right && x > left + E) newLine(pos + q.o, lh); // nur sehr lange Wörter trennen
-        const x0 = x, by = yAt(x);
-        if (i === 0) tail = null;
-        linkOK = i > 0 && !q.st.sup && !q.st.sub && !gl[i - 1].st.sup && !gl[i - 1].st.sub;
-        x = drawGlyph(q, x, by);
-        marks.push({ st: pp.kind === 'h' && pp.level < 3 ? { ...q.st, head: 1 } : q.st, x0, x1: x, y0: by, y1: yAt(x), line, E, c: q.st.c || 0 });
-        if (i < gl.length - 1) x += q.gap;
-      });
+      drawWord(gl, ww > right - left ? lh : 0, pos, pp.kind === 'h' && pp.level < 3);
+      barReq = null;
       if (first && pp.kind === 'num') left = x + E * 0.35; // hängender Einzug nach „1.“
-      first = false;
+      first = false; E = Ew;
     }
     if (cen) { cenEnd(); cen = null }
     if (quote) qBot = y + E * 0.6;
@@ -1986,10 +2144,11 @@ Pflanzen bauen aus ==Licht, Wasser und CO_2== Zucker auf. (*)
 -> Energie kommt aus dem {grün: Sonnenlicht}
 -> Ergebnis: !!Zucker und Sauerstoff!!
 
-## Ablauf
-1. Licht wird aufgenommen
-2. Wasser wird gespalten => Sauerstoff
-3. Zucker entsteht
+## Vergleich
+| | Photosynthese | Zellatmung |
+|---|---|---|
+| braucht | Licht, CO_2, Wasser | Zucker, O_2 |
+| macht | Zucker | Energie |
 
 > Merke: ohne Licht ((keine)) Photosynthese!
 
@@ -2022,7 +2181,7 @@ x_{1,2} = 3 +- √(9 - 8) = 3 +- 1
 - \\vec{AB} \\senkrecht \\vec{BC} <=> \\vec{AB} \\cdot \\vec{BC} = 0
 - {1/3} ~= 0,33 und {3/4} \\geteilt {1/2} = {3/2}`;
 /* Prompt für eine KI, die Texte gleich mit den Lernzettel-Zeichen schreibt */
-const PROMPT_RULES = `Der Text wird von einer Website in meine Handschrift umgewandelt. Sie versteht nur diese Zeichen. Benutze sie, aber kein anderes Markdown, keine Tabellen, kein LaTeX mit $ und keine Emojis.
+const PROMPT_RULES = `Der Text wird von einer Website in meine Handschrift umgewandelt. Sie versteht nur diese Zeichen. Benutze sie, aber kein anderes Markdown, kein LaTeX mit $ und keine Emojis.
 
 AM ZEILENANFANG
 # Titel   (## mittel, ### klein)
@@ -2036,6 +2195,8 @@ AM ZEILENANFANG
 ?> Frage-Zeile
 ->Text<-   Zeile in der Mitte, auch: # ->Titel<-
 ---   Trennlinie   (=== doppelt, ~~~ Welle)
+| Begriff | Bedeutung |   Tabelle: jede Reihe eine Zeile, mindestens zwei Spalten
+|---|---|   unter der Kopfzeile (dort kommt eine doppelte Linie)
 
 IM TEXT
 ==wichtig==   Textmarker
@@ -2269,14 +2430,7 @@ const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-400
 const rand32 = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const UUIDRE = /^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/;
 
-async function readGoodnotes(file) {
-  const Z = await loadZip(), zip = await Z.loadAsync(await file.arrayBuffer());
-  const files = {}, order = [];
-  for (const name of Object.keys(zip.files)) { if (zip.files[name].dir) continue; files[name] = await zip.files[name].async('uint8array'); order.push(name) }
-  const notesIdx = files['index.notes.pb'], ev = files['index.events.pb'];
-  if (!notesIdx || !ev) throw new Error('kein goodnotes');
-  const pages = PB.records(notesIdx).map(r => PB.str(PB.parse(r).find(x => x[0] === 2)[2]));
-  if (!pages.length || !files[pages[0]]) throw new Error('keine Seite');
+function gnPageSize(ev) {
   // Seitengröße: Nachricht mit Feld 8 = {1: f32 Breite, 2: f32 Höhe}
   let size = null;
   const walk = (b, d) => {
@@ -2291,6 +2445,17 @@ async function readGoodnotes(file) {
     }
   };
   for (const r of PB.records(ev)) { walk(r, 0); if (size) break }
+  return size;
+}
+async function readGoodnotes(file) {
+  const Z = await loadZip(), zip = await Z.loadAsync(await file.arrayBuffer());
+  const files = {}, order = [];
+  for (const name of Object.keys(zip.files)) { if (zip.files[name].dir) continue; files[name] = await zip.files[name].async('uint8array'); order.push(name) }
+  const notesIdx = files['index.notes.pb'], ev = files['index.events.pb'];
+  if (!notesIdx || !ev) throw new Error('kein goodnotes');
+  const pages = PB.records(notesIdx).map(r => PB.str(PB.parse(r).find(x => x[0] === 2)[2]));
+  if (!pages.length || !files[pages[0]]) throw new Error('keine Seite');
+  const size = gnPageSize(ev);
   // Gerät-ID, Zähler und Reihenfolge aus vorhandenen Strichen übernehmen
   let device = null, seq = 0, z = 0, strokes = 0;
   for (const r of PB.records(files[pages[0]])) {
@@ -2375,6 +2540,247 @@ function thumbJpeg(i, s) {
     x.scale(k, k); drawPage(x, i, s, false);
     c.toBlob(b => b ? b.arrayBuffer().then(a => ok(new Uint8Array(a))) : ok(null), 'image/jpeg', 0.85);
   });
+}
+/* ---------- Maße aus echten Seiten lernen ----------
+   Striche einer echten GoodNotes-Seite lesen und daraus Zeilenabstand, Größe,
+   Buchstaben- und Wortabstand, Neigung und das Wackeln der Zeilen messen. */
+function lz4Block(src, n) {
+  const dst = new Uint8Array(n); let i = 0, o = 0;
+  while (i < src.length) {
+    const tok = src[i++]; let ll = tok >> 4;
+    if (ll === 15) { let c; do { c = src[i++]; ll += c } while (c === 255) }
+    dst.set(src.subarray(i, i + ll), o); i += ll; o += ll;
+    if (i >= src.length) break;
+    const off = src[i] | src[i + 1] << 8; i += 2;
+    let ml = tok & 15; if (ml === 15) { let c; do { c = src[i++]; ml += c } while (c === 255) }
+    ml += 4; let s = o - off; if (s < 0) throw new Error('lz4');
+    while (ml--) dst[o++] = dst[s++];
+  }
+  return dst.subarray(0, o);
+}
+function unBv4(b) {
+  const out = []; let i = 0; const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  while (i + 4 <= b.length) {
+    const mg = String.fromCharCode(b[i], b[i + 1], b[i + 2], b[i + 3]);
+    if (mg === 'bv4$') break;
+    if (mg === 'bv41') { const n = dv.getUint32(i + 4, true), e = dv.getUint32(i + 8, true); out.push(lz4Block(b.subarray(i + 12, i + 12 + e), n)); i += 12 + e }
+    else if (mg === 'bv4-') { const n = dv.getUint32(i + 4, true); out.push(b.subarray(i + 8, i + 8 + n)); i += 8 + n }
+    else throw new Error('bv4');
+  }
+  return cat(out);
+}
+function gnStroke(d) { // Strich-Körper → Breite und Punkte (Kurven grob abgetastet)
+  if (d[0] !== 116 || d[1] !== 112 || d[2] !== 108) return null;
+  let o = 8; while (o < d.length && d[o]) o++; o++;
+  const dv = new DataView(d.buffer, d.byteOffset, d.byteLength);
+  const u16 = () => { const v = dv.getUint16(o, true); o += 2; return v }, u32 = () => { const v = dv.getUint32(o, true); o += 4; return v }, f32 = () => { const v = dv.getFloat32(o, true); o += 4; return v };
+  u16(); const w = f32();
+  const types = []; for (let n = u32(); n--;) types.push(u16());
+  const mv = []; for (let n = u32(); n--;) mv.push([f32(), f32()]);
+  const cv = []; for (let n = u32(); n--;) cv.push([f32(), f32(), f32(), f32()]);
+  const p = []; let mi = 0, ci = 0, cur = null;
+  for (const t of types) {
+    if (t === 0) { if (!mv[mi]) break; cur = mv[mi++]; p.push(cur) }
+    else { const c = cv[ci++]; if (!c || !cur) break; p.push([0.25 * cur[0] + 0.5 * c[0] + 0.25 * c[2], 0.25 * cur[1] + 0.5 * c[1] + 0.25 * c[3]], [c[2], c[3]]); cur = [c[2], c[3]] }
+  }
+  return { w, p };
+}
+async function readGnPages(file) { // alle Seiten mit ihren Strichen
+  const Z = await loadZip(), zip = await Z.loadAsync(await file.arrayBuffer());
+  const get = async n => zip.files[n] ? zip.files[n].async('uint8array') : null;
+  const idx = await get('index.notes.pb'); if (!idx) throw new Error('kein goodnotes');
+  const ev = await get('index.events.pb'), pages = [];
+  pages.size = (ev && gnPageSize(ev)) || [612, 792];
+  for (const r of PB.records(idx)) {
+    const f2 = PB.parse(r).find(x => x[0] === 2), name = f2 && PB.str(f2[2]), b = name && await get(name);
+    if (!b) continue;
+    const st = [];
+    for (const rec of PB.records(b)) {
+      let fs; try { fs = PB.parse(rec) } catch (e) { continue }
+      for (const [f, wt, v] of fs) {
+        if (f !== 7 || wt !== 2) continue;
+        let sub; try { sub = PB.parse(v) } catch (e) { continue }
+        const body = sub.find(x => x[0] === 2 && x[1] === 2 && x[2][0] === 98 && x[2][1] === 118);
+        if (!body) continue;
+        try { const s = gnStroke(unBv4(body[2])); if (s && s.p.length && s.w > 0 && s.w < 8) st.push(s.p) } catch (e) { }
+      }
+    }
+    if (st.length) pages.push(st);
+  }
+  return pages;
+}
+const median = a => { if (!a.length) return 0; const s = [...a].sort((p, q) => p - q), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 };
+const quant = (a, q) => { if (!a.length) return 0; const s = [...a].sort((p, q2) => p - q2); return s[Math.min(s.length - 1, Math.max(0, Math.round(q * (s.length - 1))))] };
+const sbox = p => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of p) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y } return { x0, x1, y0, y1, w: x1 - x0, h: y1 - y0, cy: (y0 + y1) / 2 } };
+// typische Strichhöhe (Punkte und Häkchen zählen nicht)
+const strokeH = list => { const hs = list.map(p => sbox(p).h), m = median(hs); return median(hs.filter(h => h >= m * 0.3)) };
+// Neigung der fast senkrechten Teilstücke, gewichtet nach Länge (Grad, + = nach rechts)
+function slantOf(list) {
+  const a = [];
+  for (const p of list) for (let i = 1; i < p.length; i++) {
+    let dx = p[i][0] - p[i - 1][0], dy = p[i][1] - p[i - 1][1]; const L = Math.hypot(dx, dy);
+    if (!L || Math.abs(dy) < 2 * Math.abs(dx)) continue;
+    if (dy > 0) { dx = -dx; dy = -dy }
+    a.push([Math.atan2(dx, -dy) * 180 / Math.PI, L]);
+  }
+  if (!a.length) return 0;
+  // gewichteter Mittelwert ohne die äußeren 15 % auf jeder Seite
+  a.sort((p, q) => p[0] - q[0]); const tot = a.reduce((s, q) => s + q[1], 0); let c = 0, sw = 0, sv = 0;
+  for (const [ang, L] of a) { const c0 = c; c += L; const lo = Math.max(c0, tot * 0.15), hi = Math.min(c, tot * 0.85); if (hi > lo) { sw += hi - lo; sv += ang * (hi - lo) } }
+  return sw ? sv / sw : 0;
+}
+/* x-Höhe: wie hoch die meiste Tinte über der Grundlinie reicht. items: [Striche, Grundlinie-y]; Einheit u (Auflösung) */
+function xHeight(items, u) {
+  const N = 400, f = new Float32Array(N), bin = u / 40;
+  for (const [list, bl] of items) for (const p of list) for (let i = 1; i < p.length; i++) {
+    const h = bl - (p[i][1] + p[i - 1][1]) / 2, k = Math.round(h / bin);
+    if (k >= 0 && k < N) f[k] += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+  }
+  const sm = new Float32Array(N); for (let i = 0; i < N; i++) { let s = 0, w = 0; for (let k = -3; k <= 3; k++) { const j = i + k; if (j >= 0 && j < N) { const q = Math.exp(-k * k / 8); s += f[j] * q; w += q } } sm[i] = s / w }
+  // Kernband: die dichteste Zone, oben begrenzt dort, wo die Tinte unter 40 % fällt
+  let pk = 0; for (let i = 0; i < N; i++) if (sm[i] > sm[pk]) pk = i;
+  let lvl = 0; for (let i = 0; i <= pk; i++) lvl += sm[i]; lvl /= pk + 1;
+  let top = pk; while (top < N - 1 && sm[top] > lvl * 0.4) top++;
+  return top * bin;
+}
+function otsu(v) { // Grenze zwischen kleinen (Buchstaben-) und großen (Wort-)Lücken
+  const s = [...v].sort((p, q) => p - q); let best = -1, t = s[s.length - 1];
+  for (let i = 1; i < s.length; i++) {
+    const a = s.slice(0, i), b = s.slice(i), ma = a.reduce((x, y) => x + y, 0) / a.length, mb = b.reduce((x, y) => x + y, 0) / b.length;
+    const sc = a.length * b.length * (mb - ma) ** 2;
+    if (sc > best) { best = sc; t = (s[i - 1] + s[i]) / 2 }
+  }
+  return t;
+}
+/* pages: Seiten mit Strichen (Punkte in pt); trainH/trainSl: Strichhöhe (em) und Neigung der eigenen Proben */
+function measureHand(pages, trainH, trainSl, trainW) {
+  const res = { cw: [], xi: [], xs: [], strokes: 0, lines: 0, pitch: [], lg: [], wg: [], wob: [], pv: [], hs: [], sl: [], lx: [] };
+  for (const st0 of pages) {
+    const st = st0.map(p => ({ p, ...sbox(p) })).filter(o => o.w < 200 && o.h < 120);
+    if (st.length < 15) continue;
+    const H = strokeH(st.map(o => o.p)); if (!(H > 0)) continue;
+    res.hs.push(H); res.strokes += st.length; res.sl.push([slantOf(st.map(o => o.p)), st.length]);
+    // Zeilen: Dichte der Tinte entlang y, Gipfel = Zeilen
+    let y0 = 1e9, y1 = -1e9; for (const o of st) { y0 = Math.min(y0, o.y0); y1 = Math.max(y1, o.y1) }
+    const N = Math.ceil(y1 - y0) + 3, hist = new Float32Array(N);
+    for (const o of st) for (let i = 1; i < o.p.length; i++) { const a = o.p[i - 1], b = o.p[i], k = Math.round((a[1] + b[1]) / 2 - y0) + 1; hist[k] += Math.abs(b[0] - a[0]) + 0.2 }
+    const sg = Math.max(1, H * 0.45), R = Math.ceil(sg * 2.5), sm = new Float32Array(N);
+    for (let i = 0; i < N; i++) { let s = 0; for (let k = -R; k <= R; k++) { const j = i + k; if (j >= 0 && j < N) s += hist[j] * Math.exp(-k * k / (2 * sg * sg)) } sm[i] = s }
+    const mx = Math.max(...sm), peaks = [];
+    for (let i = 1; i < N - 1; i++) if (sm[i] >= sm[i - 1] && sm[i] > sm[i + 1] && sm[i] > mx * 0.12) {
+      if (peaks.length && i - peaks[peaks.length - 1] < H * 1.3) { if (sm[i] > sm[peaks[peaks.length - 1]]) peaks[peaks.length - 1] = i }
+      else peaks.push(i);
+    }
+    const L = peaks.map(i => ({ c: i - 1 + y0, s: [] }));
+    for (const o of st) { let b = null, d = 1e9; for (const l of L) { const dd = Math.abs(o.cy - l.c); if (dd < d) { d = dd; b = l } } if (b && d < H * 1.6) b.s.push(o) }
+    const base = [];
+    for (const l of L) {
+      if (l.s.length < 4) continue;
+      // Grundlinie: Unterkante der meisten Striche (Unterlängen ragen weiter runter)
+      const bots = l.s.filter(o => o.h > H * 0.3).map(o => o.y1);
+      if (bots.length < 3) continue;
+      const bl = median(bots.filter(y => y < l.c + H * 1.2));
+      if (!Number.isFinite(bl)) continue;
+      // Buchstabengruppen nebeneinander, Lücken dazwischen
+      const xs = l.s.filter(o => o.cy > bl - H * 2.2 && o.cy < bl + H * 0.6).sort((a, b) => a.x0 - b.x0), cl = [];
+      for (const o of xs) { const c = cl[cl.length - 1]; if (c && o.x0 <= c.x1 + H * 0.04) { c.x1 = Math.max(c.x1, o.x1); c.s.push(o) } else cl.push({ x0: o.x0, x1: o.x1, s: [o] }) }
+      if (cl.length < 3) continue;
+      res.lines++; res.xi.push([l.s.map(o => o.p), bl]);
+      base.push({ y: bl, x0: cl[0].x0, x1: cl[cl.length - 1].x1 });
+      const gaps = []; for (let i = 1; i < cl.length; i++) gaps.push({ g: cl[i].x0 - cl[i - 1].x1, i });
+      for (const c of cl) res.cw.push((c.x1 - c.x0) / H);
+      l.gaps = gaps; l.cl = cl; l.bl = bl;
+    }
+    // Wortgrenze für die ganze Seite
+    const allG = L.flatMap(l => (l.gaps || []).map(q => q.g)).filter(g => g < H * 6);
+    if (allG.length < 8) continue;
+    const t = Math.max(H * 0.25, otsu(allG));
+    for (const l of L) {
+      if (!l.gaps) continue;
+      // Wörter: Grundlinie je Wort, Abweichung von der Zeile
+      const words = [[l.cl[0]]];
+      for (const q of l.gaps) { if (q.g >= H * 6) { words.push([l.cl[q.i]]); continue } if (q.g > t) { res.wg.push(q.g / H); words.push([l.cl[q.i]]) } else { res.lg.push(q.g / H); words[words.length - 1].push(l.cl[q.i]) } }
+      const wb = words.map(w => { const b = w.flatMap(c => c.s).filter(o => o.h > H * 0.3).map(o => o.y1).filter(y => y < l.bl + H * 0.5); return b.length ? [(w[0].x0 + w[w.length - 1].x1) / 2, median(b)] : null }).filter(Boolean);
+      if (wb.length >= 3) { // gerade Linie durch die Wörter, Rest = Wackeln
+        const n = wb.length, mxx = wb.reduce((s, q) => s + q[0], 0) / n, my = wb.reduce((s, q) => s + q[1], 0) / n;
+        let sxy = 0, sxx = 0; for (const [x, y] of wb) { sxy += (x - mxx) * (y - my); sxx += (x - mxx) ** 2 }
+        const k = sxx ? sxy / sxx : 0; for (const [x, y] of wb) res.wob.push((y - my - k * (x - mxx)) / H);
+      }
+    }
+    res.xs.push(xHeight(res.xi.splice(0), H));
+    base.sort((a, b) => a.y - b.y);
+    const d = []; for (let i = 1; i < base.length; i++) d.push(base[i].y - base[i - 1].y);
+    if (d.length) {
+      const p0 = quant(d, 0.3), ok = d.filter(v => v > p0 * 0.75 && v < p0 * 1.45);
+      res.pitch.push(...ok);
+      const pm = median(ok); for (const v of ok) res.pv.push((v - pm) / H);
+      for (const b of base) res.lx.push(b.x0 / H);
+    }
+  }
+  if (!res.pitch.length || res.lg.length < 5 || res.wg.length < 3) return null;
+  const Hp = median(res.hs), E = median(res.xs) / trainH; // pt je em
+  const pitch = median(res.pitch), sd = a => { const m = a.reduce((s, v) => s + v, 0) / a.length; return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / a.length) };
+  const k = Hp / E; // Strichhöhe → em (Lücken wurden in Strichhöhen gemessen)
+  const slw = res.sl.reduce((s, q) => s + q[0] * q[1], 0) / res.sl.reduce((s, q) => s + q[1], 0);
+  // Buchstaben, die sich berühren, bilden eine Gruppe ohne messbare Lücke: so viele Lücken von fast 0 dazuzählen,
+  // wie in den breiten Gruppen Buchstaben stecken (geschätzt aus der Breite deiner Buchstaben)
+  const lg = res.lg.map(v => v * k);
+  if (trainW > 0) for (const c of res.cw) { const n = Math.round(c * k / trainW); for (let j = 1; j < n; j++) lg.push(0.02) }
+  return {
+    strokes: res.strokes, lines: res.lines, pitch, E, sz: E / pitch * 100,
+    lg, wg: res.wg.map(v => v * k),
+    slant: slw - trainSl,
+    wob: res.wob.length > 4 ? sd(res.wob) * k : 0, pv: res.pv.length > 2 ? sd(res.pv) * k : 0
+  };
+}
+
+
+function trainStats() { // x-Höhe und Neigung der eigenen Proben (Wörter und kleine Buchstaben)
+  const items = [];
+  for (const l of Object.values(Wd)) for (const sm of l) items.push([sm.s, 0]);
+  for (const [c, l] of Object.entries(G)) if (/^[a-zäöüß]$/.test(c)) for (const sm of l) items.push([sm.s, 0]);
+  const ws = Object.entries(G).filter(([c]) => /^[a-zäöü]$/.test(c)).flatMap(([, l]) => l.map(sm => sm.w));
+  return items.length < 5 ? null : { xh: xHeight(items, 1), sl: slantOf(items.flatMap(q => q[0])), w: median(ws) };
+}
+// an der eigenen Ausgabe geeicht: 0 % → Wackeln 0,032 / Zeilenabstand ±0,025 em, 100 % → 0,056 / ±0,115.
+// Auf Linienpapier schwankt der Zeilenabstand kaum, darum zählt das Wackeln der Wörter mehr.
+const LOOSE = (wob, pv) => { const q = (v, a, b) => clampN((v - a) / (b - a), 0, 1.3) ** 0.65; return clampN(Math.round((0.7 * q(wob, 0.032, 0.056) + 0.3 * q(pv, 0.025, 0.115)) * 20) * 5, 0, 100) };
+let learned = null;
+$('#fLearn').onchange = async e => {
+  const fl = [...e.target.files]; e.target.value = ''; if (!fl.length) return;
+  const box = $('#learnOut'); box.hidden = false; box.textContent = 'Seite wird gelesen …';
+  const ts = trainStats();
+  if (!ts) { box.innerHTML = '<p class="err">Trainiere zuerst ein paar Wörter oder Buchstaben in Schritt 1 – sonst lässt sich die Größe nicht vergleichen.</p>'; return }
+  try {
+    const pages = []; let size = null;
+    for (const f of fl) { const p = await readGnPages(f); size = size || p.size; pages.push(...p) }
+    const m = measureHand(pages, ts.xh, ts.sl, ts.w);
+    if (!m) { learned = null; box.innerHTML = '<p class="err">Zu wenig Schrift gefunden. Nimm eine Seite mit mindestens 4–5 vollen Zeilen.</p>'; return }
+    const k = pageSize(0, S())[0] / size[0]; // auf die Breite deines Papiers umrechnen
+    const lsp = clampN(Math.round(m.pitch * k / MM * 10) / 10, 5, 14);
+    learned = { m, lsp, E: m.E * k, gap: clampN(Math.round(median(m.lg) * 100), -10, 40), ws: clampN(Math.round(median(m.wg) / 0.38 * 20) * 5, 50, 300), slant: clampN(Math.round(m.slant), -20, 20), loose: LOOSE(m.wob, m.pv), lg: m.lg.filter(v => v < 0.6), wg: m.wg.filter(v => v > 0.25 && v < 2.2) };
+    const f1 = v => v.toFixed(1).replace('.', ','), f2 = v => v.toFixed(2).replace('.', ',');
+    box.innerHTML = `<p class="small" style="margin:0 0 6px"><b>${m.lines} Zeilen</b> mit ${m.strokes} Strichen gemessen.</p>
+      <div class="stat"><div><b>${f1(lsp)} mm</b>Zeilenabstand</div><div><b>${f2(median(m.lg))} em</b>zwischen Buchstaben</div><div><b>${f2(median(m.wg))} em</b>zwischen Wörtern</div><div><b>${learned.slant > 0 ? '+' : ''}${learned.slant}°</b>Neigung</div><div><b>${learned.loose} %</b>Zeilen locker</div></div>
+      <div class="row" style="margin:8px 0 0"><button class="b p" id="bLearn">Übernehmen</button><span class="small mute">Setzt Zeilenabstand, Größe, Abstände, Neigung und „Zeilen locker“ und speichert die Abstände als Messungen.</span></div>`;
+    $('#bLearn').onclick = applyLearned;
+  } catch (er) {
+    learned = null;
+    box.innerHTML = `<p class="err">${er && er.message === 'lib' ? 'Die ZIP-Bibliothek lädt nur mit Internetverbindung.' : 'Das ist keine lesbare .goodnotes-Datei.'}</p>`;
+  }
+};
+function applyLearned() {
+  const L = learned; if (!L) return;
+  $('#lsp').value = L.lsp; const U = unitH(S());
+  $('#sz').value = clampN(Math.round(L.E / U * 100), 35, 100);
+  for (const id of ['gap', 'ws', 'slant', 'loose']) $('#' + id).value = L[id];
+  if (L.lg.length >= 5 && L.wg.length >= 3) {
+    M.lg.push(...L.lg.map(v => +v.toFixed(4))); M.wg.push(...L.wg.map(v => +v.toFixed(4)));
+    keepLast(M.lg, 600); keepLast(M.wg, 300); saveAll(); $('#meas').checked = true;
+  }
+  outs(); persist(); schedule();
+  $('#learnOut').insertAdjacentHTML('beforeend', '<p class="small ok" style="margin:6px 0 0">Übernommen. Alle Texte wurden neu gesetzt.</p>');
+  $('#bLearn').disabled = true;
 }
 $('#fGn').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -2464,6 +2870,21 @@ addEventListener('resize', () => { if ($('#train').hidden) req() });
 refreshTrain();
 tab(location.hash === '#schreiben' ? 'write' : 'train');
 if (document.fonts) document.fonts.ready.then(() => { drawTC() });
+/* ---------- als App auf dem Home-Bildschirm ---------- */
+{
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let deferred = null;
+  const bI = $('#bInst'), help = $('#instHelp');
+  if (!standalone) bI.hidden = false;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; bI.hidden = false });
+  addEventListener('appinstalled', () => { bI.hidden = true; help.hidden = true });
+  bI.onclick = async () => {
+    if (deferred) { deferred.prompt(); try { await deferred.userChoice } catch (er) { } deferred = null; return }
+    help.hidden = !help.hidden; bI.setAttribute('aria-expanded', !help.hidden);
+  };
+  $('#bInstNo').onclick = () => { help.hidden = true; bI.setAttribute('aria-expanded', false); bI.focus() };
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => { });
+}
 }
 </script>
 </body>

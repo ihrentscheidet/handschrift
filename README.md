@@ -10,6 +10,10 @@ Eine einzelne HTML-Seite, die deine Handschrift lernt und Text damit als Vektor-
 - **Mathe:** Brüche `{3/4}`, Wurzeln `wurzel(x+1)`, Vektoren `\vec{AB}`, `<= >= != ~= +- <=>` und `\pi \alpha \Delta \mal \geteilt \summe \integral \unendlich \grad \winkel` werden von Hand gezeichnet, solange du das Zeichen nicht selbst trainiert hast.
 - **Formatierungs-Prompt:** Der Knopf kopiert einen Prompt, den du am Anfang eines Chats an ChatGPT, Claude oder Gemini schickst. Danach schreibt die KI alles gleich mit den Lernzettel-Zeichen.
 - **Wie von Hand:** Brüche sind größer und bekommen Platz, Ziffern und Kommas mehr Luft, gleiche Wörter sehen nie exakt gleich aus. Der Regler „Zeilen locker“ bestimmt, wie stark Zeilen, linker Rand, Umbrüche und Leerzeilen wandern (0 % = genau auf der Linie). „Buchstaben verbinden“ lässt den Stift zwischen Buchstaben auf dem Papier, wo die Hand weitergleitet (z. B. „nn“, „en“, „ch“).
+- **Maße aus echten Seiten:** „Aus echter Seite lernen“ liest eine `.goodnotes`-Datei mit deinen echten Notizen und misst Zeilenabstand, Größe, Buchstaben- und Wortabstand, Neigung und wie locker die Zeilen sitzen. „Übernehmen“ stellt die Regler darauf ein.
+- **Eigenheiten:** ein gemeinsamer Querstrich bei „tt“ und „ft“, i-Punkte als kleiner Strich, Wörter mal etwas größer, mal etwas kleiner (Regler „Eigenheiten“).
+- **Tabellen:** `| a | b |` pro Reihe, `|---|---|` unter der Kopfzeile; Spalten passen sich dem Inhalt an, Linien von Hand.
+- **Als App:** über „Zum Home-Bildschirm“ als App installierbar (ohne Adressleiste, läuft offline).
 - **Müde Hand:** weiter unten auf der Seite wird die Schrift schneller und unordentlicher.
 - **Mehrere Handschriften:** Profile (z. B. für Freunde) mit eigenen Proben; jeder Textblock merkt sich seine Handschrift.
 
