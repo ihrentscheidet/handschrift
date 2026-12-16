@@ -750,6 +750,19 @@ function samplesFor(ch, g = G) {
   if (g[up] && g[up].length) return g[up];
   return null;
 }
+// Ausreißer weglassen: eine Probe, die viel kleiner ist als die anderen desselben Buchstabens
+// (z. B. aus Versehen nur angetippt), würde sonst ab und zu winzig auf der Seite landen.
+const GOOD = new WeakMap();
+function goodSamples(ch, list) {
+  if (!list || list.length < 2 || !/[\p{L}\p{N}]/u.test(ch)) return list;
+  if (GOOD.has(list)) return GOOD.get(list);
+  const box = sm => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const st of sm.s) for (const [x, y] of st) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) } return [x1 - x0, y1 - y0, sm.s.reduce((a, st) => a + st.length, 0)] };
+  // Buchstaben und Ziffern sind immer mindestens ~0,3 Schrifthöhen hoch; dazu Vergleich mit der größten Probe
+  const bs = list.map(box), mh = Math.max(...bs.map(b => b[1]));
+  const keep = list.filter((sm, i) => bs[i][1] >= 0.3 && bs[i][1] >= mh * 0.35 && bs[i][2] >= 3);
+  const out = keep.length ? keep : list;
+  GOOD.set(list, out); return out;
+}
 let PD = {}; // Proben anderer Profile, für Blöcke in deren Schrift
 function profData(id) {
   if (!id || id === PR.cur || !PR.list.some(q => q.id === id)) return { id: PR.cur, G, Wd, M };
@@ -1076,7 +1089,7 @@ function layoutText(b, s, P, tired) {
     const one = c => {
       if (c.frac) return { ...c, frac: c.frac.map(l => glyphsOf(l).map(g => ({ ...g, gap: g.gap * FK }))) };
       if (c.root || c.vec) return { ...c, [c.root ? 'root' : 'vec']: glyphsOf(c.root || c.vec) };
-      const smp = c.arrow ? null : samplesFor(c.ch, P.G), sym = c.sym && !(MATH[c.ch] && smp) ? c.sym : null; // selbst trainierte Mathe-Zeichen gehen vor
+      const smp = c.arrow ? null : goodSamples(c.ch, samplesFor(c.ch, P.G)), sym = c.sym && !(MATH[c.ch] && smp) ? c.sym : null; // selbst trainierte Mathe-Zeichen gehen vor
       return { ch: c.ch, o: c.o, st: c.st, arrow: c.arrow, sym, s: c.arrow || sym ? null : choose(c.ch, smp) };
     };
     const mid = ws ? [{ ch: cs, o: core[0].o, st: core[0].st, s: ws, word: true, sx: 0.94 + r() * 0.12 }] : core.map(one);
