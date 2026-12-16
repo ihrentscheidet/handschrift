@@ -6,6 +6,8 @@ Eine einzelne HTML-Seite, die deine Handschrift lernt und Text damit als Vektor-
 2. **Schreiben:** Text eintippen oder als `.txt` hochladen und in Handschrift umwandeln. Jeder Text wird ein Block auf der Seite, den man wie in einem Editor verschiebt, breiter oder schmaler zieht und größer oder kleiner macht (rastet an den Linien ein, mit Rückgängig, Farbe je Block und mehreren Seiten). Bilder und Skizzen lassen sich nachzeichnen: die Seite erkennt die Linien (Skizze oder Foto-Umrisse) und zeichnet sie leicht zittrig wie von Hand nach. Dann als PDF oder `.goodnotes` speichern.
 
 - **Lernzettel-Zeichen:** `# Überschrift`, `- Punkt`, `1. Punkt`, `[ ]`/`[x]` Aufgaben, `> Merkkasten`, `---` Linie, `==Textmarker==`, `**fett**`, `__unterstrichen__`, `~wellig~`, `~~durchgestrichen~~`, `[Kasten]`, `((Kreis))` und Pfeile `-> <- <-> =>` werden von Hand gezeichnet.
+- **Mehr Zeichen:** `{rot: Text}` andere Stiftfarbe, `==grün: Text==` Textmarker in Farbe, `*kursiv*`, `!!doppelt unterstrichen!!`, `x^2` und `H_2O`, `(*) (!) (?) (v) (x) <3` als Symbole, `-> ` / `+ ` / `!> ` / `?> ` / `| ` am Zeilenanfang, `->Titel<-` mittig, `===` und `~~~` als Linien.
+- **Mathe:** Brüche `{3/4}`, Wurzeln `wurzel(x+1)`, Vektoren `\vec{AB}`, `<= >= != ~= +- <=>` und `\pi \alpha \Delta \mal \geteilt \summe \integral \unendlich \grad \winkel` werden von Hand gezeichnet, solange du das Zeichen nicht selbst trainiert hast.
 - **Müde Hand:** weiter unten auf der Seite wird die Schrift schneller und unordentlicher.
 - **Mehrere Handschriften:** Profile (z. B. für Freunde) mit eigenen Proben; jeder Textblock merkt sich seine Handschrift.
 

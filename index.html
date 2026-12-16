@@ -178,6 +178,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
      <button class="b p" id="bAdd">In Handschrift umwandeln</button>
      <label class="b">Datei hochladen<input type="file" id="fText" accept=".txt,.md,.text,text/plain" hidden></label>
      <button class="b" id="bDemo">Beispiel-Lernzettel</button>
+     <button class="b" id="bDemoM">Beispiel Mathe</button>
     </div>
     <details class="cheat">
      <summary>Lernzettel-Zeichen</summary>
@@ -187,15 +188,38 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
       <tr><td><code>1. Punkt</code></td><td>Aufzählung mit Einzug</td></tr>
       <tr><td><code>[ ] Aufgabe</code></td><td>Kästchen, <code>[x]</code> abgehakt</td></tr>
       <tr><td><code>&gt; Merksatz</code></td><td>Merkkasten um den Absatz</td></tr>
-      <tr><td><code>---</code></td><td>Trennlinie</td></tr>
+      <tr><td><code>| Notiz</code></td><td>Randstrich links neben dem Absatz</td></tr>
+      <tr><td><code>-&gt; Folge</code></td><td>Pfeil als Stichpunkt (<code>=&gt; </code> Doppelpfeil, <code>+ </code> Plus)</td></tr>
+      <tr><td><code>!&gt; Achtung</code></td><td>Warndreieck vor der Zeile</td></tr>
+      <tr><td><code>?&gt; Frage</code></td><td>eingekreistes Fragezeichen vor der Zeile</td></tr>
+      <tr><td><code>-&gt;Titel&lt;-</code></td><td>Zeile in die Mitte, auch <code># -&gt;Titel&lt;-</code></td></tr>
+      <tr><td><code>---</code></td><td>Trennlinie (<code>===</code> doppelt, <code>~~~</code> Welle)</td></tr>
       <tr><td><code>==wichtig==</code></td><td>Textmarker</td></tr>
+      <tr><td><code>==grün: Wort==</code></td><td>Textmarker in Farbe: gelb, grün, pink, blau, orange, lila, rot</td></tr>
+      <tr><td><code>{rot: Text}</code></td><td>andere Stiftfarbe: rot, blau, grün, lila, orange, pink, grau, schwarz</td></tr>
       <tr><td><code>**fett**</code></td><td>doppelt nachgezogen</td></tr>
+      <tr><td><code>*kursiv*</code></td><td>schräger geschrieben</td></tr>
       <tr><td><code>__Wort__</code></td><td>unterstrichen</td></tr>
+      <tr><td><code>!!Ergebnis!!</code></td><td>doppelt unterstrichen</td></tr>
+      <tr><td><code>x^2  H_2O</code></td><td>hoch- und tiefgestellt, auch <code>e^{-x}</code>, <code>x²</code>, <code>H₂O</code></td></tr>
+      <tr><td><code>(*) (!) (?)</code></td><td>Stern, Ausrufe- und Fragezeichen im Kreis</td></tr>
+      <tr><td><code>(v) (x) &lt;3</code></td><td>Haken, Kreuz, Herz</td></tr>
       <tr><td><code>~Wort~</code></td><td>Wellenlinie darunter</td></tr>
       <tr><td><code>~~Wort~~</code></td><td>durchgestrichen</td></tr>
       <tr><td><code>[Begriff]</code></td><td>Kasten drumherum</td></tr>
       <tr><td><code>((Wort))</code></td><td>eingekreist</td></tr>
       <tr><td><code>-&gt; &lt;- &lt;-&gt; =&gt;</code></td><td>gezeichnete Pfeile</td></tr>
+      <tr><td colspan="2"><b>Mathe</b></td></tr>
+      <tr><td><code>{3/4}</code></td><td>Bruch übereinander, auch <code>{x+1/2x}</code> oder verschachtelt</td></tr>
+      <tr><td><code>wurzel(x+1)</code></td><td>Wurzel mit Strich darüber, auch <code>√(…)</code>, <code>√2</code></td></tr>
+      <tr><td><code>\vec{AB}</code></td><td>Vektorpfeil darüber</td></tr>
+      <tr><td><code>&lt;= &gt;= != ~= +-</code></td><td>≤ ≥ ≠ ≈ ±</td></tr>
+      <tr><td><code>&lt;=&gt;</code></td><td>Doppelpfeil ⇔</td></tr>
+      <tr><td><code>\mal \geteilt \cdot</code></td><td>× ÷ ·</td></tr>
+      <tr><td><code>\pi \alpha \Delta</code></td><td>π α Δ</td></tr>
+      <tr><td><code>\summe \integral \unendlich</code></td><td>Σ ∫ ∞</td></tr>
+      <tr><td><code>\grad \winkel \senkrecht \parallel</code></td><td>° ∠ ⊥ ∥</td></tr>
+      <tr><td colspan="2" class="mute">Mathe-Zeichen zeichnet die Seite selbst. Hast du ein Zeichen wie π trainiert, nimmt sie deins.</td></tr>
       <tr><td><code>\#</code></td><td>Zeichen normal schreiben</td></tr>
      </table>
     </details>
@@ -774,42 +798,122 @@ function layoutBlock(b, s) {
    Im Text: **fett** ==Textmarker== __unterstrichen__ ~wellig~ ~~durchgestrichen~~ [Kasten] ((Kreis)) -> <- <-> =>
    Ein \ vor einem Zeichen schreibt es normal. */
 const HEAD = { 1: 1.6, 2: 1.3, 3: 1.12 };
-const ARROWS = ['<->', '->', '<-', '=>'];
+const ARROWS = ['<=>', '<->', '->', '<-', '=>'];
+// Farben für {rot: Text} (Stift) und ==grün: Text== (Textmarker)
+const PENS = { rot: '#d0312d', blau: '#1b4fd8', 'grün': '#1f8a4c', gruen: '#1f8a4c', schwarz: '#1c1c1e', lila: '#7a3fc4', orange: '#e8730c', grau: '#6b7280', pink: '#d63384' };
+const HLS = { gelb: '#ffe14d', 'grün': '#8ff0a4', gruen: '#8ff0a4', pink: '#ff9fcf', blau: '#9fd3ff', orange: '#ffbf66', lila: '#d4b8ff', rot: '#ff9a8f' };
+const SYMS = [['(*)', 'star'], ['(!)', 'warn'], ['(?)', 'ask'], ['(v)', 'ok'], ['(V)', 'ok'], ['(x)', 'no'], ['(X)', 'no'], ['<3', 'heart']];
+// Mathe: Zeichen, die von Hand gezeichnet werden (außer du hast sie selbst trainiert)
+const MATH = { '<': 'lt', '>': 'gt', '≤': 'le', '≥': 'ge', '≠': 'ne', '≈': 'approx', '±': 'pm', '×': 'times', '·': 'cdot', '÷': 'div', '∞': 'inf', 'π': 'pi', 'Δ': 'Delta', 'α': 'alpha', 'Σ': 'sum', '∑': 'sum', '∫': 'int', '°': 'deg', '∠': 'angle', '⊥': 'perp', '∥': 'par' };
+const MASC = [['<=', '≤'], ['>=', '≥'], ['!=', '≠'], ['~=', '≈'], ['+-', '±']];
+const MNAME = { le: '≤', ge: '≥', ne: '≠', approx: '≈', pm: '±', mal: '×', times: '×', cdot: '·', geteilt: '÷', div: '÷', inf: '∞', infty: '∞', unendlich: '∞', pi: 'π', Delta: 'Δ', delta: 'Δ', alpha: 'α', sum: 'Σ', summe: 'Σ', int: '∫', integral: '∫', grad: '°', deg: '°', winkel: '∠', angle: '∠', senkrecht: '⊥', perp: '⊥', parallel: '∥' };
+const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹', SUBS = '₀₁₂₃₄₅₆₇₈₉';
+function closer(raw, i, o, c, end) { // passende Klammer zu raw[i] finden
+  for (let d = 0, j = i; j < end; j++) { if (raw[j] === o) d++; else if (raw[j] === c && --d === 0) return j }
+  return -1;
+}
 function parsePara(raw, on) {
-  const P = { kind: 'p', level: 0, indent: 0, numLen: 0, checked: false, chars: [] };
-  const push = (ch, o, st, arrow) => P.chars.push({ ch, o, st, arrow });
-  if (!on) { for (let i = 0; i < raw.length;) { const ch = String.fromCodePoint(raw.codePointAt(i)); push(ch, i, {}); i += ch.length } return P }
+  const P = { kind: 'p', level: 0, indent: 0, numLen: 0, checked: false, center: false, rule: '-', chars: [] };
+  if (!on) { for (let i = 0; i < raw.length;) { const ch = String.fromCodePoint(raw.codePointAt(i)); P.chars.push({ ch, o: i, st: {} }); i += ch.length } return P }
   const lead = raw.match(/^ */)[0].length, t = raw.slice(lead);
-  let m, off = lead;
+  let m, off = lead, end = raw.length;
   P.indent = Math.floor(lead / 2);
-  if (/^(-{3,}|_{3,}|\*{3,})\s*$/.test(t)) { P.kind = 'hr'; return P }
+  if ((m = t.match(/^(-{3,}|_{3,}|\*{3,}|={3,}|~{3,})\s*$/))) { P.kind = 'hr'; P.rule = m[1][0]; return P }
   if ((m = t.match(/^(#{1,3}) +/))) { P.kind = 'h'; P.level = m[1].length; off += m[0].length }
+  // ->Text<- : Zeile in die Mitte setzen (geht auch nach #)
+  if ((m = raw.slice(off).match(/^->\s*(\S.*?)\s*<-\s*$/))) { P.center = true; off = raw.indexOf(m[1], off + 2); end = off + m[1].length }
+  else if (P.kind === 'h') { }
   else if ((m = t.match(/^\[( |x|X)\] */))) { P.kind = 'chk'; P.checked = m[1] !== ' '; off += m[0].length }
+  else if ((m = t.match(/^(->|=>) +/))) { P.kind = 'arr'; P.arrow = m[1]; off += m[0].length }
+  else if ((m = t.match(/^\+ +/))) { P.kind = 'plus'; off += m[0].length }
+  else if ((m = t.match(/^!> */))) { P.kind = 'warn'; off += m[0].length }
+  else if ((m = t.match(/^\?> */))) { P.kind = 'ask'; off += m[0].length }
   else if ((m = t.match(/^[-*•] +/))) { P.kind = 'li'; off += m[0].length }
   else if ((m = t.match(/^(\d{1,3}[.)]|[a-zA-Z]\)) +/))) { P.kind = 'num'; P.numLen = m[1].length }
+  else if ((m = t.match(/^\| */))) { P.kind = 'bar'; off += m[0].length }
   else if ((m = t.match(/^> ?/))) { P.kind = 'quote'; off += m[0].length }
-  const st = { b: 0, hl: 0, u: 0, s: 0, w: 0, box: 0, cir: 0 };
-  const TOG = [['**', 'b'], ['==', 'hl'], ['__', 'u'], ['~~', 's'], ['~', 'w']];
+  const TOG = [['**', 'b'], ['*', 'i'], ['==', 'hl'], ['!!', 'uu'], ['__', 'u'], ['~~', 's'], ['~', 'w']];
   let sid = 0;
-  for (let i = off; i < raw.length;) {
-    if (raw[i] === '\\' && i + 1 < raw.length) { const ch = String.fromCodePoint(raw.codePointAt(i + 1)); push(ch, i + 1, { ...st }); i += 1 + ch.length; continue }
-    const ar = ARROWS.find(a => raw.startsWith(a, i));
-    if (ar) { push(ar, i, { ...st }, ar); i += ar.length; continue }
-    let hit = false;
-    for (const [mk, k] of TOG) {
-      if (!raw.startsWith(mk, i)) continue;
-      if (st[k]) { st[k] = 0; i += mk.length; hit = true }
-      else if (raw.indexOf(mk, i + mk.length + 1) > 0) { st[k] = ++sid; i += mk.length; hit = true }
-      break;
+  // Zeichen von a bis z lesen; inner: Inhalt eines Bruchs oder einer Wurzel (ohne Leerzeichen)
+  const run = (a, z, st, inner) => {
+    const out = [], push = (ch, o, s, arrow, sym) => { if (!(inner && ch === ' ')) out.push({ ch, o, st: s, arrow, sym }) };
+    const free = i => i === a || raw[i - 1] === ' ' || raw[i - 1] === '(';
+    const sub = (i0, j) => { const q = run(i0, j, { ...st, sup: 0, sub: 0 }, true); return q.length ? q : null }; // Inhalt
+    for (let i = a; i < z;) {
+      // Mathe: \pi, \mal …, \sqrt{…}, \vec{…}
+      if (raw[i] === '\\' && (m = raw.slice(i + 1, z).match(/^[a-zA-Z]+/))) {
+        const nm = m[0], j = i + 1 + nm.length;
+        if ((nm === 'sqrt' || nm === 'wurzel' || nm === 'vec') && raw[j] === '{') {
+          const c = closer(raw, j, '{', '}', z), q = c > j + 1 && sub(j + 1, c);
+          if (q) { out.push({ ch: nm, o: i, st: { ...st }, [nm === 'vec' ? 'vec' : 'root']: q }); i = c + 1; continue }
+        }
+        if (MNAME[nm]) { push(MNAME[nm], i, { ...st }, null, MATH[MNAME[nm]]); i = j; continue }
+      }
+      if (raw[i] === '\\' && i + 1 < z) { const ch = String.fromCodePoint(raw.codePointAt(i + 1)); push(ch, i + 1, { ...st }); i += 1 + ch.length; continue }
+      // Wurzel: √(…), √{…}, √x, wurzel(…)
+      const wz = raw[i] === '√' ? 1 : raw.startsWith('wurzel(', i) && free(i) ? 6 : 0;
+      if (wz) {
+        const j = i + wz, o = raw[j], cl = o === '(' ? ')' : o === '{' ? '}' : '';
+        if (cl) { const c = closer(raw, j, o, cl, z), q = c > j + 1 && sub(j + 1, c); if (q) { out.push({ ch: '√', o: i, st: { ...st }, root: q }); i = c + 1; continue } }
+        else if ((m = raw.slice(j, z).match(/^(\d+|\p{L})/u))) { out.push({ ch: '√', o: i, st: { ...st }, root: sub(j, j + m[0].length) }); i = j + m[0].length; continue }
+      }
+      // Bruch: {Zähler/Nenner}
+      if (raw[i] === '{' && !/^\{\p{L}+ *:/u.test(raw.slice(i, z))) {
+        const c = closer(raw, i, '{', '}', z);
+        if (c > 0) {
+          let d = 0, sl = -1;
+          for (let j = i + 1; j < c; j++) { if ('({['.includes(raw[j])) d++; else if (')}]'.includes(raw[j])) d--; else if (raw[j] === '/' && !d) { sl = j; break } }
+          const n = sl > 0 && sub(i + 1, sl), dn = sl > 0 && sub(sl + 1, c);
+          if (n && dn) { out.push({ ch: '/', o: i, st: { ...st }, frac: [n, dn] }); i = c + 1; continue }
+        }
+      }
+      // gezeichnete Zeichen: (*) (!) (?) (v) (x) <3
+      const sy = free(i) && SYMS.find(([k]) => raw.startsWith(k, i) && !/\d/.test(raw[i + k.length] || ''));
+      if (sy) { push(sy[0], i, { ...st }, null, sy[1]); i += sy[0].length; continue }
+      const ar = ARROWS.find(q => raw.startsWith(q, i) && i + q.length <= z);
+      if (ar) { push(ar, i, { ...st }, ar); i += ar.length; continue }
+      const ma = MASC.find(([k]) => raw.startsWith(k, i));
+      if (ma) { push(ma[1], i, { ...st }, null, MATH[ma[1]]); i += ma[0].length; continue }
+      if (MATH[raw[i]]) { push(raw[i], i, { ...st }, null, MATH[raw[i]]); i++; continue }
+      if (SUPS.includes(raw[i])) { push(String(SUPS.indexOf(raw[i])), i, { ...st, sup: 1 }); i++; continue }
+      if (SUBS.includes(raw[i])) { push(String(SUBS.indexOf(raw[i])), i, { ...st, sub: 1 }); i++; continue }
+      // hoch- und tiefgestellt: x^2, H_2O, e^{-x}
+      const ud = raw[i] === '^' ? 'sup' : raw[i] === '_' && raw[i + 1] !== '_' ? 'sub' : '';
+      if (ud && i > a && raw[i - 1] !== ' ') {
+        let b0 = i + 1, e0 = -1, br = false;
+        if (raw[b0] === '{' && (e0 = closer(raw, b0, '{', '}', z)) > b0 + 1) { b0++; br = true }
+        else { const mm = raw.slice(b0, z).match(ud === 'sup' ? /^[+-]?(\d+|\p{L}+)/u : /^(\d+|\p{L}+)/u); e0 = mm ? b0 + mm[0].length : -1 }
+        if (e0 > b0) {
+          for (const q of run(b0, e0, { ...st, [ud]: 1 }, true)) out.push(q);
+          i = br ? e0 + 1 : e0; continue;
+        }
+      }
+      // {rot: Text} – farbiger Stift
+      if (raw[i] === '{' && !st.c && (m = raw.slice(i, z).match(/^\{(\p{L}+) *: */u)) && PENS[m[1].toLowerCase()] && raw.indexOf('}', i) > 0) { st.c = PENS[m[1].toLowerCase()]; i += m[0].length; continue }
+      if (raw[i] === '}' && st.c) { st.c = 0; i++; continue }
+      let hit = false;
+      for (const [mk, k] of TOG) {
+        if (!raw.startsWith(mk, i)) continue;
+        if (st[k]) { st[k] = 0; if (k === 'hl') st.hlc = 0; i += mk.length; hit = true }
+        else if (!inner && raw[i + mk.length] && raw[i + mk.length] !== ' ' && raw.indexOf(mk, i + mk.length + 1) > 0 && raw.indexOf(mk, i + mk.length + 1) < z) {
+          st[k] = ++sid; i += mk.length; hit = true;
+          if (k === 'hl' && (m = raw.slice(i).match(/^(\p{L}+): */u)) && HLS[m[1].toLowerCase()]) { st.hlc = HLS[m[1].toLowerCase()]; i += m[0].length }
+        }
+        break;
+      }
+      if (hit) continue;
+      if (!inner) {
+        if (raw.startsWith('((', i) && !st.cir && raw.indexOf('))', i + 3) > 0) { st.cir = ++sid; i += 2; continue }
+        if (raw.startsWith('))', i) && st.cir) { st.cir = 0; i += 2; continue }
+        if (raw[i] === '[' && !st.box && raw.indexOf(']', i + 2) > 0) { st.box = ++sid; i++; continue }
+        if (raw[i] === ']' && st.box) { st.box = 0; i++; continue }
+      }
+      const ch = String.fromCodePoint(raw.codePointAt(i));
+      push(ch, i, { ...st }); i += ch.length;
     }
-    if (hit) continue;
-    if (raw.startsWith('((', i) && !st.cir && raw.indexOf('))', i + 3) > 0) { st.cir = ++sid; i += 2; continue }
-    if (raw.startsWith('))', i) && st.cir) { st.cir = 0; i += 2; continue }
-    if (raw[i] === '[' && !st.box && raw.indexOf(']', i + 2) > 0) { st.box = ++sid; i++; continue }
-    if (raw[i] === ']' && st.box) { st.box = 0; i++; continue }
-    const ch = String.fromCodePoint(raw.codePointAt(i));
-    push(ch, i, { ...st }); i += ch.length;
-  }
+    return out;
+  };
+  P.chars = run(off, end, { b: 0, i: 0, hl: 0, hlc: 0, u: 0, uu: 0, s: 0, w: 0, box: 0, cir: 0, c: 0 }, false);
   return P;
 }
 function layoutText(b, s, P, tired) {
@@ -824,14 +928,22 @@ function layoutText(b, s, P, tired) {
   let E = em0, v = v0, f = 0, sl = sl0;
   const lgap = () => (useM ? Math.max(-0.05, P.M.lg[Math.floor(r() * P.M.lg.length)] + (r() - 0.5) * 0.02 * v) * E : E * s.gap / 100) * (1 + 0.25 * f);
   const wgap = () => (useM ? Math.max(0.12, P.M.wg[Math.floor(r() * P.M.wg.length)]) * E : E * (0.34 + r() * 0.08) * s.ws / 100) * (1 + 0.3 * f);
-  const st = [], hl = [], miss = [], missing = new Set(), offs = [0], marks = [], last = {};
-  let d = '', x = 0, y = 0, lx0 = 0, slope = 0, chars = 0, words = 0, left = 0, right = Math.max(b.w, E), line = 0;
+  const all = [], hl = [], miss = [], missing = new Set(), offs = [0], marks = [], last = {};
+  let ink = 0, cen = null, x = 0, y = 0, lx0 = 0, slope = 0, chars = 0, words = 0, left = 0, right = Math.max(b.w, E), line = 0;
   const startLine = () => {
     f = fat(y); v = v0 * (1 + 1.4 * f); sl = sl0 + 0.14 * f;
     x = left + r() * E * 0.1 * v + f * (r() - 0.3) * E * 0.4; lx0 = x;
     slope = (r() - 0.5) * (0.012 * v0 + 0.035 * f) + 0.012 * f;
   };
-  const newLine = (off, lh) => { y += lh; offs.push(off); line++; startLine() };
+  // ->Text<- : jede Zeile für sich in die Mitte schieben
+  const cenStart = () => { cen = { a: all.length, m: marks.length, q: miss.length, x0: lx0 } };
+  const cenEnd = () => {
+    const dx = Math.max(0, (left + right) / 2 - (cen.x0 + x) / 2);
+    for (let i = cen.a; i < all.length; i++) for (const q of all[i].p) q[0] += dx;
+    for (let i = cen.m; i < marks.length; i++) { marks[i].x0 += dx; marks[i].x1 += dx }
+    for (let i = cen.q; i < miss.length; i++) miss[i][0] += dx;
+  };
+  const newLine = (off, lh) => { if (cen) cenEnd(); y += lh; offs.push(off); line++; startLine(); if (cen) cenStart() };
   const yAt = xx => y + (xx - lx0) * slope;
   const choose = (key, list) => {
     if (!list || !list.length) return null;
@@ -839,15 +951,16 @@ function layoutText(b, s, P, tired) {
     if (list.length > 1 && k === last[key]) k = (k + 1) % list.length;
     last[key] = k; return list[k];
   };
-  const add = pts => { if (pts.length) { st.push(pts); d += strokeD(pts, E * 0.03) } };
-  const place = (smp, ox, by, bold) => {
+  const add = pts => { if (pts.length) all.push({ p: pts, c: ink, dt: E * 0.03 }) };
+  const place = (smp, ox, by, bold, it) => {
+    const sk = sl + (it ? 0.3 : 0);
     const rot = (r() - 0.5) * 0.07 * v, sc = (1 + (r() - 0.5) * 0.1 * v) * (1 + 0.05 * f), dy = (r() - 0.5) * 0.05 * v * E;
     const ph = r() * 6.283, amp = 0.007 * v * E, c = Math.cos(rot), sn = Math.sin(rot);
     for (const stk of smp.s) {
       let k = 0;
       const pts = stk.map(([px, py]) => {
         k++;
-        let X = px * sc * E, Y = py * sc * E; X -= Y * sl;
+        let X = px * sc * E, Y = py * sc * E; X -= Y * sk;
         return [ox + X * c - Y * sn + amp * Math.sin(k * 0.7 + ph), by + X * sn + Y * c + dy + amp * Math.cos(k * 0.9 + ph)];
       });
       add(pts);
@@ -857,49 +970,148 @@ function layoutText(b, s, P, tired) {
   };
   // Hand-Linie für Unterstreichen, Kästen, Pfeile …
   const hand = (pts, k = 1) => { const sp = Math.max(0.5, E * 0.07), A = E * 0.022 * (0.6 + v0) * (1 + 2 * f) * k; return handLine(resample(pts, sp), r, A, sp) };
-  const arrowW = a => E * (a === '<->' ? 1.5 : 1.25);
+  const arrowW = a => E * (a === '<->' || a === '<=>' ? 1.5 : 1.25);
   const drawArrow = (a, x0, by) => {
     const w = arrowW(a), yy = by - E * 0.3, xa = x0 + E * 0.12, xb = x0 + w - E * 0.12, h = E * 0.22;
-    if (a === '=>') { add(hand([[xa, yy - E * 0.08], [xb - E * 0.05, yy - E * 0.08]])); add(hand([[xa, yy + E * 0.08], [xb - E * 0.05, yy + E * 0.08]])) }
+    if (a === '=>' || a === '<=>') { const xs = a === '<=>' ? xa + E * 0.05 : xa; add(hand([[xs, yy - E * 0.08], [xb - E * 0.05, yy - E * 0.08]])); add(hand([[xs, yy + E * 0.08], [xb - E * 0.05, yy + E * 0.08]])) }
     else add(hand([[xa, yy], [xb, yy]]));
     if (a !== '<-') add(hand([[xb - h * 1.2, yy - h], [xb, yy], [xb - h * 1.2, yy + h]], 0.5));
-    if (a === '<-' || a === '<->') add(hand([[xa + h * 1.2, yy - h], [xa, yy], [xa + h * 1.2, yy + h]], 0.5));
+    if (a === '<-' || a === '<->' || a === '<=>') add(hand([[xa + h * 1.2, yy - h], [xa, yy], [xa + h * 1.2, yy + h]], 0.5));
     return w;
   };
+  const ring = (cx, cy, R) => { const a0 = r() * 6.283, pts = []; for (let i = 0; i <= 40; i++) { const a = a0 + i / 40 * 6.283 * 1.08, q = 1 + (r() - 0.5) * 0.05 + i / 40 * 0.06; pts.push([cx + Math.cos(a) * R * q, cy + Math.sin(a) * R * q]) } add(hand(pts, 0.4)) };
+  const blot = (cx, cy, rr) => { const pts = []; for (let k = 0; k <= 14; k++) { const a = k * 0.9 + r(), q = rr * (1 - k / 18); pts.push([cx + Math.cos(a) * q, cy + Math.sin(a) * q]) } add(pts) };
+  // Breite der Mathe-Zeichen in em; alle anderen Zeichen 1.1
+  const MW = { lt: 0.62, gt: 0.62, le: 0.7, ge: 0.7, ne: 0.7, approx: 0.72, pm: 0.62, times: 0.55, cdot: 0.35, div: 0.62, inf: 0.95, pi: 0.74, Delta: 0.78, alpha: 0.74, sum: 0.72, int: 0.55, deg: 0.32, angle: 0.76, perp: 0.72, par: 0.5 };
+  const symW = k => E * (MW[k] || 1.1);
+  const drawMath = (k, x, by) => {
+    const u = E, L = (pts, kk = 0.35) => add(hand(pts.map(([a, c]) => [x + a * u, by + c * u]), kk));
+    const wave = yy => { const pts = []; for (let i = 0; i <= 12; i++) pts.push([0.08 + 0.56 * i / 12, yy + Math.sin(i / 12 * 6.283) * 0.06]); L(pts, 0.3) };
+    if (k === 'lt' || k === 'gt') { const a = k === 'lt' ? 0.54 : 0.08; L([[a, -0.6], [0.62 - a, -0.32], [a, -0.04]]) }
+    else if (k === 'le' || k === 'ge') { const a = k === 'le' ? 0.58 : 0.12, c = 0.7 - a; L([[a, -0.62], [c, -0.4], [a, -0.18]]); L([[0.12, -0.04], [0.58, -0.04]]) }
+    else if (k === 'ne') { L([[0.1, -0.42], [0.6, -0.42]]); L([[0.1, -0.2], [0.6, -0.2]]); L([[0.47, -0.64], [0.23, 0.02]]) }
+    else if (k === 'approx') { wave(-0.42); wave(-0.2) }
+    else if (k === 'pm') { L([[0.1, -0.42], [0.52, -0.42]]); L([[0.31, -0.64], [0.31, -0.2]]); L([[0.1, -0.06], [0.52, -0.06]]) }
+    else if (k === 'times') { L([[0.1, -0.52], [0.45, -0.12]]); L([[0.45, -0.52], [0.1, -0.12]]) }
+    else if (k === 'cdot') blot(x + 0.17 * u, by - 0.3 * u, 0.05 * u);
+    else if (k === 'div') { L([[0.08, -0.3], [0.54, -0.3]]); blot(x + 0.31 * u, by - 0.54 * u, 0.045 * u); blot(x + 0.31 * u, by - 0.06 * u, 0.045 * u) }
+    else if (k === 'inf') { const pts = []; for (let i = 0; i <= 48; i++) { const t = i / 48 * 6.283, d = 1 + Math.sin(t) ** 2; pts.push([0.47 + 0.4 * Math.cos(t) / d, -0.32 + 0.44 * Math.sin(t) * Math.cos(t) / d]) } L(pts, 0.3) }
+    else if (k === 'pi') { L([[0.04, -0.5], [0.36, -0.53], [0.7, -0.5]]); L([[0.25, -0.52], [0.23, -0.2], [0.16, 0]]); L([[0.49, -0.52], [0.48, -0.12], [0.56, 0], [0.66, -0.04]]) }
+    else if (k === 'Delta') L([[0.39, -0.78], [0.74, 0], [0.04, 0], [0.4, -0.8]]);
+    else if (k === 'alpha') { const pts = [[0.68, -0.52]]; for (let i = 0; i <= 20; i++) { const a = -0.35 - i / 20 * (6.283 - 0.7); pts.push([0.3 + Math.cos(a) * 0.21, -0.26 + Math.sin(a) * 0.24]) } pts.push([0.7, 0.02]); L(pts, 0.3) }
+    else if (k === 'sum') L([[0.64, -0.74], [0.06, -0.74], [0.38, -0.37], [0.06, 0], [0.66, 0]]);
+    else if (k === 'int') L([[0.5, -0.82], [0.42, -0.9], [0.33, -0.8], [0.29, -0.36], [0.25, 0.1], [0.16, 0.2], [0.08, 0.12]], 0.3);
+    else if (k === 'deg') ring(x + 0.16 * u, by - 0.68 * u, 0.09 * u);
+    else if (k === 'angle') L([[0.68, -0.62], [0.06, 0], [0.72, 0]]);
+    else if (k === 'perp') { L([[0.36, -0.7], [0.36, 0]]); L([[0.04, 0], [0.68, 0]]) }
+    else if (k === 'par') { L([[0.2, -0.7], [0.15, 0.02]]); L([[0.38, -0.7], [0.33, 0.02]]) }
+  };
+  const drawSym = (k, x0, by) => { // von Hand gezeichnete Zeichen
+    const w = symW(k), cx = x0 + w / 2, cy = by - E * 0.42, R = E * 0.44;
+    if (MW[k]) drawMath(k, x0, by);
+    else if (k === 'star') { const pts = []; const a0 = -Math.PI / 2 + (r() - 0.5) * 0.2; for (let i = 0; i <= 10; i++) { const a = a0 + i * Math.PI / 5, q = i % 2 ? R * 0.42 : R * 1.05; pts.push([cx + Math.cos(a) * q, cy + Math.sin(a) * q]) } add(hand(pts, 0.4)) }
+    else if (k === 'warn') { ring(cx, cy, R); add(hand([[cx, cy - R * 0.58], [cx + R * 0.03, cy + R * 0.12]], 0.3)); blot(cx, cy + R * 0.45, E * 0.04) }
+    else if (k === 'ask') { ring(cx, cy, R); const pts = [], qc = cy - R * 0.22, qr = R * 0.3; for (let i = 0; i <= 12; i++) { const a = Math.PI * (1.1 + i / 12 * 1.3); pts.push([cx + Math.cos(a) * qr, qc + Math.sin(a) * qr]) } pts.push([cx, cy + R * 0.18]); add(hand(pts, 0.3)); blot(cx, cy + R * 0.5, E * 0.04) }
+    else if (k === 'ok') add(hand([[cx - R * 0.85, cy + R * 0.05], [cx - R * 0.2, cy + R * 0.75], [cx + R * 0.95, cy - R * 0.95]], 0.5));
+    else if (k === 'no') { add(hand([[cx - R * 0.75, cy - R * 0.75], [cx + R * 0.75, cy + R * 0.75]], 0.5)); add(hand([[cx + R * 0.75, cy - R * 0.8], [cx - R * 0.7, cy + R * 0.75]], 0.5)) }
+    else if (k === 'heart') { const pts = [], q = R / 15.5; for (let i = 0; i <= 40; i++) { const t = i / 40 * 6.283; pts.push([cx + 16 * Math.sin(t) ** 3 * q, cy + R * 0.12 - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * q]) } add(hand(pts, 0.35)) }
+    else if (k === 'tri') { add(hand([[cx, cy - R * 1.05], [cx + R * 1.1, cy + R * 0.85], [cx - R * 1.1, cy + R * 0.85], [cx + R * 0.05, cy - R * 1.1]], 0.4)); add(hand([[cx, cy - R * 0.45], [cx + R * 0.02, cy + R * 0.25]], 0.3)); blot(cx, cy + R * 0.55, E * 0.035) }
+    return w;
+  };
+  const SUBK = 0.62;
   const glyphsOf = cw => {
-    const isL = c => !c.arrow && /[\p{L}\p{N}]/u.test(c.ch);
+    const isL = c => !c.arrow && !c.sym && !c.frac && !c.root && !c.vec && /[\p{L}\p{N}]/u.test(c.ch);
     let a = 0, z = cw.length;
     while (a < z && !isL(cw[a])) a++;
     while (z > a && !isL(cw[z - 1])) z--;
     const core = cw.slice(a, z), cs = core.map(c => c.ch).join('');
     const same = core.every(c => JSON.stringify(c.st) === JSON.stringify(core[0].st));
     const ws = cs && same && P.Wd[cs] && P.Wd[cs].length ? choose('w:' + cs, P.Wd[cs]) : null;
-    const one = c => ({ ch: c.ch, o: c.o, st: c.st, arrow: c.arrow, s: c.arrow ? null : choose(c.ch, samplesFor(c.ch, P.G)) });
+    const one = c => {
+      if (c.frac) return { ...c, frac: c.frac.map(l => glyphsOf(l).map(g => ({ ...g, gap: g.gap * FK }))) };
+      if (c.root || c.vec) return { ...c, [c.root ? 'root' : 'vec']: glyphsOf(c.root || c.vec) };
+      const smp = c.arrow ? null : samplesFor(c.ch, P.G), sym = c.sym && !(MATH[c.ch] && smp) ? c.sym : null; // selbst trainierte Mathe-Zeichen gehen vor
+      return { ch: c.ch, o: c.o, st: c.st, arrow: c.arrow, sym, s: c.arrow || sym ? null : choose(c.ch, smp) };
+    };
     const mid = ws ? [{ ch: cs, o: core[0].o, st: core[0].st, s: ws, word: true }] : core.map(one);
-    return [...cw.slice(0, a).map(one), ...mid, ...cw.slice(z).map(one)].map(gl => ({ ...gl, gap: lgap() }));
+    return [...cw.slice(0, a).map(one), ...mid, ...cw.slice(z).map(one)].map(gl => ({ ...gl, gap: lgap() * (gl.st.sup || gl.st.sub ? SUBK : 1) }));
   };
-  const gW = gl => gl.arrow ? arrowW(gl.arrow) : gl.s ? gl.s.w * E : E * 0.5;
+  const FK = 0.68; // Größe von Zähler und Nenner
+  const runW = list => list.reduce((a, q, i) => a + gW(q) + (i < list.length - 1 ? q.gap : 0), 0);
+  function gW(gl) {
+    const E0 = E; let w;
+    if (gl.st.sup || gl.st.sub) E *= SUBK;
+    if (gl.frac) { const Eb = E; E = Eb * FK; w = Math.max(runW(gl.frac[0]), runW(gl.frac[1])); E = Eb; w += E * 0.3 }
+    else if (gl.root) w = E * 0.62 + runW(gl.root) + E * 0.14;
+    else if (gl.vec) w = runW(gl.vec) + E * 0.12;
+    else w = gl.arrow ? arrowW(gl.arrow) : gl.sym ? symW(gl.sym) : gl.s ? gl.s.w * E : E * 0.5;
+    E = E0; return w;
+  }
+  const drawRun = (list, x0, by) => { let x = x0; list.forEach((q, i) => { x = drawGlyph(q, x, by); if (i < list.length - 1) x += q.gap }); return x };
+  function drawGlyph(q, x, by) { // ein Zeichen (oder Bruch, Wurzel, Vektor) an x auf Grundlinie by; gibt das neue x zurück
+    const E0 = E, ik = ink, gw = gW(q);
+    if (q.st.c) ink = q.st.c;
+    const gy = by + (q.st.sup ? -0.42 : q.st.sub ? 0.2 : 0) * E;
+    if (q.st.sup || q.st.sub) E *= SUBK;
+    const Eb = E;
+    if (q.frac) {
+      const bar = gy - Eb * 0.3; E = Eb * FK;
+      const wn = runW(q.frac[0]), wd = runW(q.frac[1]), wi = Math.max(wn, wd);
+      drawRun(q.frac[0], x + Eb * 0.15 + (wi - wn) / 2, bar - Eb * 0.14);
+      drawRun(q.frac[1], x + Eb * 0.15 + (wi - wd) / 2, bar + Eb * 0.76);
+      E = Eb; add(hand([[x + Eb * 0.04, bar], [x + gw - Eb * 0.04, bar + (r() - 0.5) * Eb * 0.05]], 0.5));
+      x += gw;
+    } else if (q.root) {
+      const xe = drawRun(q.root, x + Eb * 0.62, gy), t = gy - Eb * 1.06;
+      add(hand([[x, gy - Eb * 0.36], [x + Eb * 0.14, gy - Eb * 0.45], [x + Eb * 0.32, gy + Eb * 0.06], [x + Eb * 0.5, t], [xe + Eb * 0.1, t + (r() - 0.5) * Eb * 0.05], [xe + Eb * 0.12, t + Eb * 0.12]], 0.5));
+      x += gw;
+    } else if (q.vec) {
+      const xe = drawRun(q.vec, x + Eb * 0.06, gy), t = gy - Eb * 1.02, h = Eb * 0.12;
+      add(hand([[x + Eb * 0.04, t], [xe + Eb * 0.04, t]], 0.4)); add(hand([[xe - h * 0.9, t - h], [xe + Eb * 0.04, t], [xe - h * 0.9, t + h]], 0.3));
+      x += gw;
+    }
+    else if (q.arrow) x += drawArrow(q.arrow, x, gy);
+    else if (q.sym) x += drawSym(q.sym, x, gy);
+    else if (!q.s) { missing.add(q.ch); miss.push([x, gy, gw]); x += gw }
+    else { x += place(q.s, x, gy, q.st.b, q.st.i); chars += [...q.ch].length; if (q.word) words++ }
+    E = E0; ink = ik;
+    return x;
+  }
   const paras = norm(b.text).split('\n');
-  let pos = 0, quote = null, qBot = 0, inBox = 0, inCir = 0;
+  let pos = 0, quote = null, qBot = 0, bar = null, inBox = 0, inCir = 0;
   const closeQuote = () => { // Merkkasten um die >-Absätze
     const x0 = E * 0.05, x1 = Math.max(x0 + E, b.w - E * 0.05), y0 = quote.top, y1 = qBot, o = E * 0.15;
     add(hand([[x0 + o, y0], [x1, y0 + r() * o], [x1 - r() * o, y1], [x0, y1 - r() * o], [x0 + r() * o, y0 - o]]));
     quote = null;
+  };
+  const closeBar = () => { // Randstrich links neben den |-Absätzen
+    const xx = E * 0.14, k = (r() - 0.5) * E * 0.06;
+    add(hand([[xx, bar.top], [xx + k, bar.bot]], 0.6)); add(hand([[xx + E * 0.06, bar.top + E * 0.1], [xx + E * 0.06 + k, bar.bot - E * 0.05]], 0.6));
+    bar = null;
   };
   paras.forEach((raw, pi) => {
     const pp = parsePara(raw, s.marks);
     const mult = pp.kind === 'h' ? HEAD[pp.level] : 1, lh = lhFor(mult);
     E = em0 * mult;
     if (quote && pp.kind !== 'quote') closeQuote();
-    left = pp.indent * 1.3 * em0 + (pp.kind === 'quote' ? em0 * 0.55 : 0);
+    if (bar && pp.kind !== 'bar') closeBar();
+    left = pp.indent * 1.3 * em0 + (pp.kind === 'quote' || pp.kind === 'bar' ? em0 * 0.55 : 0);
     right = Math.max(left + E * 2, b.w - (pp.kind === 'quote' ? em0 * 0.45 : 0));
     if (pi) newLine(pos, lh); else startLine();
+    if (pp.center) cenStart();
     if (pp.kind === 'quote' && !quote) quote = { top: y - E * 1.2 };
-    if (pp.kind === 'hr') { const yy = y - E * 0.3; add(hand([[E * 0.1, yy], [b.w - E * 0.1, yy + (r() - 0.5) * E * 0.2]])) }
+    if (pp.kind === 'bar' && !bar) bar = { top: y - E * 1.05 };
+    if (pp.kind === 'hr') {
+      const yy = y - E * 0.3, x0 = E * 0.1, x1 = b.w - E * 0.1, k = (r() - 0.5) * E * 0.2;
+      if (pp.rule === '~') { const pts = [], n = Math.max(8, Math.round((x1 - x0) / (E * 0.06))); for (let i = 0; i <= n; i++) pts.push([x0 + (x1 - x0) * i / n, yy + k * i / n + Math.sin(i / n * (x1 - x0) / (E * 0.55) * 6.283) * E * 0.1]); add(hand(pts, 0.4)) }
+      else add(hand([[x0, yy], [x1, yy + k]]));
+      if (pp.rule === '=') add(hand([[x0 + E * 0.05, yy + E * 0.18], [x1 - E * 0.05, yy + k + E * 0.18]]));
+    }
+    else if (pp.kind === 'arr') { const w = drawArrow(pp.arrow, x, yAt(x)); left += w + E * 0.15; x = left; lx0 = x }
+    else if (pp.kind === 'plus') { const cx = x + E * 0.25, cy = yAt(x) - E * 0.32, h = E * 0.17; add(hand([[cx - h, cy], [cx + h, cy + (r() - 0.5) * E * 0.04]], 0.3)); add(hand([[cx, cy - h], [cx + (r() - 0.5) * E * 0.04, cy + h]], 0.3)); left += E * 0.95; x = left; lx0 = x }
+    else if (pp.kind === 'warn' || pp.kind === 'ask') { drawSym(pp.kind === 'warn' ? 'tri' : 'ask', x, yAt(x)); left += E * 1.35; x = left; lx0 = x }
     else if (pp.kind === 'li') { // Stichpunkt: kleiner gekritzelter Punkt
-      const cx = x + E * 0.22, cy = yAt(x) - E * 0.3, rr = E * 0.07, pts = [];
-      for (let k = 0; k <= 14; k++) { const a = k * 0.9 + r(), q = rr * (1 - k / 18); pts.push([cx + Math.cos(a) * q, cy + Math.sin(a) * q]) }
-      add(pts); left += E * 0.95; x = left + r() * E * 0.05; lx0 = x;
+      blot(x + E * 0.22, yAt(x) - E * 0.3, E * 0.07); left += E * 0.95; x = left + r() * E * 0.05; lx0 = x;
     } else if (pp.kind === 'chk') { // Kästchen, abgehakt mit [x]
       const x0 = x + E * 0.05, by = yAt(x), s0 = E * 0.58, y1 = by + E * 0.04, y0 = y1 - s0;
       add(hand([[x0, y0], [x0 + s0, y0], [x0 + s0, y1], [x0, y1], [x0, y0 - E * 0.05]], 0.6));
@@ -925,42 +1137,51 @@ function layoutText(b, s, P, tired) {
         if (q.st.cir !== inCir) { x += E * 0.38; inCir = q.st.cir }
         if (ww > right - left && x + gw > right && x > left + E) newLine(pos + q.o, lh); // nur sehr lange Wörter trennen
         const x0 = x, by = yAt(x);
-        if (q.arrow) x += drawArrow(q.arrow, x, by);
-        else if (!q.s) { missing.add(q.ch); miss.push([x, by, gw]); x += gw }
-        else { x += place(q.s, x, by, q.st.b); chars += [...q.ch].length; if (q.word) words++ }
-        marks.push({ st: pp.kind === 'h' && pp.level < 3 ? { ...q.st, head: 1 } : q.st, x0, x1: x, y0: by, y1: yAt(x), line, E });
+        x = drawGlyph(q, x, by);
+        marks.push({ st: pp.kind === 'h' && pp.level < 3 ? { ...q.st, head: 1 } : q.st, x0, x1: x, y0: by, y1: yAt(x), line, E, c: q.st.c || 0 });
         if (i < gl.length - 1) x += q.gap;
       });
       if (first && pp.kind === 'num') left = x + E * 0.35; // hängender Einzug nach „1.“
       first = false;
     }
+    if (cen) { cenEnd(); cen = null }
     if (quote) qBot = y + E * 0.6;
+    if (bar) bar.bot = y + E * 0.35;
     pos += raw.length + 1;
   });
   if (quote) closeQuote();
+  if (bar) closeBar();
   // Auszeichnungen je Zeile zusammenfassen und von Hand zeichnen
   const grp = new Map();
-  for (const m of marks) for (const k of ['hl', 'u', 's', 'w', 'box', 'cir', 'head']) {
+  for (const m of marks) for (const k of ['hl', 'u', 'uu', 's', 'w', 'box', 'cir', 'head']) {
     const id = m.st[k]; if (!id) continue;
     const key = `${k}:${id}:${m.line}`, gq = grp.get(key);
-    if (!gq) grp.set(key, { k, x0: m.x0, x1: m.x1, y0: m.y0, y1: m.y1, E: m.E });
+    if (!gq) grp.set(key, { k, x0: m.x0, x1: m.x1, y0: m.y0, y1: m.y1, E: m.E, c: m.c, hc: m.st.hlc });
     else { gq.x1 = m.x1; gq.y1 = m.y1; gq.E = Math.max(gq.E, m.E) }
   }
-  for (const { k, x0, x1, y0, y1, E: e } of grp.values()) {
-    E = e;
-    if (k === 'hl') { const sp = Math.max(0.5, E * 0.07); hl.push({ pts: handLine(resample([[x0 - E * 0.12, y0 - E * 0.3], [x1 + E * 0.12, y1 - E * 0.3]], sp), r, E * 0.03, sp), w: E * 0.82 }) }
+  for (const { k, x0, x1, y0, y1, E: e, c, hc } of grp.values()) {
+    E = e; ink = c || 0;
+    if (k === 'hl') { const sp = Math.max(0.5, E * 0.07); hl.push({ pts: handLine(resample([[x0 - E * 0.12, y0 - E * 0.3], [x1 + E * 0.12, y1 - E * 0.3]], sp), r, E * 0.03, sp), w: E * 0.82, c: hc || 0 }) }
+    else if (k === 'uu') { add(hand([[x0 - E * 0.05, y0 + E * 0.17], [x1 + E * 0.1, y1 + E * 0.17 + (r() - 0.5) * E * 0.06]])); add(hand([[x0 + E * 0.02, y0 + E * 0.34], [x1 + E * 0.04, y1 + E * 0.34 + (r() - 0.5) * E * 0.06]])) }
     else if (k === 'u' || k === 'head') add(hand([[x0 - E * 0.05, y0 + E * 0.2], [x1 + E * (k === 'head' ? 0.25 : 0.08), y1 + E * 0.2 + (r() - 0.5) * E * 0.08]]));
     else if (k === 's') add(hand([[x0 - E * 0.08, y0 - E * 0.27], [x1 + E * 0.08, y1 - E * 0.3]]));
     else if (k === 'w') { const pts = [], n = Math.max(4, Math.round((x1 - x0) / (E * 0.06))); for (let i = 0; i <= n; i++) { const xx = x0 + (x1 - x0) * i / n; pts.push([xx, y0 + (y1 - y0) * i / n + E * 0.24 + Math.sin(i / n * (x1 - x0) / (E * 0.42) * 6.283) * E * 0.07]) } add(hand(pts, 0.4)) }
     else if (k === 'box') { const a = x0 - E * 0.28, c = x1 + E * 0.28, t = Math.min(y0, y1) - E * 1.02, bt = Math.max(y0, y1) + E * 0.42, o = E * 0.12; add(hand([[a + o, t], [c, t + (r() - 0.5) * o], [c + (r() - 0.5) * o, bt], [a, bt + (r() - 0.5) * o], [a - (r() - 0.5) * o, t - o]], 0.7)) }
     else if (k === 'cir') { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 - E * 0.32, rx = (x1 - x0) / 2 + E * 0.45, ry = E * 0.74, a0 = r() * 6.283, pts = []; for (let i = 0; i <= 56; i++) { const a = a0 + i / 56 * 6.283 * 1.1, q = 1 + (r() - 0.5) * 0.04 + i / 56 * 0.08; pts.push([cx + Math.cos(a) * rx * q, cy + Math.sin(a) * ry * q]) } add(hand(pts, 0.5)) }
   }
-  E = em0;
+  E = em0; ink = 0;
+  // Striche nach Farbe trennen: Blockfarbe (st) und {rot: …}-Farben (cs)
+  const st = [], cg = {}; let d = '';
+  for (const o of all) {
+    if (!o.c) { st.push(o.p); d += strokeD(o.p, o.dt); continue }
+    const g = cg[o.c] || (cg[o.c] = { ink: o.c, st: [], d: '' }); g.st.push(o.p); g.d += strokeD(o.p, o.dt);
+  }
+  const cs = Object.values(cg); for (const g of cs) g.p2 = new Path2D(g.d);
   let top = -em0 * 0.75, bot = y + em0 * 0.3;
-  for (const p of st) for (const q of p) { if (q[1] < top) top = q[1]; if (q[1] > bot) bot = q[1] }
+  for (const o of all) for (const q of o.p) { if (q[1] < top) top = q[1]; if (q[1] > bot) bot = q[1] }
   for (const h of hl) for (const q of h.pts) { top = Math.min(top, q[1] - h.w / 2); bot = Math.max(bot, q[1] + h.w / 2) }
   for (const h of hl) { h.d = strokeD(h.pts, 1); h.p2 = new Path2D(h.d) }
-  return { d, p2: d ? new Path2D(d) : null, st, hl, miss, missing, offs, n: offs.length, lineH: baseLH, em: em0, top, bot, chars, words };
+  return { d, p2: d ? new Path2D(d) : null, st, cs, hl, miss, missing, offs, n: offs.length, lineH: baseLH, em: em0, top, bot, chars, words };
 }
 
 /* ---------- Bilder nachzeichnen ----------
@@ -1280,21 +1501,25 @@ function addText(raw) {
 }
 function pageStrokes(i, s) {
   const out = [];
-  for (const b of doc.pages[i].blocks) { const L = layoutBlock(b, s); for (const h of L.hl || []) out.push({ pts: h.pts.map(([x, y]) => [x + b.x, y + b.y]), ink: s.hlc, alpha: HLA, pw: h.w, dot: 0.5 }) }
+  for (const b of doc.pages[i].blocks) { const L = layoutBlock(b, s); for (const h of L.hl || []) out.push({ pts: h.pts.map(([x, y]) => [x + b.x, y + b.y]), ink: h.c || s.hlc, alpha: HLA, pw: h.w, dot: 0.5 }) }
   for (const b of doc.pages[i].blocks) {
     const L = layoutBlock(b, s);
     for (const p of L.st) out.push({ pts: p.map(([x, y]) => [x + b.x, y + b.y]), ink: b.ink, pw: b.pw, dot: L.em * 0.03 });
+    for (const g of L.cs || []) for (const p of g.st) out.push({ pts: p.map(([x, y]) => [x + b.x, y + b.y]), ink: g.ink, pw: b.pw, dot: L.em * 0.03 });
   }
   return out;
 }
-const totalStrokes = s => doc.pages.reduce((a, p) => a + p.blocks.reduce((c, b) => c + layoutBlock(b, s).st.length, 0), 0);
+const nStrokes = L => L.st.length + (L.cs || []).reduce((a, g) => a + g.st.length, 0);
+const totalStrokes = s => doc.pages.reduce((a, p) => a + p.blocks.reduce((c, b) => c + nStrokes(layoutBlock(b, s)), 0), 0);
+// Striche in eigenen Farben ({rot: …}) über die Blockfarbe zeichnen
+const strokeCs = (x, L) => { for (const g of L.cs || []) { x.strokeStyle = g.ink; x.stroke(g.p2) } };
 
 /* ---------- Seite zeichnen ---------- */
 const HLA = 0.5; // Deckkraft des Textmarkers
 function drawHl(x, list, s) { // Textmarker zuerst, damit die Schrift darüber liegt
   x.save(); x.globalAlpha = HLA; x.strokeStyle = s.hlc; x.lineCap = 'round'; x.lineJoin = 'round';
   try { x.globalCompositeOperation = 'multiply' } catch (e) { }
-  for (const b of list) { const L = layoutBlock(b, s); if (!L.hl || !L.hl.length) continue; x.save(); x.translate(b.x, b.y); for (const h of L.hl) { x.lineWidth = h.w; x.stroke(h.p2) } x.restore() }
+  for (const b of list) { const L = layoutBlock(b, s); if (!L.hl || !L.hl.length) continue; x.save(); x.translate(b.x, b.y); for (const h of L.hl) { x.lineWidth = h.w; x.strokeStyle = h.c || s.hlc; x.stroke(h.p2) } x.restore() }
   x.restore();
 }
 function drawPage(x, i, s, edit) {
@@ -1306,7 +1531,9 @@ function drawPage(x, i, s, edit) {
   for (const b of doc.pages[i].blocks) {
     const L = layoutBlock(b, s);
     x.save(); x.translate(b.x, b.y);
-    if (L.p2) { x.strokeStyle = b.ink; x.lineWidth = b.pw; x.stroke(L.p2) }
+    x.lineWidth = b.pw;
+    if (L.p2) { x.strokeStyle = b.ink; x.stroke(L.p2) }
+    strokeCs(x, L);
     if (edit) {
       x.fillStyle = 'rgba(255,91,58,.22)';
       for (const [mx, my, mw] of L.miss) x.fillRect(mx + mw * 0.08, my - L.em * 0.5, mw * 0.84, L.em * 0.5);
@@ -1499,7 +1726,7 @@ function strokesPng(list, s) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const b of list) {
     const L = layoutBlock(b, s), m = b.pw + 1 + (L.hl && L.hl.length ? L.em * 0.7 : 0);
-    for (const st of [...L.st, ...(L.hl || []).map(h => h.pts)]) for (const [x, y] of st) { x0 = Math.min(x0, x + b.x - m); y0 = Math.min(y0, y + b.y - m); x1 = Math.max(x1, x + b.x + m); y1 = Math.max(y1, y + b.y + m) }
+    for (const st of [...L.st, ...(L.cs || []).flatMap(g => g.st), ...(L.hl || []).map(h => h.pts)]) for (const [x, y] of st) { x0 = Math.min(x0, x + b.x - m); y0 = Math.min(y0, y + b.y - m); x1 = Math.max(x1, x + b.x + m); y1 = Math.max(y1, y + b.y + m) }
   }
   if (!(x1 > x0)) return null;
   const k = Math.min(4, 4096 / Math.max(x1 - x0, y1 - y0)), c = document.createElement('canvas');
@@ -1507,7 +1734,7 @@ function strokesPng(list, s) {
   const x = c.getContext('2d');
   x.scale(k, k); x.translate(-x0, -y0); x.lineCap = 'round'; x.lineJoin = 'round';
   drawHl(x, list, s);
-  for (const b of list) { const L = layoutBlock(b, s); if (!L.p2) continue; x.save(); x.translate(b.x, b.y); x.strokeStyle = b.ink; x.lineWidth = b.pw; x.stroke(L.p2); x.restore() }
+  for (const b of list) { const L = layoutBlock(b, s); if (!nStrokes(L)) continue; x.save(); x.translate(b.x, b.y); x.lineWidth = b.pw; if (L.p2) { x.strokeStyle = b.ink; x.stroke(L.p2) } strokeCs(x, L); x.restore() }
   return new Promise((ok, no) => c.toBlob(bl => bl ? ok(bl) : no(new Error('png')), 'image/png'));
 }
 function copyPng() {
@@ -1660,13 +1887,20 @@ $('#bProfDel').onclick = () => {
   say('#profMsg', `„${q.name}“ gelöscht. Texte in dieser Schrift nutzen jetzt „${PR.list[0].name}“.`);
 };
 $('#bprof').onchange = e => { const b = selB(); if (!b || b.kind === 'img') return; b.prof = e.target.value; commit() };
-const DEMO = `# Photosynthese
-Pflanzen bauen aus ==Licht, Wasser und CO2== Zucker auf.
+const DEMO = `# ->Photosynthese<-
+Pflanzen bauen aus ==Licht, Wasser und CO_2== Zucker auf. (*)
+~~~
 
 ## Was man braucht
 - Licht (Sonne)
 - Wasser -> über die Wurzeln
 - **Chlorophyll** im [Blattgrün]
++ Wärme hilft, ist aber *kein Muss*
+
+## Formel
+6 CO_2 + 6 H_2O => C_6H_12O_6 + 6 O_2
+-> Energie kommt aus dem {grün: Sonnenlicht}
+-> Ergebnis: !!Zucker und Sauerstoff!!
 
 ## Ablauf
 1. Licht wird aufgenommen
@@ -1675,11 +1909,37 @@ Pflanzen bauen aus ==Licht, Wasser und CO2== Zucker auf.
 
 > Merke: ohne Licht ((keine)) Photosynthese!
 
----
-[x] Zusammenfassung lesen
+!> {rot: Nicht verwechseln mit der Zellatmung!}
+?> Warum sind Blätter ==grün: grün==?
+| Tipp: Formel jeden Tag einmal abschreiben <3
+
+===
+[x] Zusammenfassung lesen (v)
 [ ] ~Formel~ auswendig lernen
-[ ] ~~Referat~~ Test am Freitag`;
-$('#bDemo').onclick = () => { $('#txt').value = DEMO; LS.set('hs.text.v1', DEMO); $('#txt').focus() };
+[ ] ~~Referat~~ Test am Freitag (!)`;
+const DEMO_M = `# ->Quadratische Gleichungen<-
+Form: ax^2 + bx + c = 0 mit a != 0
+
+## p-q-Formel
+Erst durch a teilen => x^2 + px + q = 0
+==x_{1,2} = -{p/2} +- wurzel(({p/2})^2 - q)==
+
+## Beispiel
+x^2 - 6x + 8 = 0 -> p = -6, q = 8
+x_{1,2} = 3 +- √(9 - 8) = 3 +- 1
+!!x_1 = 4!! und !!x_2 = 2!!
+
+!> Unter der Wurzel < 0 => {rot: keine Lösung}
+
+## Sonst noch
+- Kreis: A = \\pi r^2, U = 2\\pi r
+- Winkelsumme im Dreieck: 180\\grad
+- \\Delta y / \\Delta x = Steigung m
+- \\vec{AB} \\senkrecht \\vec{BC} <=> \\vec{AB} \\cdot \\vec{BC} = 0
+- {1/3} ~= 0,33 und {3/4} \\geteilt {1/2} = {3/2}`;
+const setDemo = t => { $('#txt').value = t; LS.set('hs.text.v1', t); $('#txt').focus() };
+$('#bDemo').onclick = () => setDemo(DEMO);
+$('#bDemoM').onclick = () => setDemo(DEMO_M);
 
 const LOCAL = new Set(['txt', 'selTxt', 'bsize', 'bwob', 'bprof', 'imode', 'idet', 'iwob']);
 $('#write').addEventListener('input', e => {
@@ -1757,10 +2017,11 @@ $('#bPdf').onclick = async () => {
       for (const [x1, y1, x2, y2, c, lw] of pp.lines) page.drawLine({ start: { x: x1, y: pg.h - y1 }, end: { x: x2, y: pg.h - y2 }, thickness: lw, color: P.rgb(...c) });
       for (const [cx, cy, r, c] of pp.dots) page.drawCircle({ x: cx, y: pg.h - cy, size: r, color: P.rgb(...c) });
       if (P.setLineJoin && P.LineJoinStyle) page.pushOperators(P.setLineJoin(P.LineJoinStyle.Round));
-      for (const b of p.blocks) for (const h of layoutBlock(b, s).hl || []) page.drawSvgPath(h.d, { x: b.x, y: pg.h - b.y, borderColor: P.rgb(...hex(s.hlc)), borderWidth: h.w, borderOpacity: HLA, borderLineCap: cap, blendMode: P.BlendMode ? P.BlendMode.Multiply : undefined });
+      for (const b of p.blocks) for (const h of layoutBlock(b, s).hl || []) page.drawSvgPath(h.d, { x: b.x, y: pg.h - b.y, borderColor: P.rgb(...hex(h.c || s.hlc)), borderWidth: h.w, borderOpacity: HLA, borderLineCap: cap, blendMode: P.BlendMode ? P.BlendMode.Multiply : undefined });
       for (const b of p.blocks) {
         const L = layoutBlock(b, s);
         if (L.d) page.drawSvgPath(L.d, { x: b.x, y: pg.h - b.y, borderColor: P.rgb(...hex(b.ink)), borderWidth: b.pw, borderLineCap: cap });
+        for (const g of L.cs || []) page.drawSvgPath(g.d, { x: b.x, y: pg.h - b.y, borderColor: P.rgb(...hex(g.ink)), borderWidth: b.pw, borderLineCap: cap });
       }
     });
     pdf.setTitle('Handschrift'); pdf.setCreator('Handschrift-Schreiber');
