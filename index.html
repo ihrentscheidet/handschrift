@@ -943,8 +943,8 @@ function layoutText(b, s, P, tired) {
   const hum = (s.loose == null ? 30 : s.loose) / 100 * 2.2; // „Zeilen locker“: 0 = genau auf der Linie
   const startLine = () => {
     f = fat(y); v = v0 * (1 + 1.4 * f); sl = sl0 + 0.14 * f;
-    // der Rand kriecht langsam hin und her, meist etwas nach rechts
-    mDrift = clampN(mDrift * 0.7 + (r() - 0.4) * E * 0.14 * hum, -E * 0.12, E * 0.45);
+    // der Rand springt zufällig etwas nach links oder rechts, ohne Richtung
+    mDrift = clampN(mDrift * 0.35 + (r() - 0.5) * E * 0.22 * hum, -E * 0.25 * hum, E * 0.25 * hum);
     x = left + mDrift + r() * E * 0.1 * v * Math.min(1, hum) + f * (r() - 0.3) * E * 0.4; lx0 = x;
     slope = (r() - 0.5) * (0.012 * v0 * Math.min(1, hum) + 0.012 * hum + 0.035 * f) + 0.012 * f;
     ldy = (r() - 0.5) * E * 0.11 * hum;
