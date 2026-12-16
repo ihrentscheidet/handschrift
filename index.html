@@ -278,6 +278,8 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     <div class="f"><label for="vary">Unregelmäßigkeit</label><input type="range" id="vary" min="0" max="100" step="5" value="50"><output for="vary"></output></div>
     <div class="f"><label for="loose">Zeilen locker</label><input type="range" id="loose" min="0" max="100" step="5" value="30"><output for="loose"></output></div>
     <p class="small mute" style="margin:-2px 0 8px">0 % = genau auf der Linie. Je höher, desto mehr wandern Zeilen, Rand und Umbrüche wie von Hand.</p>
+    <div class="f"><label for="link">Buchstaben verbinden</label><input type="range" id="link" min="0" max="100" step="5" value="35"><output for="link"></output></div>
+    <p class="small mute" style="margin:-2px 0 8px">Wie oft der Stift zwischen zwei Buchstaben auf dem Papier bleibt, z. B. bei „nn“, „en“ oder „ch“.</p>
     <div class="f"><label for="tired">Müde Hand</label><input type="range" id="tired" min="0" max="100" step="5" value="0"><output for="tired"></output></div>
     <p class="small mute" style="margin:0">Je weiter unten auf der Seite, desto schneller, schiefer und unordentlicher wird die Schrift, und die Zeilen rutschen.</p>
 
@@ -703,8 +705,8 @@ $('#tabWrite').onclick = () => tab('write');
 addEventListener('hashchange', () => tab(location.hash === '#schreiben' ? 'write' : 'train'));
 
 /* ---------- writing settings ---------- */
-const IDS = ['fmt', 'paper', 'lsp', 'mt', 'ml', 'mr', 'mb', 'sz', 'gap', 'ws', 'slant', 'vary', 'loose', 'tired', 'hlc', 'pw'];
-const UNITS = { lsp: ' mm', mt: ' mm', ml: ' mm', mr: ' mm', mb: ' mm', sz: ' %', gap: ' %', ws: ' %', slant: '°', vary: ' %', loose: ' %', tired: ' %', pw: ' pt' };
+const IDS = ['fmt', 'paper', 'lsp', 'mt', 'ml', 'mr', 'mb', 'sz', 'gap', 'ws', 'slant', 'vary', 'loose', 'link', 'tired', 'hlc', 'pw'];
+const UNITS = { lsp: ' mm', mt: ' mm', ml: ' mm', mr: ' mm', mb: ' mm', sz: ' %', gap: ' %', ws: ' %', slant: '°', vary: ' %', loose: ' %', link: ' %', tired: ' %', pw: ' pt' };
 $('#inks').innerHTML = INKS.map(([n, c], i) => `<label title="${n}"><input type="radio" name="ink" value="${c}" id="ink${i}"${i === 1 ? ' checked' : ''} aria-label="${n}"><span style="background:${c}"></span></label>`).join('');
 const saved = obj(LS.get('hs.settings.v1', {}));
 for (const id of IDS) if (saved[id] != null && (id !== 'fmt' || (saved.fmt !== 'custom' && saved.fmt !== 'gnc'))) $('#' + id).value = saved[id];
@@ -720,7 +722,7 @@ function S() {
   o.ink = (document.querySelector('[name=ink]:checked') || {}).value || '#1b4fd8';
   o.mline = $('#mline').checked; o.meas = $('#meas').checked; o.snap = $('#snap').checked; o.marks = $('#marks').checked;
   // alles, was die Form der Schrift ändert – wechselt es, wird neu gesetzt
-  o.key = JSON.stringify([o.fmt, o.paper, o.lsp, o.sz, o.gap, o.ws, o.slant, o.vary, o.loose, o.meas, o.snap, o.mt, o.mb, o.tired, o.marks, gn ? gn.size : 0]);
+  o.key = JSON.stringify([o.fmt, o.paper, o.lsp, o.sz, o.gap, o.ws, o.slant, o.vary, o.loose, o.link, o.meas, o.snap, o.mt, o.mb, o.tired, o.marks, gn ? gn.size : 0]);
   return o;
 }
 function outs() {
@@ -939,7 +941,10 @@ function layoutText(b, s, P, tired) {
   const wgap = () => (useM ? Math.max(0.12, P.M.wg[Math.floor(r() * P.M.wg.length)]) * E : E * (0.34 + r() * 0.08) * s.ws / 100) * (1 + 0.3 * f);
   const all = [], hl = [], miss = [], missing = new Set(), offs = [0], marks = [], last = {};
   let ink = 0, cen = null, x = 0, y = 0, lx0 = 0, slope = 0, chars = 0, words = 0, left = 0, right = Math.max(b.w, E), line = 0;
-  let mDrift = 0, ldy = 0, rEdge = right, wdy = 0, wv = [0, 1, 0, 1, 0]; // wandernder linker Rand, Höhe auf der Linie, Umbruchstelle
+  let mDrift = 0, ldy = 0, rEdge = right, wdy = 0, wv = [0, 1, 0, 1, 0];
+  // Buchstaben verbinden: Ende des letzten Strichs (tail) und ob der nächste Buchstabe anschließen darf
+  let tail = null, linkOK = false;
+  const LINK = (s.link == null ? 35 : s.link) / 100; // wandernder linker Rand, Höhe auf der Linie, Umbruchstelle
   const hum = (s.loose == null ? 30 : s.loose) / 100 * 2.2; // „Zeilen locker“: 0 = genau auf der Linie
   const startLine = () => {
     f = fat(y); v = v0 * (1 + 1.4 * f); sl = sl0 + 0.14 * f;
@@ -960,7 +965,7 @@ function layoutText(b, s, P, tired) {
     for (let i = cen.m; i < marks.length; i++) { marks[i].x0 += dx; marks[i].x1 += dx }
     for (let i = cen.q; i < miss.length; i++) miss[i][0] += dx;
   };
-  const newLine = (off, lh) => { if (cen) cenEnd(); y += lh; offs.push(off); line++; startLine(); if (cen) cenStart() };
+  const newLine = (off, lh) => { tail = null; if (cen) cenEnd(); y += lh; offs.push(off); line++; startLine(); if (cen) cenStart() };
   const yAt = xx => { const d = xx - lx0; return y + ldy + wdy + d * slope + wv[0] * (0.7 * Math.sin(d / wv[1] * 6.283 + wv[2]) + 0.3 * Math.sin(d / wv[3] * 6.283 + wv[4])) };
   const choose = (key, list) => {
     if (!list || !list.length) return null;
@@ -973,6 +978,8 @@ function layoutText(b, s, P, tired) {
     const sk = sl + (it ? 0.3 : 0), J = (word ? 0.05 : 0.02) * (0.5 + v) * E;
     const rot = (r() - 0.5) * 0.07 * v, sc = (1 + (r() - 0.5) * 0.1 * v) * (1 + 0.05 * f), dy = (r() - 0.5) * 0.05 * v * E;
     const ph = r() * 6.283, amp = 0.007 * v * E, c = Math.cos(rot), sn = Math.sin(rot);
+    const lk = linkOK && !bold && tail && tail.c === ink; linkOK = false;
+    let si = 0, lastIdx = -1, lastSrc = null, lastPts = null;
     for (const stk of smp.s) {
       let k = 0, mx = 0, my = 0;
       for (const [px, py] of stk) { mx += px; my += py } mx /= stk.length || 1; my /= stk.length || 1;
@@ -986,9 +993,25 @@ function layoutText(b, s, P, tired) {
         let X = px * sx * sc * E + jx, Y = py * sc * E + jy; X -= Y * sk;
         return [ox + X * c - Y * sn + amp * Math.sin(k * 0.7 + ph), by + X * sn + Y * c + dy + amp * Math.cos(k * 0.9 + ph)];
       });
-      add(pts);
+      let merged = false;
+      if (si === 0 && lk && pts.length) {
+        // Stift bleibt auf dem Papier: nur wenn der neue Strich links beginnt und das Ende nah genug liegt
+        const P = tail.p, Q = pts[0], ye = (P[1] - by) / E, ys = (Q[1] - by) / E, dx = (Q[0] - P[0]) / E;
+        const leftStart = stk[0][0] / (smp.w || 1) <= 0.4;
+        const fits = leftStart && dx > -0.1 && dx < 0.75 && Math.abs(ye - ys) < 0.8 && (ye > -0.35 || Math.abs(ye - ys) < 0.22);
+        if (fits && r() < LINK) {
+          const up = ye - ys > 0.2, C = up ? [P[0] + (Q[0] - P[0]) * 0.65, P[1] + E * 0.02] : [(P[0] + Q[0]) / 2, Math.max(P[1], Q[1]) + E * 0.06];
+          const con = []; for (let t = 1; t <= 6; t++) { const u = t / 7, w = 1 - u; con.push([w * w * P[0] + 2 * w * u * C[0] + u * u * Q[0], w * w * P[1] + 2 * w * u * C[1] + u * u * Q[1]]) }
+          all[tail.i].p.push(...con, ...pts); merged = true; lastIdx = tail.i;
+        }
+      }
+      if (!merged && pts.length) { add(pts); lastIdx = all.length - 1 }
+      if (pts.length) { lastSrc = stk; lastPts = pts }
       if (bold) add(pts.map(([px, py]) => [px + E * 0.035, py - E * 0.012])); // fett: zweimal nachgezogen
+      si++;
     }
+    // Endet der letzte Strich rechts im Buchstaben, darf der nächste anschließen
+    tail = !bold && lastSrc && lastSrc[lastSrc.length - 1][0] / (smp.w || 1) >= 0.6 ? { i: lastIdx, p: lastPts[lastPts.length - 1], c: ink } : null;
     return smp.w * sx * sc * E;
   };
   // Hand-Linie für Unterstreichen, Kästen, Pfeile …
@@ -1084,8 +1107,9 @@ function layoutText(b, s, P, tired) {
   }
   const drawRun = (list, x0, by) => { let x = x0; list.forEach((q, i) => { x = drawGlyph(q, x, by); if (i < list.length - 1) x += q.gap }); return x };
   function drawGlyph(q, x, by) { // ein Zeichen (oder Bruch, Wurzel, Vektor) an x auf Grundlinie by; gibt das neue x zurück
-    const E0 = E, ik = ink, gw = gW(q);
+    const E0 = E, ik = ink, gw = gW(q), lk = linkOK; linkOK = false;
     if (q.st.c) ink = q.st.c;
+    if (!q.s || q.frac || q.root || q.vec || q.arrow || q.sym) tail = null;
     const gy = by + (q.st.sup ? -0.42 : q.st.sub ? 0.2 : 0) * E;
     if (q.st.sup || q.st.sub) E *= SUBK;
     const Eb = E;
@@ -1108,7 +1132,7 @@ function layoutText(b, s, P, tired) {
     else if (q.arrow) x += drawArrow(q.arrow, x, gy);
     else if (q.sym) x += drawSym(q.sym, x, gy);
     else if (!q.s) { missing.add(q.ch); miss.push([x, gy, gw]); x += gw }
-    else { x += place(q.s, x, gy, q.st.b, q.st.i, q.word, q.sx); chars += [...q.ch].length; if (q.word) words++ }
+    else { linkOK = lk; x += place(q.s, x, gy, q.st.b, q.st.i, q.word, q.sx); chars += [...q.ch].length; if (q.word) words++ }
     E = E0; ink = ik;
     return x;
   }
@@ -1182,6 +1206,8 @@ function layoutText(b, s, P, tired) {
         if (q.st.cir !== inCir) { x += E * 0.38; inCir = q.st.cir }
         if (ww > right - left && x + gw > right && x > left + E) newLine(pos + q.o, lh); // nur sehr lange Wörter trennen
         const x0 = x, by = yAt(x);
+        if (i === 0) tail = null;
+        linkOK = i > 0 && !q.st.sup && !q.st.sub && !gl[i - 1].st.sup && !gl[i - 1].st.sub;
         x = drawGlyph(q, x, by);
         marks.push({ st: pp.kind === 'h' && pp.level < 3 ? { ...q.st, head: 1 } : q.st, x0, x1: x, y0: by, y1: yAt(x), line, E, c: q.st.c || 0 });
         if (i < gl.length - 1) x += q.gap;

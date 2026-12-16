@@ -9,7 +9,7 @@ Eine einzelne HTML-Seite, die deine Handschrift lernt und Text damit als Vektor-
 - **Mehr Zeichen:** `{rot: Text}` andere Stiftfarbe, `==grün: Text==` Textmarker in Farbe, `*kursiv*`, `!!doppelt unterstrichen!!`, `x^2` und `H_2O`, `(*) (!) (?) (v) (x) <3` als Symbole, `-> ` / `+ ` / `!> ` / `?> ` / `| ` am Zeilenanfang, `->Titel<-` mittig, `===` und `~~~` als Linien.
 - **Mathe:** Brüche `{3/4}`, Wurzeln `wurzel(x+1)`, Vektoren `\vec{AB}`, `<= >= != ~= +- <=>` und `\pi \alpha \Delta \mal \geteilt \summe \integral \unendlich \grad \winkel` werden von Hand gezeichnet, solange du das Zeichen nicht selbst trainiert hast.
 - **Formatierungs-Prompt:** Der Knopf kopiert einen Prompt, den du am Anfang eines Chats an ChatGPT, Claude oder Gemini schickst. Danach schreibt die KI alles gleich mit den Lernzettel-Zeichen.
-- **Wie von Hand:** Brüche sind größer und bekommen Platz, Ziffern und Kommas mehr Luft, gleiche Wörter sehen nie exakt gleich aus. Der Regler „Zeilen locker“ bestimmt, wie stark Zeilen, linker Rand, Umbrüche und Leerzeilen wandern (0 % = genau auf der Linie).
+- **Wie von Hand:** Brüche sind größer und bekommen Platz, Ziffern und Kommas mehr Luft, gleiche Wörter sehen nie exakt gleich aus. Der Regler „Zeilen locker“ bestimmt, wie stark Zeilen, linker Rand, Umbrüche und Leerzeilen wandern (0 % = genau auf der Linie). „Buchstaben verbinden“ lässt den Stift zwischen Buchstaben auf dem Papier, wo die Hand weitergleitet (z. B. „nn“, „en“, „ch“).
 - **Müde Hand:** weiter unten auf der Seite wird die Schrift schneller und unordentlicher.
 - **Mehrere Handschriften:** Profile (z. B. für Freunde) mit eigenen Proben; jeder Textblock merkt sich seine Handschrift.
 
