@@ -243,6 +243,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
      <div class="f"><label for="bsize">Größe</label><input type="range" id="bsize" min="30" max="300" step="5" value="100" disabled><output for="bsize">100 %</output></div>
      <div class="f" id="bwobRow" hidden><label for="bwob">Zittern</label><input type="range" id="bwob" min="0" max="100" step="5" value="40"><output for="bwob">40 %</output></div>
      <div class="row">
+      <button class="b" id="bCopy">Als Bild kopieren</button>
       <button class="b" id="bMix">Neu mischen</button>
       <button class="b" id="bDup" disabled>Duplizieren</button>
       <button class="b" id="bFit" disabled>Auf Randbreite</button>
@@ -255,7 +256,12 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
       <li>Text antippen und ziehen: verschieben. Er rastet an den Linien ein.</li>
       <li>Griff rechts ziehen: Zeilen breiter oder schmaler. Eckgriff unten rechts: ganzer Text größer oder kleiner.</li>
       <li>Zweimal antippen: Text unten ändern. Neu mischen nimmt andere Varianten deiner Buchstaben.</li>
-      <li>Mit Tastatur: Pfeile verschieben, Entf löscht, Strg+Z macht rückgängig, Strg+D dupliziert.</li>
+      <li>Mit Tastatur: Pfeile verschieben, Entf löscht, Strg+Z macht rückgängig, Strg+D dupliziert, Strg+C kopiert als Bild.</li>
+     </ul>
+     <b>Kopieren und in GoodNotes einfügen</b>
+     <ul>
+      <li>„Als Bild kopieren“ legt den ausgewählten Text oder die Zeichnung (ohne Auswahl: die ganze Seite) als scharfes Bild mit durchsichtigem Hintergrund in die Zwischenablage. In GoodNotes: auf die Seite tippen und halten → Einfügen. Das Bild kannst du verschieben und skalieren, aber nicht radieren.</li>
+      <li>Echte Stift-Linien zum Einfügen: als .goodnotes speichern und in GoodNotes öffnen, dort mit dem Lasso auswählen → Kopieren, dann in deinem Notizbuch einfügen. Eine Webseite kann GoodNotes-Striche nicht direkt in die Zwischenablage legen.</li>
      </ul>
      <b>So kommt es in GoodNotes</b>
      <ol>
@@ -1176,6 +1182,7 @@ function syncSel() {
   document.querySelector('output[for=bsize]').textContent = $('#bsize').value + ' %';
   $('#selInfo').textContent = im ? 'Ziehen: verschieben · Griffe: Größe' : on ? 'Ziehen: verschieben · rechter Griff: Breite · Ecke: Größe' : 'Tippe auf einen Text oder eine Zeichnung auf der Seite.';
   $('#bMix').textContent = on ? 'Neu mischen' : 'Seite neu mischen';
+  $('#bCopy').textContent = on ? 'Als Bild kopieren' : 'Seite als Bild kopieren';
   $('#penNote').textContent = on ? 'Gilt für den ausgewählten Text.' : 'Gilt für neue Texte.';
   const ink = on ? b.ink : pen.ink, r = [...document.querySelectorAll('[name=ink]')].find(r => r.value === ink);
   document.querySelectorAll('[name=ink]').forEach(x => { x.checked = x === r });
@@ -1283,6 +1290,35 @@ $('#bDelP').onclick = () => {
 };
 $('#bEUndo').onclick = undo;
 $('#bERedo').onclick = redo;
+/* Als PNG in die Zwischenablage: nur die Striche, durchsichtiger Hintergrund, zugeschnitten.
+   Safari verlangt, dass clipboard.write sofort im Klick passiert – das Bild kommt als Promise nach. */
+function strokesPng(list, s) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const b of list) {
+    const L = layoutBlock(b, s), m = b.pw + 1;
+    for (const st of L.st) for (const [x, y] of st) { x0 = Math.min(x0, x + b.x - m); y0 = Math.min(y0, y + b.y - m); x1 = Math.max(x1, x + b.x + m); y1 = Math.max(y1, y + b.y + m) }
+  }
+  if (!(x1 > x0)) return null;
+  const k = Math.min(4, 4096 / Math.max(x1 - x0, y1 - y0)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.ceil((x1 - x0) * k)); c.height = Math.max(1, Math.ceil((y1 - y0) * k));
+  const x = c.getContext('2d');
+  x.scale(k, k); x.translate(-x0, -y0); x.lineCap = 'round'; x.lineJoin = 'round';
+  for (const b of list) { const L = layoutBlock(b, s); if (!L.p2) continue; x.save(); x.translate(b.x, b.y); x.strokeStyle = b.ink; x.lineWidth = b.pw; x.stroke(L.p2); x.restore() }
+  return new Promise((ok, no) => c.toBlob(bl => bl ? ok(bl) : no(new Error('png')), 'image/png'));
+}
+function copyPng() {
+  commit();
+  const b = selB(), png = strokesPng(b ? [b] : blocks(), S());
+  if (!png) { say('#wMsg', b ? 'Dieser Block hat noch keine Striche zum Kopieren.' : 'Auf dieser Seite gibt es noch nichts zu kopieren.', true); return }
+  const what = b ? (b.kind === 'img' ? 'Zeichnung' : 'Text') : 'Seite';
+  const fallback = () => png.then(bl => saveFile('handschrift.png', bl)).then(ok => say('#wMsg', ok ? `Kopieren ist hier nicht erlaubt – die ${what} wurde stattdessen als PNG gespeichert. In GoodNotes über Einfügen → Bild öffnen.` : 'Speichern abgebrochen.'));
+  try {
+    if (!navigator.clipboard || !window.ClipboardItem) return fallback();
+    navigator.clipboard.write([new ClipboardItem({ 'image/png': png })])
+      .then(() => say('#wMsg', `${what} als Bild kopiert. In GoodNotes auf die Seite tippen und halten → Einfügen.`), fallback);
+  } catch (er) { fallback() }
+}
+$('#bCopy').onclick = copyPng;
 $('#bMix').onclick = () => { const b = selB(); for (const o of b ? [b] : blocks()) o.seed = newSeed(); commit() };
 function dup() {
   const b = selB(); if (!b) return;
@@ -1307,6 +1343,7 @@ document.addEventListener('keydown', e => {
   const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
   if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return }
   if (mod && k === 'y') { e.preventDefault(); redo(); return }
+  if (mod && k === 'c' && !String(getSelection())) { e.preventDefault(); copyPng(); return }
   const b = selB(); if (!b) return;
   if (k === 'delete' || k === 'backspace') { e.preventDefault(); delSel() }
   else if (mod && k === 'd') { e.preventDefault(); dup() }
