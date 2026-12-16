@@ -939,14 +939,16 @@ function layoutText(b, s, P, tired) {
   const wgap = () => (useM ? Math.max(0.12, P.M.wg[Math.floor(r() * P.M.wg.length)]) * E : E * (0.34 + r() * 0.08) * s.ws / 100) * (1 + 0.3 * f);
   const all = [], hl = [], miss = [], missing = new Set(), offs = [0], marks = [], last = {};
   let ink = 0, cen = null, x = 0, y = 0, lx0 = 0, slope = 0, chars = 0, words = 0, left = 0, right = Math.max(b.w, E), line = 0;
-  let mDrift = 0, ldy = 0, rEdge = right; // wandernder linker Rand, Höhe auf der Linie, Umbruchstelle
+  let mDrift = 0, ldy = 0, rEdge = right, wdy = 0, wv = [0, 1, 0, 1, 0]; // wandernder linker Rand, Höhe auf der Linie, Umbruchstelle
   const hum = (s.loose == null ? 30 : s.loose) / 100 * 2.2; // „Zeilen locker“: 0 = genau auf der Linie
   const startLine = () => {
     f = fat(y); v = v0 * (1 + 1.4 * f); sl = sl0 + 0.14 * f;
     // der Rand springt zufällig etwas nach links oder rechts, ohne Richtung
     mDrift = clampN(mDrift * 0.35 + (r() - 0.5) * E * 0.22 * hum, -E * 0.25 * hum, E * 0.25 * hum);
     x = left + mDrift + r() * E * 0.1 * v * Math.min(1, hum) + f * (r() - 0.3) * E * 0.4; lx0 = x;
-    slope = (r() - 0.5) * (0.012 * v0 * Math.min(1, hum) + 0.012 * hum + 0.035 * f) + 0.012 * f;
+    // kaum schräg; dafür wackelt die Grundlinie zufällig hoch und runter
+    slope = (r() - 0.5) * (0.004 * hum + 0.035 * f) + 0.012 * f;
+    wv = [E * 0.045 * hum, E * (5 + r() * 6), r() * 6.283, E * (1.8 + r() * 1.6), r() * 6.283]; wdy = 0;
     ldy = (r() - 0.5) * E * 0.11 * hum;
     rEdge = right - r() * E * 0.8 * hum; // mal früher, mal später umbrechen
   };
@@ -959,7 +961,7 @@ function layoutText(b, s, P, tired) {
     for (let i = cen.q; i < miss.length; i++) miss[i][0] += dx;
   };
   const newLine = (off, lh) => { if (cen) cenEnd(); y += lh; offs.push(off); line++; startLine(); if (cen) cenStart() };
-  const yAt = xx => y + ldy + (xx - lx0) * slope;
+  const yAt = xx => { const d = xx - lx0; return y + ldy + wdy + d * slope + wv[0] * (0.7 * Math.sin(d / wv[1] * 6.283 + wv[2]) + 0.3 * Math.sin(d / wv[3] * 6.283 + wv[4])) };
   const choose = (key, list) => {
     if (!list || !list.length) return null;
     let k = Math.floor(r() * list.length);
@@ -1172,6 +1174,7 @@ function layoutText(b, s, P, tired) {
       const sp = first ? 0 : wgap();
       const pad = (gl[0].st.box && gl[0].st.box !== inBox ? E * 0.3 : 0) + (gl[0].st.cir && gl[0].st.cir !== inCir ? E * 0.38 : 0);
       if (!first && x + sp + ww + pad > rEdge) newLine(here, lh); else x += sp;
+      wdy = (r() - 0.5) * E * 0.04 * hum; // jedes Wort sitzt etwas anders auf der Linie
       gl.forEach((q, i) => {
         const gw = gW(q);
         // Kasten/Kreis: etwas Platz vor und nach dem markierten Teil
