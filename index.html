@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Handschrift-Schreiber</title>
-<meta name="claude:search" content="Ein Werkzeug, das die eigene Handschrift lernt: Man schreibt Buchstaben, häufige Wörter und kurze Sätze mit Stift, Finger oder Maus auf ein liniertes Feld; aus den Sätzen misst die Seite die eigenen Buchstaben- und Wortabstände. Danach wandelt man Texte in diese Handschrift um: Jeder Text wird ein Block aus durchgehenden Vektor-Strichen, den man wie in einem Editor auf der Seite verschiebt, breiter oder schmaler zieht und größer oder kleiner macht, mit Rückgängig, mehreren Seiten und Einrasten an den Linien. Außerdem zeichnet es hochgeladene Bilder, Skizzen oder Fotos mit Linien nach, leicht zittrig wie von Hand gezeichnet. Das Ergebnis wird auf liniertem, kariertem oder gepunktetem Papier, auch im GoodNotes-A5-Papier, als PDF oder als .goodnotes-Datei mit echten Stift-Strichen gespeichert. Auch bekannt als Handschrift-Generator oder Text-zu-Handschrift.">
+<meta name="claude:search" content="Ein Werkzeug, das die eigene Handschrift lernt: Man schreibt Buchstaben, häufige Wörter und kurze Sätze mit Stift, Finger oder Maus auf ein liniertes Feld; aus den Sätzen misst die Seite die eigenen Buchstaben- und Wortabstände. Danach wandelt man Texte in diese Handschrift um: Jeder Text wird ein Block aus durchgehenden Vektor-Strichen, den man wie in einem Editor auf der Seite verschiebt, breiter oder schmaler zieht und größer oder kleiner macht, mit Rückgängig, mehreren Seiten und Einrasten an den Linien. Lernzettel-Zeichen wie # Überschrift, - Stichpunkt, ==Textmarker==, [Kasten], ((Kreis)) und Pfeile werden von Hand gezeichnet; eine „müde Hand“ macht die Schrift weiter unten unordentlicher; mehrere Handschriften lassen sich als Profile speichern. Außerdem zeichnet es hochgeladene Bilder, Skizzen oder Fotos mit Linien nach, leicht zittrig wie von Hand gezeichnet. Das Ergebnis wird auf liniertem, kariertem oder gepunktetem Papier, auch im GoodNotes-A5-Papier, als PDF oder als .goodnotes-Datei mit echten Stift-Strichen gespeichert. Auch bekannt als Handschrift-Generator oder Text-zu-Handschrift.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -93,6 +93,15 @@ button.ic{min-width:44px;justify-content:center;padding:8px 12px;font-size:20px;
 .selp{background:var(--panel);border-radius:16px;padding:16px;margin-top:16px}
 #selTxt{min-height:96px}
 #txt{min-height:140px}
+.prof{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.prof label{font-weight:600}
+.prof select{width:auto;min-width:10em}
+.prof input{font:16px Figtree,sans-serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.cheat{margin:10px 0 0;font-size:14px}
+.cheat summary{min-height:36px}
+.cheat table{border-collapse:collapse;width:100%}
+.cheat td{padding:3px 6px 3px 0;vertical-align:top}
+.cheat code{font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 4px;white-space:nowrap}
 #imgPrev{display:block;width:100%;margin:10px 0 4px;border-radius:8px;border:1px solid var(--line);background:#fff}
 .howto ul{padding-left:1.3em;margin:6px 0 12px}
 .miss{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -118,6 +127,12 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 
 <main class="band">
  <div class="wrap">
+ <div class="prof" role="group" aria-label="Handschrift wählen">
+  <label for="prof">Handschrift</label><select id="prof"></select>
+  <button class="b" id="bProfNew">+ Neue</button><button class="b" id="bProfRen">Umbenennen</button><button class="b" id="bProfDel">Löschen</button>
+  <span id="profForm" class="row" style="margin:0" hidden><input id="profName" maxlength="30" aria-label="Name der Handschrift" placeholder="Name, z. B. Lena"><button class="b p" id="bProfOk">OK</button><button class="b" id="bProfNo">Abbrechen</button></span>
+  <span class="small mute" id="profMsg" role="status"></span>
+ </div>
  <section id="train" role="tabpanel" aria-labelledby="tabTrain">
   <div class="grid">
    <div>
@@ -162,7 +177,28 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     <div class="row" style="margin-top:8px">
      <button class="b p" id="bAdd">In Handschrift umwandeln</button>
      <label class="b">Datei hochladen<input type="file" id="fText" accept=".txt,.md,.text,text/plain" hidden></label>
+     <button class="b" id="bDemo">Beispiel-Lernzettel</button>
     </div>
+    <details class="cheat">
+     <summary>Lernzettel-Zeichen</summary>
+     <table>
+      <tr><td><code># Titel</code></td><td>große Überschrift, unterstrichen (<code>##</code> mittel, <code>###</code> klein)</td></tr>
+      <tr><td><code>- Punkt</code></td><td>Stichpunkt; 2 Leerzeichen davor rücken ein</td></tr>
+      <tr><td><code>1. Punkt</code></td><td>Aufzählung mit Einzug</td></tr>
+      <tr><td><code>[ ] Aufgabe</code></td><td>Kästchen, <code>[x]</code> abgehakt</td></tr>
+      <tr><td><code>&gt; Merksatz</code></td><td>Merkkasten um den Absatz</td></tr>
+      <tr><td><code>---</code></td><td>Trennlinie</td></tr>
+      <tr><td><code>==wichtig==</code></td><td>Textmarker</td></tr>
+      <tr><td><code>**fett**</code></td><td>doppelt nachgezogen</td></tr>
+      <tr><td><code>__Wort__</code></td><td>unterstrichen</td></tr>
+      <tr><td><code>~Wort~</code></td><td>Wellenlinie darunter</td></tr>
+      <tr><td><code>~~Wort~~</code></td><td>durchgestrichen</td></tr>
+      <tr><td><code>[Begriff]</code></td><td>Kasten drumherum</td></tr>
+      <tr><td><code>((Wort))</code></td><td>eingekreist</td></tr>
+      <tr><td><code>-&gt; &lt;- &lt;-&gt; =&gt;</code></td><td>gezeichnete Pfeile</td></tr>
+      <tr><td><code>\#</code></td><td>Zeichen normal schreiben</td></tr>
+     </table>
+    </details>
     <p class="small mute">Jeder Text kommt als eigener Block auf die aktuelle Seite. Dort kannst du ihn verschieben, breiter oder schmaler ziehen und größer oder kleiner machen.</p>
 
     <h2 style="margin-top:26px">Bild nachzeichnen</h2>
@@ -209,6 +245,12 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     <div class="f"><label for="ws">Wortabstand</label><input type="range" id="ws" min="50" max="200" step="5" value="100"><output for="ws"></output></div>
     <div class="f"><label for="slant">Neigung</label><input type="range" id="slant" min="-20" max="20" step="1" value="0"><output for="slant"></output></div>
     <div class="f"><label for="vary">Unregelmäßigkeit</label><input type="range" id="vary" min="0" max="100" step="5" value="50"><output for="vary"></output></div>
+    <div class="f"><label for="tired">Müde Hand</label><input type="range" id="tired" min="0" max="100" step="5" value="0"><output for="tired"></output></div>
+    <p class="small mute" style="margin:0">Je weiter unten auf der Seite, desto schneller, schiefer und unordentlicher wird die Schrift, und die Zeilen rutschen.</p>
+
+    <h3>Lernzettel</h3>
+    <label class="chk"><input type="checkbox" id="marks" checked> Zeichen wie # - == umsetzen</label>
+    <div class="f"><label for="hlc">Textmarker</label><select id="hlc"><option value="#ffe14d">Gelb</option><option value="#8ff0a4">Grün</option><option value="#ff9fcf">Pink</option><option value="#9fd3ff">Blau</option><option value="#ffbf66">Orange</option></select><span></span></div>
 
     <h3>Stift</h3>
     <p class="small mute" id="penNote" style="margin:0 0 6px">Gilt für neue Texte.</p>
@@ -241,6 +283,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
      <div class="top" style="margin:0 0 8px"><h3 style="margin:0">Ausgewählter Text</h3><span class="small mute" id="selInfo"></span></div>
      <textarea id="selTxt" aria-label="Text des ausgewählten Blocks" disabled></textarea>
      <div class="f"><label for="bsize">Größe</label><input type="range" id="bsize" min="30" max="300" step="5" value="100" disabled><output for="bsize">100 %</output></div>
+     <div class="f" id="bprofRow"><label for="bprof">Handschrift</label><select id="bprof" disabled></select><span></span></div>
      <div class="f" id="bwobRow" hidden><label for="bwob">Zittern</label><input type="range" id="bwob" min="0" max="100" step="5" value="40"><output for="bwob">40 %</output></div>
      <div class="row">
       <button class="b" id="bCopy">Als Bild kopieren</button>
@@ -298,9 +341,16 @@ const INKS = [['Schwarz', '#1c1c1e'], ['Blau', '#1b4fd8'], ['Königsblau', '#243
 const SAMPLE_TEXT = 'Hallo!\nDas hier ist meine eigene Handschrift, automatisch geschrieben. Man kann jeden Text hochladen, und er wird Zeile für Zeile auf liniertes Papier gesetzt.\n\nViel Spaß beim Ausprobieren!';
 
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-let G = obj(LS.get('hs.glyphs.v1', {}));
-let Wd = obj(LS.get('hs.words.v1', {}));
-let M = obj(LS.get('hs.metrics.v1', {}));
+/* Mehrere Handschriften: jedes Profil hat eigene Proben. Das erste („p1“) nutzt die alten Schlüssel. */
+let PR = obj(LS.get('hs.profiles.v1', {}));
+if (!Array.isArray(PR.list) || !PR.list.length) PR = { list: [{ id: 'p1', name: 'Ich' }], cur: 'p1' };
+PR.list = PR.list.filter(q => q && typeof q.id === 'string').map(q => ({ id: q.id, name: String(q.name || 'Handschrift').slice(0, 30) }));
+if (!PR.list.length) PR.list = [{ id: 'p1', name: 'Ich' }];
+if (!PR.list.some(q => q.id === PR.cur)) PR.cur = PR.list[0].id;
+const PK = (base, id = PR.cur) => id === 'p1' ? base : base + ':' + id;
+let G = obj(LS.get(PK('hs.glyphs.v1'), {}));
+let Wd = obj(LS.get(PK('hs.words.v1'), {}));
+let M = obj(LS.get(PK('hs.metrics.v1'), {}));
 const fixM = () => { M.lg = Array.isArray(M.lg) ? M.lg : []; M.wg = Array.isArray(M.wg) ? M.wg : []; M.n = obj(M.n) };
 fixM();
 let mode = 'c';
@@ -310,7 +360,7 @@ let custom = null; // {bytes, sizes:[[w,h]], name}
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function saveAll() {
-  const ok = LS.set('hs.glyphs.v1', G) & LS.set('hs.words.v1', Wd) & LS.set('hs.metrics.v1', M);
+  const ok = LS.set(PK('hs.glyphs.v1'), G) & LS.set(PK('hs.words.v1'), Wd) & LS.set(PK('hs.metrics.v1'), M);
   if (!ok) say('#tMsg', 'Speichern im Browser nicht möglich – exportiere deine Handschrift als Datei.', true);
 }
 function say(sel, t, err) { const m = $(sel); m.textContent = t; m.classList.toggle('err', !!err) }
@@ -577,7 +627,8 @@ async function saveFile(name, blob) {
 }
 $('#bExport').onclick = async () => {
   if (!Object.keys(G).length && !Object.keys(Wd).length) { say('#tMsg', 'Noch nichts trainiert.', true); return }
-  await saveFile('meine-handschrift.json', new Blob([JSON.stringify({ app: 'handschrift', v: 2, glyphs: G, words: Wd, metrics: M })], { type: 'application/json' }));
+  const pn = (PR.list.find(q => q.id === PR.cur) || {}).name || 'meine';
+  await saveFile(`handschrift-${pn.replace(/[^\p{L}\p{N}_-]+/gu, '-')}.json`, new Blob([JSON.stringify({ app: 'handschrift', v: 2, glyphs: G, words: Wd, metrics: M })], { type: 'application/json' }));
 };
 const validS = s => s && Array.isArray(s.s) && typeof s.w === 'number' && s.s.every(st => Array.isArray(st) && st.every(p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)));
 function merge(into, src) {
@@ -619,8 +670,8 @@ $('#tabWrite').onclick = () => tab('write');
 addEventListener('hashchange', () => tab(location.hash === '#schreiben' ? 'write' : 'train'));
 
 /* ---------- writing settings ---------- */
-const IDS = ['fmt', 'paper', 'lsp', 'mt', 'ml', 'mr', 'mb', 'sz', 'gap', 'ws', 'slant', 'vary', 'pw'];
-const UNITS = { lsp: ' mm', mt: ' mm', ml: ' mm', mr: ' mm', mb: ' mm', sz: ' %', gap: ' %', ws: ' %', slant: '°', vary: ' %', pw: ' pt' };
+const IDS = ['fmt', 'paper', 'lsp', 'mt', 'ml', 'mr', 'mb', 'sz', 'gap', 'ws', 'slant', 'vary', 'tired', 'hlc', 'pw'];
+const UNITS = { lsp: ' mm', mt: ' mm', ml: ' mm', mr: ' mm', mb: ' mm', sz: ' %', gap: ' %', ws: ' %', slant: '°', vary: ' %', tired: ' %', pw: ' pt' };
 $('#inks').innerHTML = INKS.map(([n, c], i) => `<label title="${n}"><input type="radio" name="ink" value="${c}" id="ink${i}"${i === 1 ? ' checked' : ''} aria-label="${n}"><span style="background:${c}"></span></label>`).join('');
 const saved = obj(LS.get('hs.settings.v1', {}));
 for (const id of IDS) if (saved[id] != null && (id !== 'fmt' || (saved.fmt !== 'custom' && saved.fmt !== 'gnc'))) $('#' + id).value = saved[id];
@@ -628,14 +679,15 @@ if (saved.ink) { const r = [...document.querySelectorAll('[name=ink]')].find(r =
 if (saved.mline === false) $('#mline').checked = false;
 if (saved.meas === false) $('#meas').checked = false;
 if (saved.snap === false) $('#snap').checked = false;
+if (saved.marks === false) $('#marks').checked = false;
 $('#txt').value = LS.get('hs.text.v1', '');
 
 function S() {
   const o = {}; for (const id of IDS) { const v = $('#' + id).value; o[id] = isNaN(+v) ? v : +v }
   o.ink = (document.querySelector('[name=ink]:checked') || {}).value || '#1b4fd8';
-  o.mline = $('#mline').checked; o.meas = $('#meas').checked; o.snap = $('#snap').checked;
+  o.mline = $('#mline').checked; o.meas = $('#meas').checked; o.snap = $('#snap').checked; o.marks = $('#marks').checked;
   // alles, was die Form der Schrift ändert – wechselt es, wird neu gesetzt
-  o.key = JSON.stringify([o.fmt, o.paper, o.lsp, o.sz, o.gap, o.ws, o.slant, o.vary, o.meas, o.snap, o.mt, gn ? gn.size : 0]);
+  o.key = JSON.stringify([o.fmt, o.paper, o.lsp, o.sz, o.gap, o.ws, o.slant, o.vary, o.meas, o.snap, o.mt, o.mb, o.tired, o.marks, gn ? gn.size : 0]);
   return o;
 }
 function outs() {
@@ -656,12 +708,21 @@ function pageSize(i, s) {
 }
 const pageOf = (i, s) => { const [w, h] = pageSize(i, s); return { w, h, src: s.fmt === 'gnc' && gn ? -1 : s.fmt === 'custom' && custom && i < custom.sizes.length ? i : null } };
 const norm = t => t.replace(/\r/g, '').replace(/[„“”«»″]/g, '"').replace(/[‚‘’‹›´`′]/g, "'").replace(/[–—−]/g, '-').replace(/…/g, '...').replace(/\t/g, '    ').replace(/[   ]/g, ' ');
-function samplesFor(ch) {
-  if (G[ch] && G[ch].length) return G[ch];
+function samplesFor(ch, g = G) {
+  if (g[ch] && g[ch].length) return g[ch];
   const lo = ch.toLowerCase(), up = ch.toUpperCase();
-  if (G[lo] && G[lo].length) return G[lo];
-  if (G[up] && G[up].length) return G[up];
+  if (g[lo] && g[lo].length) return g[lo];
+  if (g[up] && g[up].length) return g[up];
   return null;
+}
+let PD = {}; // Proben anderer Profile, für Blöcke in deren Schrift
+function profData(id) {
+  if (!id || id === PR.cur || !PR.list.some(q => q.id === id)) return { id: PR.cur, G, Wd, M };
+  if (!PD[id]) {
+    const m = obj(LS.get(PK('hs.metrics.v1', id), {}));
+    PD[id] = { id, G: obj(LS.get(PK('hs.glyphs.v1', id), {})), Wd: obj(LS.get(PK('hs.words.v1', id), {})), M: { lg: Array.isArray(m.lg) ? m.lg : [], wg: Array.isArray(m.wg) ? m.wg : [], n: obj(m.n) } };
+  }
+  return PD[id];
 }
 const hasMeas = () => M.lg.length >= 3 && M.wg.length >= 2;
 
@@ -699,76 +760,207 @@ function layoutBlock(b, s) {
     let IL = LCache.get(ik); if (!IL) { if (LCache.size > 400) LCache.clear(); LCache.set(ik, IL = layoutImg(b)) }
     return IL;
   }
-  const ck = `${b.text}\u0001${Math.round(b.w * 10)}\u0001${b.size}\u0001${b.seed}`;
+  const P = profData(b.prof), tired = (s.tired || 0) / 100;
+  const ck = `${b.text}\u0001${Math.round(b.w * 10)}\u0001${b.size}\u0001${b.seed}\u0001${P.id}\u0001${tired ? Math.round(b.y / 8) : 0}`;
   const hit = LCache.get(ck); if (hit) return hit;
-  const r = rng(b.seed), v = s.vary / 100, lineH = blockLineH(b, s);
-  const em = unitH(s) * s.sz / 100 * b.size, sl = Math.tan(s.slant * Math.PI / 180);
-  const useM = s.meas && hasMeas(), right = Math.max(b.w, em);
-  const lgap = () => useM ? Math.max(-0.05, M.lg[Math.floor(r() * M.lg.length)] + (r() - 0.5) * 0.02 * v) * em : em * s.gap / 100;
-  const wgap = () => useM ? Math.max(0.12, M.wg[Math.floor(r() * M.wg.length)]) * em : em * (0.34 + r() * 0.08) * s.ws / 100;
-  const st = [], miss = [], missing = new Set(), offs = [0], last = {};
-  let d = '', x = 0, y = 0, lx0 = 0, slope = 0, chars = 0, words = 0;
-  const startLine = () => { x = r() * em * 0.1 * v; lx0 = x; slope = (r() - 0.5) * 0.012 * v };
-  const newLine = off => { y += lineH; offs.push(off); startLine() };
+  const L = layoutText(b, s, P, tired);
+  if (LCache.size > 400) LCache.clear();
+  LCache.set(ck, L);
+  return L;
+}
+
+/* ---------- Lernzettel-Zeichen ----------
+   Zeilenanfang: # ## ### Überschrift · - * • Stichpunkt · 1. a) Aufzählung · [ ] [x] Aufgabe · > Merkkasten · --- Linie
+   Im Text: **fett** ==Textmarker== __unterstrichen__ ~wellig~ ~~durchgestrichen~~ [Kasten] ((Kreis)) -> <- <-> =>
+   Ein \ vor einem Zeichen schreibt es normal. */
+const HEAD = { 1: 1.6, 2: 1.3, 3: 1.12 };
+const ARROWS = ['<->', '->', '<-', '=>'];
+function parsePara(raw, on) {
+  const P = { kind: 'p', level: 0, indent: 0, numLen: 0, checked: false, chars: [] };
+  const push = (ch, o, st, arrow) => P.chars.push({ ch, o, st, arrow });
+  if (!on) { for (let i = 0; i < raw.length;) { const ch = String.fromCodePoint(raw.codePointAt(i)); push(ch, i, {}); i += ch.length } return P }
+  const lead = raw.match(/^ */)[0].length, t = raw.slice(lead);
+  let m, off = lead;
+  P.indent = Math.floor(lead / 2);
+  if (/^(-{3,}|_{3,}|\*{3,})\s*$/.test(t)) { P.kind = 'hr'; return P }
+  if ((m = t.match(/^(#{1,3}) +/))) { P.kind = 'h'; P.level = m[1].length; off += m[0].length }
+  else if ((m = t.match(/^\[( |x|X)\] */))) { P.kind = 'chk'; P.checked = m[1] !== ' '; off += m[0].length }
+  else if ((m = t.match(/^[-*•] +/))) { P.kind = 'li'; off += m[0].length }
+  else if ((m = t.match(/^(\d{1,3}[.)]|[a-zA-Z]\)) +/))) { P.kind = 'num'; P.numLen = m[1].length }
+  else if ((m = t.match(/^> ?/))) { P.kind = 'quote'; off += m[0].length }
+  const st = { b: 0, hl: 0, u: 0, s: 0, w: 0, box: 0, cir: 0 };
+  const TOG = [['**', 'b'], ['==', 'hl'], ['__', 'u'], ['~~', 's'], ['~', 'w']];
+  let sid = 0;
+  for (let i = off; i < raw.length;) {
+    if (raw[i] === '\\' && i + 1 < raw.length) { const ch = String.fromCodePoint(raw.codePointAt(i + 1)); push(ch, i + 1, { ...st }); i += 1 + ch.length; continue }
+    const ar = ARROWS.find(a => raw.startsWith(a, i));
+    if (ar) { push(ar, i, { ...st }, ar); i += ar.length; continue }
+    let hit = false;
+    for (const [mk, k] of TOG) {
+      if (!raw.startsWith(mk, i)) continue;
+      if (st[k]) { st[k] = 0; i += mk.length; hit = true }
+      else if (raw.indexOf(mk, i + mk.length + 1) > 0) { st[k] = ++sid; i += mk.length; hit = true }
+      break;
+    }
+    if (hit) continue;
+    if (raw.startsWith('((', i) && !st.cir && raw.indexOf('))', i + 3) > 0) { st.cir = ++sid; i += 2; continue }
+    if (raw.startsWith('))', i) && st.cir) { st.cir = 0; i += 2; continue }
+    if (raw[i] === '[' && !st.box && raw.indexOf(']', i + 2) > 0) { st.box = ++sid; i++; continue }
+    if (raw[i] === ']' && st.box) { st.box = 0; i++; continue }
+    const ch = String.fromCodePoint(raw.codePointAt(i));
+    push(ch, i, { ...st }); i += ch.length;
+  }
+  return P;
+}
+function layoutText(b, s, P, tired) {
+  const r = rng(b.seed), v0 = s.vary / 100, U = unitH(s), g = snapGeo(s);
+  const em0 = U * s.sz / 100 * b.size, sl0 = Math.tan(s.slant * Math.PI / 180);
+  const lhFor = mult => g ? g.step * Math.max(1, Math.round(U * b.size * mult / g.step)) : U * b.size * mult;
+  const baseLH = lhFor(1);
+  const useM = s.meas && P.M.lg.length >= 3 && P.M.wg.length >= 2;
+  // Müde Hand: je weiter unten auf der Seite, desto schneller und unordentlicher
+  const top0 = s.mt * MM, span = Math.max(50, pageSize(0, s)[1] - top0 - s.mb * MM);
+  const fat = yy => tired * clampN((b.y + yy - top0) / span, 0, 1);
+  let E = em0, v = v0, f = 0, sl = sl0;
+  const lgap = () => (useM ? Math.max(-0.05, P.M.lg[Math.floor(r() * P.M.lg.length)] + (r() - 0.5) * 0.02 * v) * E : E * s.gap / 100) * (1 + 0.25 * f);
+  const wgap = () => (useM ? Math.max(0.12, P.M.wg[Math.floor(r() * P.M.wg.length)]) * E : E * (0.34 + r() * 0.08) * s.ws / 100) * (1 + 0.3 * f);
+  const st = [], hl = [], miss = [], missing = new Set(), offs = [0], marks = [], last = {};
+  let d = '', x = 0, y = 0, lx0 = 0, slope = 0, chars = 0, words = 0, left = 0, right = Math.max(b.w, E), line = 0;
+  const startLine = () => {
+    f = fat(y); v = v0 * (1 + 1.4 * f); sl = sl0 + 0.14 * f;
+    x = left + r() * E * 0.1 * v + f * (r() - 0.3) * E * 0.4; lx0 = x;
+    slope = (r() - 0.5) * (0.012 * v0 + 0.035 * f) + 0.012 * f;
+  };
+  const newLine = (off, lh) => { y += lh; offs.push(off); line++; startLine() };
+  const yAt = xx => y + (xx - lx0) * slope;
   const choose = (key, list) => {
     if (!list || !list.length) return null;
     let k = Math.floor(r() * list.length);
     if (list.length > 1 && k === last[key]) k = (k + 1) % list.length;
     last[key] = k; return list[k];
   };
-  const place = (smp, ox, by) => {
-    const rot = (r() - 0.5) * 0.07 * v, sc = 1 + (r() - 0.5) * 0.1 * v, dy = (r() - 0.5) * 0.05 * v * em;
-    const ph = r() * 6.283, amp = 0.007 * v * em, c = Math.cos(rot), sn = Math.sin(rot);
+  const add = pts => { if (pts.length) { st.push(pts); d += strokeD(pts, E * 0.03) } };
+  const place = (smp, ox, by, bold) => {
+    const rot = (r() - 0.5) * 0.07 * v, sc = (1 + (r() - 0.5) * 0.1 * v) * (1 + 0.05 * f), dy = (r() - 0.5) * 0.05 * v * E;
+    const ph = r() * 6.283, amp = 0.007 * v * E, c = Math.cos(rot), sn = Math.sin(rot);
     for (const stk of smp.s) {
       let k = 0;
       const pts = stk.map(([px, py]) => {
         k++;
-        let X = px * sc * em, Y = py * sc * em; X -= Y * sl;
+        let X = px * sc * E, Y = py * sc * E; X -= Y * sl;
         return [ox + X * c - Y * sn + amp * Math.sin(k * 0.7 + ph), by + X * sn + Y * c + dy + amp * Math.cos(k * 0.9 + ph)];
       });
-      d += strokeD(pts, em * 0.03); st.push(pts);
+      add(pts);
+      if (bold) add(pts.map(([px, py]) => [px + E * 0.035, py - E * 0.012])); // fett: zweimal nachgezogen
     }
-    return smp.w * sc * em;
+    return smp.w * sc * E;
   };
-  const glyphsOf = word => {
-    const m = word.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u) || ['', '', word, ''];
-    const core = m[2], ws = core && Wd[core] && Wd[core].length ? choose('w:' + core, Wd[core]) : null;
-    const one = ch => ({ ch, s: choose(ch, samplesFor(ch)) });
-    const mid = ws ? [{ ch: core, s: ws, word: true }] : [...core].map(one);
-    return [...[...m[1]].map(one), ...mid, ...[...m[3]].map(one)].map(g => ({ ...g, gap: lgap() }));
+  // Hand-Linie für Unterstreichen, Kästen, Pfeile …
+  const hand = (pts, k = 1) => { const sp = Math.max(0.5, E * 0.07), A = E * 0.022 * (0.6 + v0) * (1 + 2 * f) * k; return handLine(resample(pts, sp), r, A, sp) };
+  const arrowW = a => E * (a === '<->' ? 1.5 : 1.25);
+  const drawArrow = (a, x0, by) => {
+    const w = arrowW(a), yy = by - E * 0.3, xa = x0 + E * 0.12, xb = x0 + w - E * 0.12, h = E * 0.22;
+    if (a === '=>') { add(hand([[xa, yy - E * 0.08], [xb - E * 0.05, yy - E * 0.08]])); add(hand([[xa, yy + E * 0.08], [xb - E * 0.05, yy + E * 0.08]])) }
+    else add(hand([[xa, yy], [xb, yy]]));
+    if (a !== '<-') add(hand([[xb - h * 1.2, yy - h], [xb, yy], [xb - h * 1.2, yy + h]], 0.5));
+    if (a === '<-' || a === '<->') add(hand([[xa + h * 1.2, yy - h], [xa, yy], [xa + h * 1.2, yy + h]], 0.5));
+    return w;
   };
-  startLine();
+  const glyphsOf = cw => {
+    const isL = c => !c.arrow && /[\p{L}\p{N}]/u.test(c.ch);
+    let a = 0, z = cw.length;
+    while (a < z && !isL(cw[a])) a++;
+    while (z > a && !isL(cw[z - 1])) z--;
+    const core = cw.slice(a, z), cs = core.map(c => c.ch).join('');
+    const same = core.every(c => JSON.stringify(c.st) === JSON.stringify(core[0].st));
+    const ws = cs && same && P.Wd[cs] && P.Wd[cs].length ? choose('w:' + cs, P.Wd[cs]) : null;
+    const one = c => ({ ch: c.ch, o: c.o, st: c.st, arrow: c.arrow, s: c.arrow ? null : choose(c.ch, samplesFor(c.ch, P.G)) });
+    const mid = ws ? [{ ch: cs, o: core[0].o, st: core[0].st, s: ws, word: true }] : core.map(one);
+    return [...cw.slice(0, a).map(one), ...mid, ...cw.slice(z).map(one)].map(gl => ({ ...gl, gap: lgap() }));
+  };
+  const gW = gl => gl.arrow ? arrowW(gl.arrow) : gl.s ? gl.s.w * E : E * 0.5;
   const paras = norm(b.text).split('\n');
-  let pos = 0;
-  paras.forEach((para, pi) => {
-    let first = true, wpos = pos;
-    for (const word of para.split(' ')) {
-      const here = wpos; wpos += word.length + 1;
-      if (word === '') { x += wgap(); continue }
-      const gl = glyphsOf(word);
-      const ww = gl.reduce((a, g) => a + (g.s ? g.s.w * em : em * 0.5) + g.gap, 0) - (gl.length ? gl[gl.length - 1].gap : 0);
+  let pos = 0, quote = null, qBot = 0, inBox = 0, inCir = 0;
+  const closeQuote = () => { // Merkkasten um die >-Absätze
+    const x0 = E * 0.05, x1 = Math.max(x0 + E, b.w - E * 0.05), y0 = quote.top, y1 = qBot, o = E * 0.15;
+    add(hand([[x0 + o, y0], [x1, y0 + r() * o], [x1 - r() * o, y1], [x0, y1 - r() * o], [x0 + r() * o, y0 - o]]));
+    quote = null;
+  };
+  paras.forEach((raw, pi) => {
+    const pp = parsePara(raw, s.marks);
+    const mult = pp.kind === 'h' ? HEAD[pp.level] : 1, lh = lhFor(mult);
+    E = em0 * mult;
+    if (quote && pp.kind !== 'quote') closeQuote();
+    left = pp.indent * 1.3 * em0 + (pp.kind === 'quote' ? em0 * 0.55 : 0);
+    right = Math.max(left + E * 2, b.w - (pp.kind === 'quote' ? em0 * 0.45 : 0));
+    if (pi) newLine(pos, lh); else startLine();
+    if (pp.kind === 'quote' && !quote) quote = { top: y - E * 1.2 };
+    if (pp.kind === 'hr') { const yy = y - E * 0.3; add(hand([[E * 0.1, yy], [b.w - E * 0.1, yy + (r() - 0.5) * E * 0.2]])) }
+    else if (pp.kind === 'li') { // Stichpunkt: kleiner gekritzelter Punkt
+      const cx = x + E * 0.22, cy = yAt(x) - E * 0.3, rr = E * 0.07, pts = [];
+      for (let k = 0; k <= 14; k++) { const a = k * 0.9 + r(), q = rr * (1 - k / 18); pts.push([cx + Math.cos(a) * q, cy + Math.sin(a) * q]) }
+      add(pts); left += E * 0.95; x = left + r() * E * 0.05; lx0 = x;
+    } else if (pp.kind === 'chk') { // Kästchen, abgehakt mit [x]
+      const x0 = x + E * 0.05, by = yAt(x), s0 = E * 0.58, y1 = by + E * 0.04, y0 = y1 - s0;
+      add(hand([[x0, y0], [x0 + s0, y0], [x0 + s0, y1], [x0, y1], [x0, y0 - E * 0.05]], 0.6));
+      if (pp.checked) add(hand([[x0 + s0 * 0.15, y0 + s0 * 0.55], [x0 + s0 * 0.42, y1 - s0 * 0.1], [x0 + s0 * 1.05, y0 - s0 * 0.35]], 0.5));
+      left += E * 0.95; x = left; lx0 = x;
+    }
+    const wordsP = [[]];
+    for (const c of pp.chars) { if (c.ch === ' ' && !c.arrow) wordsP.push([]); else wordsP[wordsP.length - 1].push(c) }
+    let first = true, wi = 0;
+    for (const cw of wordsP) {
+      wi++;
+      if (!cw.length) { if (pp.chars.length) x += wgap(); continue }
+      const here = pos + cw[0].o;
+      const gl = glyphsOf(cw);
+      const ww = gl.reduce((a, q) => a + gW(q) + q.gap, 0) - (gl.length ? gl[gl.length - 1].gap : 0);
       const sp = first ? 0 : wgap();
-      if (!first && x + sp + ww > right) newLine(here); else x += sp;
-      let cpos = here;
-      gl.forEach((g, i) => {
-        const gw = g.s ? g.s.w * em : em * 0.5;
-        if (x + gw > right && x > em) newLine(cpos);
-        if (!g.s) { missing.add(g.ch); miss.push([x, y + (x - lx0) * slope, gw]); x += gw }
-        else { x += place(g.s, x, y + (x - lx0) * slope); chars += [...g.ch].length; if (g.word) words++ }
-        cpos += g.ch.length;
-        if (i < gl.length - 1) x += g.gap;
+      const pad = (gl[0].st.box && gl[0].st.box !== inBox ? E * 0.3 : 0) + (gl[0].st.cir && gl[0].st.cir !== inCir ? E * 0.38 : 0);
+      if (!first && x + sp + ww + pad > right) newLine(here, lh); else x += sp;
+      gl.forEach((q, i) => {
+        const gw = gW(q);
+        // Kasten/Kreis: etwas Platz vor und nach dem markierten Teil
+        if (q.st.box !== inBox) { x += E * 0.3; inBox = q.st.box }
+        if (q.st.cir !== inCir) { x += E * 0.38; inCir = q.st.cir }
+        if (ww > right - left && x + gw > right && x > left + E) newLine(pos + q.o, lh); // nur sehr lange Wörter trennen
+        const x0 = x, by = yAt(x);
+        if (q.arrow) x += drawArrow(q.arrow, x, by);
+        else if (!q.s) { missing.add(q.ch); miss.push([x, by, gw]); x += gw }
+        else { x += place(q.s, x, by, q.st.b); chars += [...q.ch].length; if (q.word) words++ }
+        marks.push({ st: pp.kind === 'h' && pp.level < 3 ? { ...q.st, head: 1 } : q.st, x0, x1: x, y0: by, y1: yAt(x), line, E });
+        if (i < gl.length - 1) x += q.gap;
       });
+      if (first && pp.kind === 'num') left = x + E * 0.35; // hängender Einzug nach „1.“
       first = false;
     }
-    pos += para.length + 1;
-    if (pi < paras.length - 1) newLine(pos);
+    if (quote) qBot = y + E * 0.6;
+    pos += raw.length + 1;
   });
-  let top = -em * 0.75, bot = y + em * 0.3;
+  if (quote) closeQuote();
+  // Auszeichnungen je Zeile zusammenfassen und von Hand zeichnen
+  const grp = new Map();
+  for (const m of marks) for (const k of ['hl', 'u', 's', 'w', 'box', 'cir', 'head']) {
+    const id = m.st[k]; if (!id) continue;
+    const key = `${k}:${id}:${m.line}`, gq = grp.get(key);
+    if (!gq) grp.set(key, { k, x0: m.x0, x1: m.x1, y0: m.y0, y1: m.y1, E: m.E });
+    else { gq.x1 = m.x1; gq.y1 = m.y1; gq.E = Math.max(gq.E, m.E) }
+  }
+  for (const { k, x0, x1, y0, y1, E: e } of grp.values()) {
+    E = e;
+    if (k === 'hl') { const sp = Math.max(0.5, E * 0.07); hl.push({ pts: handLine(resample([[x0 - E * 0.12, y0 - E * 0.3], [x1 + E * 0.12, y1 - E * 0.3]], sp), r, E * 0.03, sp), w: E * 0.82 }) }
+    else if (k === 'u' || k === 'head') add(hand([[x0 - E * 0.05, y0 + E * 0.2], [x1 + E * (k === 'head' ? 0.25 : 0.08), y1 + E * 0.2 + (r() - 0.5) * E * 0.08]]));
+    else if (k === 's') add(hand([[x0 - E * 0.08, y0 - E * 0.27], [x1 + E * 0.08, y1 - E * 0.3]]));
+    else if (k === 'w') { const pts = [], n = Math.max(4, Math.round((x1 - x0) / (E * 0.06))); for (let i = 0; i <= n; i++) { const xx = x0 + (x1 - x0) * i / n; pts.push([xx, y0 + (y1 - y0) * i / n + E * 0.24 + Math.sin(i / n * (x1 - x0) / (E * 0.42) * 6.283) * E * 0.07]) } add(hand(pts, 0.4)) }
+    else if (k === 'box') { const a = x0 - E * 0.28, c = x1 + E * 0.28, t = Math.min(y0, y1) - E * 1.02, bt = Math.max(y0, y1) + E * 0.42, o = E * 0.12; add(hand([[a + o, t], [c, t + (r() - 0.5) * o], [c + (r() - 0.5) * o, bt], [a, bt + (r() - 0.5) * o], [a - (r() - 0.5) * o, t - o]], 0.7)) }
+    else if (k === 'cir') { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 - E * 0.32, rx = (x1 - x0) / 2 + E * 0.45, ry = E * 0.74, a0 = r() * 6.283, pts = []; for (let i = 0; i <= 56; i++) { const a = a0 + i / 56 * 6.283 * 1.1, q = 1 + (r() - 0.5) * 0.04 + i / 56 * 0.08; pts.push([cx + Math.cos(a) * rx * q, cy + Math.sin(a) * ry * q]) } add(hand(pts, 0.5)) }
+  }
+  E = em0;
+  let top = -em0 * 0.75, bot = y + em0 * 0.3;
   for (const p of st) for (const q of p) { if (q[1] < top) top = q[1]; if (q[1] > bot) bot = q[1] }
-  const L = { d, p2: d ? new Path2D(d) : null, st, miss, missing, offs, n: offs.length, lineH, em, top, bot, chars, words };
-  if (LCache.size > 400) LCache.clear();
-  LCache.set(ck, L);
-  return L;
+  for (const h of hl) for (const q of h.pts) { top = Math.min(top, q[1] - h.w / 2); bot = Math.max(bot, q[1] + h.w / 2) }
+  for (const h of hl) { h.d = strokeD(h.pts, 1); h.p2 = new Path2D(h.d) }
+  return { d, p2: d ? new Path2D(d) : null, st, hl, miss, missing, offs, n: offs.length, lineH: baseLH, em: em0, top, bot, chars, words };
 }
 
 /* ---------- Bilder nachzeichnen ----------
@@ -1017,7 +1209,7 @@ function cleanDoc(d) {
     blocks: (p && Array.isArray(p.blocks) ? p.blocks : []).filter(b => b && (typeof b.text === 'string' || b.kind === 'img')).map(b => {
       const o = {
         id: String(b.id || uid()), text: typeof b.text === 'string' ? b.text : '', x: num(b.x, 70), y: num(b.y, 100), w: Math.max(20, num(b.w, 400)),
-        size: clampN(num(b.size, 1), 0.3, 4), ink: /^#[0-9a-f]{6}$/i.test(b.ink) ? b.ink : '#1b4fd8', pw: clampN(num(b.pw, 0.8), 0.2, 3), seed: num(b.seed, 1)
+        size: clampN(num(b.size, 1), 0.3, 4), ink: /^#[0-9a-f]{6}$/i.test(b.ink) ? b.ink : '#1b4fd8', pw: clampN(num(b.pw, 0.8), 0.2, 3), seed: num(b.seed, 1), prof: typeof b.prof === 'string' ? b.prof : 'p1'
       };
       if (b.kind === 'img') { // nachgezeichnetes Bild: Striche in Bildbreite = 1
         Object.assign(o, { kind: 'img', text: '', ar: clampN(num(b.ar, 1), 0.05, 20), w0: Math.max(10, num(b.w0, o.w)), wob: clampN(num(b.wob, 40), 0, 100) });
@@ -1068,7 +1260,7 @@ function addText(raw) {
   let pi = cur, first = -1, lastId = null, guard = 0;
   while (rest && guard++ < 500) {
     const pg = pageOf(pi, s), left = s.ml * MM, lim = bottomOf(pg, s);
-    const b = { id: uid(), text: rest, x: left, y: 0, w: Math.max(40, pg.w - left - s.mr * MM), size: 1, ink: pen.ink, pw: pen.pw, seed: newSeed() };
+    const b = { id: uid(), text: rest, x: left, y: 0, w: Math.max(40, pg.w - left - s.mr * MM), size: 1, ink: pen.ink, pw: pen.pw, seed: newSeed(), prof: PR.cur };
     const L = layoutBlock(b, s);
     b.y = spotY(pi, s, L.em);
     let fit = Math.floor((lim - b.y - L.em * 0.3) / L.lineH + 1e-6) + 1;
@@ -1088,6 +1280,7 @@ function addText(raw) {
 }
 function pageStrokes(i, s) {
   const out = [];
+  for (const b of doc.pages[i].blocks) { const L = layoutBlock(b, s); for (const h of L.hl || []) out.push({ pts: h.pts.map(([x, y]) => [x + b.x, y + b.y]), ink: s.hlc, alpha: HLA, pw: h.w, dot: 0.5 }) }
   for (const b of doc.pages[i].blocks) {
     const L = layoutBlock(b, s);
     for (const p of L.st) out.push({ pts: p.map(([x, y]) => [x + b.x, y + b.y]), ink: b.ink, pw: b.pw, dot: L.em * 0.03 });
@@ -1097,11 +1290,19 @@ function pageStrokes(i, s) {
 const totalStrokes = s => doc.pages.reduce((a, p) => a + p.blocks.reduce((c, b) => c + layoutBlock(b, s).st.length, 0), 0);
 
 /* ---------- Seite zeichnen ---------- */
+const HLA = 0.5; // Deckkraft des Textmarkers
+function drawHl(x, list, s) { // Textmarker zuerst, damit die Schrift darüber liegt
+  x.save(); x.globalAlpha = HLA; x.strokeStyle = s.hlc; x.lineCap = 'round'; x.lineJoin = 'round';
+  try { x.globalCompositeOperation = 'multiply' } catch (e) { }
+  for (const b of list) { const L = layoutBlock(b, s); if (!L.hl || !L.hl.length) continue; x.save(); x.translate(b.x, b.y); for (const h of L.hl) { x.lineWidth = h.w; x.stroke(h.p2) } x.restore() }
+  x.restore();
+}
 function drawPage(x, i, s, edit) {
   const pg = pageOf(i, s);
   drawPaper(x, paperItems(pg, s, unitH(s)), pg);
   if (edit && pg.src != null) { x.fillStyle = '#eef1f8'; x.fillRect(0, 0, pg.w, 22); x.fillStyle = '#596079'; x.font = '11px Figtree, sans-serif'; x.fillText(pg.src < 0 ? 'Hintergrund: Papier deiner GoodNotes-Vorlage (hier nicht sichtbar)' : `Hintergrund: Seite ${pg.src + 1} deiner PDF (hier nicht sichtbar)`, 10, 15) }
   x.lineCap = 'round'; x.lineJoin = 'round';
+  drawHl(x, doc.pages[i].blocks, s);
   for (const b of doc.pages[i].blocks) {
     const L = layoutBlock(b, s);
     x.save(); x.translate(b.x, b.y);
@@ -1176,7 +1377,9 @@ function syncSel() {
   $('#selTxt').disabled = !on || im;
   $('#selTxt').placeholder = im ? 'Eine Zeichnung hat keinen Text.' : '';
   if (document.activeElement !== $('#selTxt')) $('#selTxt').value = on ? b.text : '';
-  $('#bwobRow').hidden = !im;
+  $('#bwobRow').hidden = !im; $('#bprofRow').hidden = im;
+  $('#bprof').disabled = !on || im;
+  if (on && !im) $('#bprof').value = PR.list.some(q => q.id === b.prof) ? b.prof : PR.cur;
   if (im) { $('#bwob').value = b.wob; document.querySelector('output[for=bwob]').textContent = b.wob + ' %' }
   $('#bsize').value = on ? Math.round(b.size * 100) : 100;
   document.querySelector('output[for=bsize]').textContent = $('#bsize').value + ' %';
@@ -1295,14 +1498,15 @@ $('#bERedo').onclick = redo;
 function strokesPng(list, s) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const b of list) {
-    const L = layoutBlock(b, s), m = b.pw + 1;
-    for (const st of L.st) for (const [x, y] of st) { x0 = Math.min(x0, x + b.x - m); y0 = Math.min(y0, y + b.y - m); x1 = Math.max(x1, x + b.x + m); y1 = Math.max(y1, y + b.y + m) }
+    const L = layoutBlock(b, s), m = b.pw + 1 + (L.hl && L.hl.length ? L.em * 0.7 : 0);
+    for (const st of [...L.st, ...(L.hl || []).map(h => h.pts)]) for (const [x, y] of st) { x0 = Math.min(x0, x + b.x - m); y0 = Math.min(y0, y + b.y - m); x1 = Math.max(x1, x + b.x + m); y1 = Math.max(y1, y + b.y + m) }
   }
   if (!(x1 > x0)) return null;
   const k = Math.min(4, 4096 / Math.max(x1 - x0, y1 - y0)), c = document.createElement('canvas');
   c.width = Math.max(1, Math.ceil((x1 - x0) * k)); c.height = Math.max(1, Math.ceil((y1 - y0) * k));
   const x = c.getContext('2d');
   x.scale(k, k); x.translate(-x0, -y0); x.lineCap = 'round'; x.lineJoin = 'round';
+  drawHl(x, list, s);
   for (const b of list) { const L = layoutBlock(b, s); if (!L.p2) continue; x.save(); x.translate(b.x, b.y); x.strokeStyle = b.ink; x.lineWidth = b.pw; x.stroke(L.p2); x.restore() }
   return new Promise((ok, no) => c.toBlob(bl => bl ? ok(bl) : no(new Error('png')), 'image/png'));
 }
@@ -1413,7 +1617,71 @@ $('#bImg').onclick = () => {
   if (t > innerHeight * 0.6 || t < -innerHeight * 0.5) $('#edWrap').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 };
 
-const LOCAL = new Set(['txt', 'selTxt', 'bsize', 'bwob', 'imode', 'idet', 'iwob']);
+/* ---------- Handschriften (Profile) ---------- */
+function profUI() {
+  const opts = PR.list.map(q => `<option value="${esc(q.id)}">${esc(q.name)}</option>`).join('');
+  $('#prof').innerHTML = opts; $('#prof').value = PR.cur;
+  $('#bprof').innerHTML = opts;
+  $('#bProfDel').disabled = PR.list.length < 2;
+}
+function switchProf(id) {
+  if (id === PR.cur || !PR.list.some(q => q.id === id)) return;
+  saveAll(); PR.cur = id; LS.set('hs.profiles.v1', PR); PD = {};
+  G = obj(LS.get(PK('hs.glyphs.v1'), {})); Wd = obj(LS.get(PK('hs.words.v1'), {})); M = obj(LS.get(PK('hs.metrics.v1'), {})); fixM();
+  LCache.clear(); profUI(); refreshTrain(); syncSel(); req();
+  const nm = PR.list.find(q => q.id === id).name;
+  say('#profMsg', `Du trainierst und schreibst jetzt mit „${nm}“. Vorhandene Texte behalten ihre Handschrift.`);
+}
+let profMode = null, profArm = 0;
+const profForm = (mode, val) => { profMode = mode; $('#profForm').hidden = !mode; $('#profName').value = val || ''; if (mode) $('#profName').focus() };
+$('#prof').onchange = e => switchProf(e.target.value);
+$('#bProfNew').onclick = () => profForm('new', '');
+$('#bProfRen').onclick = () => profForm('ren', PR.list.find(q => q.id === PR.cur).name);
+$('#bProfNo').onclick = () => profForm(null);
+$('#profName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#bProfOk').click(); if (e.key === 'Escape') profForm(null) });
+$('#bProfOk').onclick = () => {
+  const nm = $('#profName').value.trim().slice(0, 30);
+  if (!nm) { $('#profName').focus(); return }
+  if (profMode === 'new') {
+    const id = 'p' + uid(); PR.list.push({ id, name: nm }); LS.set('hs.profiles.v1', PR); profForm(null); profUI(); switchProf(id);
+    say('#profMsg', `„${nm}“ angelegt. Trainiere jetzt in Schritt 1 – oder importiere dort eine Handschrift-Datei.`);
+  } else { PR.list.find(q => q.id === PR.cur).name = nm; LS.set('hs.profiles.v1', PR); profForm(null); profUI(); say('#profMsg', `Umbenannt in „${nm}“.`) }
+};
+$('#bProfDel').onclick = () => {
+  if (PR.list.length < 2) return;
+  const b = $('#bProfDel'), q = PR.list.find(x => x.id === PR.cur);
+  if (Date.now() - profArm > 4000) { profArm = Date.now(); b.textContent = `„${q.name}“ wirklich löschen?`; setTimeout(() => { if (Date.now() - profArm >= 3900) b.textContent = 'Löschen' }, 4100); return }
+  profArm = 0; b.textContent = 'Löschen';
+  for (const k of ['hs.glyphs.v1', 'hs.words.v1', 'hs.metrics.v1']) try { localStorage.removeItem(PK(k)) } catch (e) { }
+  PR.list = PR.list.filter(x => x.id !== q.id);
+  PR.cur = PR.list[0].id;
+  G = obj(LS.get(PK('hs.glyphs.v1'), {})); Wd = obj(LS.get(PK('hs.words.v1'), {})); M = obj(LS.get(PK('hs.metrics.v1'), {})); fixM();
+  LS.set('hs.profiles.v1', PR); PD = {}; LCache.clear(); profUI(); refreshTrain(); syncSel(); req();
+  say('#profMsg', `„${q.name}“ gelöscht. Texte in dieser Schrift nutzen jetzt „${PR.list[0].name}“.`);
+};
+$('#bprof').onchange = e => { const b = selB(); if (!b || b.kind === 'img') return; b.prof = e.target.value; commit() };
+const DEMO = `# Photosynthese
+Pflanzen bauen aus ==Licht, Wasser und CO2== Zucker auf.
+
+## Was man braucht
+- Licht (Sonne)
+- Wasser -> über die Wurzeln
+- **Chlorophyll** im [Blattgrün]
+
+## Ablauf
+1. Licht wird aufgenommen
+2. Wasser wird gespalten => Sauerstoff
+3. Zucker entsteht
+
+> Merke: ohne Licht ((keine)) Photosynthese!
+
+---
+[x] Zusammenfassung lesen
+[ ] ~Formel~ auswendig lernen
+[ ] ~~Referat~~ Test am Freitag`;
+$('#bDemo').onclick = () => { $('#txt').value = DEMO; LS.set('hs.text.v1', DEMO); $('#txt').focus() };
+
+const LOCAL = new Set(['txt', 'selTxt', 'bsize', 'bwob', 'bprof', 'imode', 'idet', 'iwob']);
 $('#write').addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'txt') { LS.set('hs.text.v1', t.value); return }
@@ -1489,6 +1757,7 @@ $('#bPdf').onclick = async () => {
       for (const [x1, y1, x2, y2, c, lw] of pp.lines) page.drawLine({ start: { x: x1, y: pg.h - y1 }, end: { x: x2, y: pg.h - y2 }, thickness: lw, color: P.rgb(...c) });
       for (const [cx, cy, r, c] of pp.dots) page.drawCircle({ x: cx, y: pg.h - cy, size: r, color: P.rgb(...c) });
       if (P.setLineJoin && P.LineJoinStyle) page.pushOperators(P.setLineJoin(P.LineJoinStyle.Round));
+      for (const b of p.blocks) for (const h of layoutBlock(b, s).hl || []) page.drawSvgPath(h.d, { x: b.x, y: pg.h - b.y, borderColor: P.rgb(...hex(s.hlc)), borderWidth: h.w, borderOpacity: HLA, borderLineCap: cap, blendMode: P.BlendMode ? P.BlendMode.Multiply : undefined });
       for (const b of p.blocks) {
         const L = layoutBlock(b, s);
         if (L.d) page.drawSvgPath(L.d, { x: b.x, y: pg.h - b.y, borderColor: P.rgb(...hex(b.ink)), borderWidth: b.pw, borderLineCap: cap });
@@ -1668,14 +1937,14 @@ function buildGoodnotes(T, items, keep) {
   // neue Striche, je Block in seiner Farbe
   const recs = keep ? [T.files[T.page]] : [];
   const colors = {};
-  const colorOf = ink => colors[ink] || (colors[ink] = (() => { const c = []; hex(ink).forEach((v, i) => { if (v > 0) c.push([i + 1, 'f32', v]) }); c.push([4, 'f32', 1]); return c })());
+  const colorOf = (ink, al = 1) => colors[ink + al] || (colors[ink + al] = (() => { const c = []; hex(ink).forEach((v, i) => { if (v > 0) c.push([i + 1, 'f32', v]) }); c.push([4, 'f32', al]); return c })());
   const dev = T.device || '4328356643956234811';
   let seq = (T.seq || 2500000) + 1, z = (T.z || 0) + 1;
   for (const it of items) {
     const id = uuid(), r = rand32(), ver = [[1, 'v', 2], [2, 'v', r]];
     recs.push(PB.rec(PB.enc([[1, 's', id], [2, 'm', ver], [8, 'big', dev], [9, 'v', seq++], [14, 'v', 5381], [16, 'v', 24]])));
     recs.push(PB.rec(PB.enc([[7, 'm', [
-      [1, 's', id], [2, 'b', bv41(strokeBody(it.pts, it.pw, it.dot))], [4, 'm', colorOf(it.ink)], [6, 'b', new Uint8Array(0)],
+      [1, 's', id], [2, 'b', bv41(strokeBody(it.pts, it.pw, it.dot))], [4, 'm', colorOf(it.ink, it.alpha || 1)], [6, 'b', new Uint8Array(0)],
       [7, 'm', [[1, 'm', [[1, 'v', z++], [2, 'v', rand32()]]]]], [9, 'b', new Uint8Array(0)], [15, 'm', ver],
       [20, 'b', new Uint8Array(0)], [21, 'v', 24]]]])));
   }
@@ -1767,6 +2036,7 @@ $('#gnPages').addEventListener('click', e => { const b = e.target.closest('[data
 
 /* ---------- start ---------- */
 pen = { ink: S().ink, pw: S().pw };
+profUI();
 outs();
 $('#customRow').hidden = $('#fmt').value !== 'custom';
 $('#gnRow').hidden = $('#fmt').value !== 'gnc';

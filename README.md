@@ -5,6 +5,10 @@ Eine einzelne HTML-Seite, die deine Handschrift lernt und Text damit als Vektor-
 1. **Trainieren:** Buchstaben, häufige Wörter und kurze Sätze mit Stift, Finger oder Maus schreiben. Aus den Sätzen misst die Seite deine Buchstaben- und Wortabstände.
 2. **Schreiben:** Text eintippen oder als `.txt` hochladen und in Handschrift umwandeln. Jeder Text wird ein Block auf der Seite, den man wie in einem Editor verschiebt, breiter oder schmaler zieht und größer oder kleiner macht (rastet an den Linien ein, mit Rückgängig, Farbe je Block und mehreren Seiten). Bilder und Skizzen lassen sich nachzeichnen: die Seite erkennt die Linien (Skizze oder Foto-Umrisse) und zeichnet sie leicht zittrig wie von Hand nach. Dann als PDF oder `.goodnotes` speichern.
 
+- **Lernzettel-Zeichen:** `# Überschrift`, `- Punkt`, `1. Punkt`, `[ ]`/`[x]` Aufgaben, `> Merkkasten`, `---` Linie, `==Textmarker==`, `**fett**`, `__unterstrichen__`, `~wellig~`, `~~durchgestrichen~~`, `[Kasten]`, `((Kreis))` und Pfeile `-> <- <-> =>` werden von Hand gezeichnet.
+- **Müde Hand:** weiter unten auf der Seite wird die Schrift schneller und unordentlicher.
+- **Mehrere Handschriften:** Profile (z. B. für Freunde) mit eigenen Proben; jeder Textblock merkt sich seine Handschrift.
+
 Die trainierte Schrift bleibt nur im Browser gespeichert (localStorage). Für ein anderes Gerät: „Handschrift exportieren“ und dort importieren.
 
 - Eingebaute GoodNotes-Vorlagen (A5 gelb: liniert, kariert, gepunktet) in `templates/`; die Schrift wird auf die Linien gesetzt.
