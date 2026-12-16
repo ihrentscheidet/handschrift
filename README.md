@@ -8,6 +8,7 @@ Eine einzelne HTML-Seite, die deine Handschrift lernt und Text damit als Vektor-
 - **Lernzettel-Zeichen:** `# Überschrift`, `- Punkt`, `1. Punkt`, `[ ]`/`[x]` Aufgaben, `> Merkkasten`, `---` Linie, `==Textmarker==`, `**fett**`, `__unterstrichen__`, `~wellig~`, `~~durchgestrichen~~`, `[Kasten]`, `((Kreis))` und Pfeile `-> <- <-> =>` werden von Hand gezeichnet.
 - **Mehr Zeichen:** `{rot: Text}` andere Stiftfarbe, `==grün: Text==` Textmarker in Farbe, `*kursiv*`, `!!doppelt unterstrichen!!`, `x^2` und `H_2O`, `(*) (!) (?) (v) (x) <3` als Symbole, `-> ` / `+ ` / `!> ` / `?> ` / `| ` am Zeilenanfang, `->Titel<-` mittig, `===` und `~~~` als Linien.
 - **Mathe:** Brüche `{3/4}`, Wurzeln `wurzel(x+1)`, Vektoren `\vec{AB}`, `<= >= != ~= +- <=>` und `\pi \alpha \Delta \mal \geteilt \summe \integral \unendlich \grad \winkel` werden von Hand gezeichnet, solange du das Zeichen nicht selbst trainiert hast.
+- **Prompt für ChatGPT & Co.:** Thema eintragen, Prompt kopieren und in eine KI einfügen. Die KI schreibt den Lernzettel gleich mit allen Zeichen; „Antwort der KI einfügen“ holt ihn ins Textfeld.
 - **Müde Hand:** weiter unten auf der Seite wird die Schrift schneller und unordentlicher.
 - **Mehrere Handschriften:** Profile (z. B. für Freunde) mit eigenen Proben; jeder Textblock merkt sich seine Handschrift.
 

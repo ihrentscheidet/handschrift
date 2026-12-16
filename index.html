@@ -73,7 +73,7 @@ textarea{width:100%;min-height:170px;font:16px/1.5 Figtree,sans-serif;padding:12
 .f{display:grid;grid-template-columns:9em minmax(0,1fr) 4.2em;gap:8px;align-items:center;margin:6px 0}
 .f output{font-size:14px;text-align:right;color:var(--mute);white-space:nowrap}
 .f select{grid-column:2/4}
-select,input[type=number]{font:16px Figtree,sans-serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+select,input[type=number],input[type=text]{font:16px Figtree,sans-serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 input[type=range]{width:100%;accent-color:var(--blue);min-height:32px}
 .sw{display:flex;gap:8px;flex-wrap:wrap}
 .sw label{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;display:grid;place-items:center}
@@ -222,6 +222,22 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
       <tr><td colspan="2" class="mute">Mathe-Zeichen zeichnet die Seite selbst. Hast du ein Zeichen wie π trainiert, nimmt sie deins.</td></tr>
       <tr><td><code>\#</code></td><td>Zeichen normal schreiben</td></tr>
      </table>
+    </details>
+    <details class="cheat" id="aiBox">
+     <summary>Prompt für ChatGPT &amp; Co.</summary>
+     <p class="small mute" style="margin:4px 0 8px">Der Prompt bringt einer KI alle Lernzettel-Zeichen bei. Kopiere ihn in ChatGPT, Claude oder Gemini und füge die Antwort oben ins Textfeld ein.</p>
+     <div class="f"><label for="pTopic">Thema</label><input id="pTopic" type="text" placeholder="z. B. Photosynthese" style="grid-column:2/4"></div>
+     <div class="f"><label for="pKind">Art</label><select id="pKind" style="grid-column:2/4"><option value="lz">Lernzettel</option><option value="math">Mathe / Formeln</option><option value="voc">Vokabeln / Begriffe</option><option value="sum">Zusammenfassung von meinem Stoff</option></select></div>
+     <div class="f"><label for="pLen">Länge</label><select id="pLen" style="grid-column:2/4"><option value="15">kurz (ca. 15 Zeilen)</option><option value="30" selected>mittel (ca. 30 Zeilen)</option><option value="42">eine volle Seite</option></select></div>
+     <label for="pStuff" class="small" style="display:block;margin:6px 0 4px">Mein Stoff (optional): Hefteintrag, Buchseite oder Notizen einfügen</label>
+     <textarea id="pStuff" style="min-height:70px" placeholder="Leer lassen, dann schreibt die KI selbst zum Thema."></textarea>
+     <label for="pOut" class="small" style="display:block;margin:8px 0 4px">Dein Prompt</label>
+     <textarea id="pOut" readonly style="min-height:150px;font-size:13px"></textarea>
+     <div class="row" style="margin-top:8px">
+      <button class="b p" id="bPCopy">Prompt kopieren</button>
+      <button class="b" id="bPPaste">Antwort der KI einfügen</button>
+     </div>
+     <div class="msg" id="pMsg" role="status"></div>
     </details>
     <p class="small mute">Jeder Text kommt als eigener Block auf die aktuelle Seite. Dort kannst du ihn verschieben, breiter oder schmaler ziehen und größer oder kleiner machen.</p>
 
@@ -1937,11 +1953,94 @@ x_{1,2} = 3 +- √(9 - 8) = 3 +- 1
 - \\Delta y / \\Delta x = Steigung m
 - \\vec{AB} \\senkrecht \\vec{BC} <=> \\vec{AB} \\cdot \\vec{BC} = 0
 - {1/3} ~= 0,33 und {3/4} \\geteilt {1/2} = {3/2}`;
+/* Prompt für eine KI, die Texte gleich mit den Lernzettel-Zeichen schreibt */
+const PROMPT_RULES = `Der Text wird von einer Website in meine Handschrift umgewandelt. Sie versteht nur diese Zeichen. Benutze sie, aber kein anderes Markdown, keine Tabellen, kein LaTeX mit $ und keine Emojis.
+
+AM ZEILENANFANG
+# Titel   (## mittel, ### klein)
+- Stichpunkt   (zwei Leerzeichen davor rücken ein)
+1. Aufzählung
+[ ] Aufgabe   ([x] = erledigt)
+> Merksatz   (bekommt einen Kasten)
+| Notiz   (Strich links daneben)
+-> Folge   (=> Doppelpfeil, + Plus als Stichpunkt)
+!> Achtung-Zeile mit Warndreieck
+?> Frage-Zeile
+->Text<-   Zeile in der Mitte, auch: # ->Titel<-
+---   Trennlinie   (=== doppelt, ~~~ Welle)
+
+IM TEXT
+==wichtig==   Textmarker
+==grün: Wort==   Textmarker in Farbe: gelb, grün, pink, blau, orange, lila, rot
+{rot: Text}   andere Stiftfarbe: rot, blau, grün, lila, orange, pink, grau, schwarz
+**fett**   *kursiv*   __unterstrichen__   !!doppelt unterstrichen!!
+~wellig unterstrichen~   ~~durchgestrichen~~
+[Begriff]   Kasten drumherum
+((Wort))   eingekreist
+-> <- <-> => <=>   gezeichnete Pfeile
+(*) Stern   (!) Ausrufezeichen im Kreis   (?) Fragezeichen im Kreis   (v) Haken   (x) Kreuz   <3 Herz
+x^2   H_2O   e^{-x}   hoch- und tiefgestellt
+
+MATHE
+{3/4}   Bruch übereinander, auch {x+1/2x}
+wurzel(x+1)   Wurzel
+\\vec{AB}   Vektorpfeil
+<=  >=  !=  ~=  +-   für ≤ ≥ ≠ ≈ ±
+\\mal  \\geteilt  \\cdot   für × ÷ ·
+\\pi  \\alpha  \\Delta  \\summe  \\integral  \\unendlich  \\grad  \\winkel  \\senkrecht  \\parallel
+
+BEISPIEL FÜR DAS FORMAT
+# ->Photosynthese<-
+Pflanzen bauen aus ==Licht, Wasser und CO_2== Zucker auf.
+
+## Ablauf
+1. Licht wird aufgenommen
+2. Wasser wird gespalten => Sauerstoff
+-> Ergebnis: !!Zucker und Sauerstoff!!
+
+> Merke: ohne Licht ((keine)) Photosynthese!
+!> {rot: Nicht mit der Zellatmung verwechseln!}`;
+const PROMPT_KIND = {
+  lz: t => `Schreib mir einen Lernzettel zum Thema: ${t}.`,
+  math: t => `Schreib mir einen Mathe-Lernzettel zum Thema: ${t}. Mit Formeln, einem durchgerechneten Beispiel und typischen Fehlern.`,
+  voc: t => `Schreib mir eine Lernliste mit Vokabeln oder Fachbegriffen zum Thema: ${t}. Pro Zeile: [Begriff] -> Bedeutung.`,
+  sum: t => `Fass meinen Stoff unten als Lernzettel zusammen${t ? ` (Thema: ${t})` : ''}.`
+};
+function buildPrompt() {
+  const t = $('#pTopic').value.trim() || '[THEMA]', k = $('#pKind').value, n = $('#pLen').value, stuff = $('#pStuff').value.trim();
+  return [PROMPT_KIND[k](t === '[THEMA]' && k === 'sum' ? '' : t), '', PROMPT_RULES, '', 'REGELN',
+    '- Schreib wie ein guter Lernzettel: kurze Stichpunkte statt langer Absätze.',
+    '- Benutze die Zeichen sinnvoll und sparsam: Textmarker nur für das Wichtigste, Farbe für Warnungen und Merkwörter.',
+    '- Zwischen zwei Abschnitten eine leere Zeile.',
+    `- Höchstens ${n} Zeilen.`,
+    '- Nur normale Buchstaben, Ziffern und Satzzeichen, keine seltenen Sonderzeichen.',
+    '- Gib nur den fertigen Text in einem einzigen Codeblock aus, ohne Erklärung davor oder danach.',
+    ...(stuff ? ['', 'MEIN STOFF', stuff] : [])].join('\n');
+}
+const showPrompt = () => { $('#pOut').value = buildPrompt() };
+['pTopic', 'pKind', 'pLen', 'pStuff'].forEach(id => $('#' + id).addEventListener('input', showPrompt));
+$('#pKind').addEventListener('change', showPrompt); $('#pLen').addEventListener('change', showPrompt);
+showPrompt();
+$('#bPCopy').onclick = async () => {
+  showPrompt();
+  const t = $('#pOut').value;
+  if (!$('#pTopic').value.trim() && $('#pKind').value !== 'sum') say('#pMsg', 'Tipp: trag oben ein Thema ein, sonst steht [THEMA] im Prompt.');
+  try { await navigator.clipboard.writeText(t); say('#pMsg', 'Prompt kopiert. Jetzt in ChatGPT, Claude oder Gemini einfügen.') }
+  catch (e) { const o = $('#pOut'); o.focus(); o.select(); let ok = false; try { ok = document.execCommand('copy') } catch (e2) { } say('#pMsg', ok ? 'Prompt kopiert. Jetzt in ChatGPT, Claude oder Gemini einfügen.' : 'Kopieren ist hier nicht erlaubt. Der Prompt ist markiert: tippe ihn lange an und wähle „Kopieren“.', !ok) }
+};
+$('#bPPaste').onclick = async () => {
+  try {
+    let t = (await navigator.clipboard.readText()).trim();
+    t = t.replace(/^```[^\n]*\n/, '').replace(/\n```$/, ''); // Codeblock-Zeichen entfernen
+    if (!t) { say('#pMsg', 'Die Zwischenablage ist leer. Kopiere zuerst die Antwort der KI.', true); return }
+    setDemo(t); say('#pMsg', 'Antwort eingefügt. Tippe jetzt auf „In Handschrift umwandeln“.');
+  } catch (e) { $('#txt').focus(); say('#pMsg', 'Einfügen ist hier nicht erlaubt. Tippe oben ins Textfeld und füge die Antwort dort ein.', true) }
+};
 const setDemo = t => { $('#txt').value = t; LS.set('hs.text.v1', t); $('#txt').focus() };
 $('#bDemo').onclick = () => setDemo(DEMO);
 $('#bDemoM').onclick = () => setDemo(DEMO_M);
 
-const LOCAL = new Set(['txt', 'selTxt', 'bsize', 'bwob', 'bprof', 'imode', 'idet', 'iwob']);
+const LOCAL = new Set(['pTopic', 'pKind', 'pLen', 'pStuff', 'pOut', 'txt', 'selTxt', 'bsize', 'bwob', 'bprof', 'imode', 'idet', 'iwob']);
 $('#write').addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'txt') { LS.set('hs.text.v1', t.value); return }
